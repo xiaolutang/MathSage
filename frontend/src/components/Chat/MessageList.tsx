@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react'
-import type { Message } from '../../types'
+import type { Citation, Message } from '../../types'
 import { MessageItem } from './MessageItem'
 import { TypingIndicator } from './TypingIndicator'
 
@@ -10,9 +10,11 @@ import { TypingIndicator } from './TypingIndicator'
 export function MessageList({
   messages,
   isLoading,
+  onViewImage,
 }: {
   messages: Message[]
   isLoading: boolean
+  onViewImage?: (citation: Citation) => void
 }) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -31,7 +33,7 @@ export function MessageList({
   return (
     <div className="max-w-3xl mx-auto">
       {messages.map((message) => (
-        <MessageItem key={message.id} message={message} />
+        <MessageItem key={message.id} message={message} onViewImage={onViewImage} />
       ))}
       {showTyping && <TypingIndicator />}
       <div ref={messagesEndRef} />

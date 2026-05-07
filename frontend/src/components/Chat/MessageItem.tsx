@@ -6,13 +6,14 @@ import { CitationList } from './CitationCard'
 import MathRenderer from '../Math/MathRenderer'
 
 /**
- * Placeholder handler for viewing original citation images.
- * Logs the citation to the console. Will be replaced with actual image
- * viewer logic in a future task (e.g. modal/lightbox component).
+ * Props for the MessageItem component.
+ *
+ * @param message - The message to render.
+ * @param onViewImage - Optional callback to view the original page/image for a citation.
  */
-function handleViewImage(citation: Citation) {
-  // TODO: Replace with actual image viewer modal when F007 is implemented
-  console.log('[CitationCard] View original image requested:', citation)
+interface MessageItemProps {
+  message: Message
+  onViewImage?: (citation: Citation) => void
 }
 
 /**
@@ -22,7 +23,7 @@ function handleViewImage(citation: Citation) {
  * Assistant messages appear left-aligned with white background, supporting
  * Markdown rendering, LaTeX math formulas via MathJax, and citation cards.
  */
-export function MessageItem({ message }: { message: Message }) {
+export function MessageItem({ message, onViewImage }: MessageItemProps) {
   const isUser = message.role === 'user'
 
   return (
@@ -76,7 +77,7 @@ export function MessageItem({ message }: { message: Message }) {
 
         {/* Citations */}
         {!isUser && message.citations && message.citations.length > 0 && (
-          <CitationList citations={message.citations} onViewImage={handleViewImage} />
+          <CitationList citations={message.citations} onViewImage={onViewImage} />
         )}
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useChat } from '../../hooks/useChat'
 import { MessageList } from './MessageList'
-import type { Message } from '../../types'
+import { ImageModal } from './ImageModal'
+import type { Citation, Message } from '../../types'
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -169,6 +170,20 @@ export default function ChatWindow() {
   } = useChat()
   const isEmpty = messages.length === 0
 
+  // ImageModal state
+  const [imageModalOpen, setImageModalOpen] = useState(false)
+  const [imageModalCitation, setImageModalCitation] = useState<Citation | null>(null)
+
+  const handleViewImage = useCallback((citation: Citation) => {
+    setImageModalCitation(citation)
+    setImageModalOpen(true)
+  }, [])
+
+  const handleCloseImageModal = useCallback(() => {
+    setImageModalOpen(false)
+    setImageModalCitation(null)
+  }, [])
+
   // Listen for conversation switch events from AppLayout
   useEffect(() => {
     const handleSwitch = (e: Event) => {
@@ -176,10 +191,14 @@ export default function ChatWindow() {
         e as CustomEvent<{ conversationId: string; messages: Message[] }>
       ).detail
       loadConversation(id, loadedMessages)
+      // Close image modal when switching conversations
+      handleCloseImageModal()
     }
 
     const handleNew = () => {
       newConversation()
+      // Close image modal when starting a new conversation
+      handleCloseImageModal()
     }
 
     window.addEventListener('conversation:switch', handleSwitch)
@@ -188,7 +207,7 @@ export default function ChatWindow() {
       window.removeEventListener('conversation:switch', handleSwitch)
       window.removeEventListener('conversation:new', handleNew)
     }
-  }, [loadConversation, newConversation])
+  }, [loadConversation, newConversation, handleCloseImageModal])
 
   // Notify sidebar when a new conversation gets its first response (loading finishes)
   // This triggers sidebar refresh so the new conversation appears in the list
@@ -209,7 +228,7 @@ export default function ChatWindow() {
           <EmptyState />
         </div>
       ) : (
-        <MessageList messages={messages} isLoading={isLoading} />
+        <MessageList messages={messages} isLoading={isLoading} onViewImage={handleViewImage} />
       )}
       <ChatInput
         isLoading={isLoading}
@@ -218,6 +237,11 @@ export default function ChatWindow() {
         onStop={stopGeneration}
         onClear={clearMessages}
         hasMessages={messages.length > 0}
+      />
+      <ImageModal
+        open={imageModalOpen}
+        citation={imageModalCitation}
+        onClose={handleCloseImageModal}
       />
     </div>
   )
