@@ -1,0 +1,40 @@
+import { useRef, useEffect } from 'react'
+import type { Message } from '../../types'
+import { MessageItem } from './MessageItem'
+import { TypingIndicator } from './TypingIndicator'
+
+/**
+ * MessageList renders the scrollable list of chat messages with auto-scroll
+ * and a typing indicator when the AI is generating a response.
+ */
+export function MessageList({
+  messages,
+  isLoading,
+}: {
+  messages: Message[]
+  isLoading: boolean
+}) {
+  const messagesEndRef = useRef<HTMLDivElement>(null)
+
+  // Auto-scroll to bottom when messages change or content updates
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  const showTyping =
+    isLoading &&
+    messages.length > 0 &&
+    (messages[messages.length - 1].role === 'user' ||
+      (messages[messages.length - 1].role === 'assistant' &&
+        messages[messages.length - 1].content === ''))
+
+  return (
+    <div className="max-w-3xl mx-auto">
+      {messages.map((message) => (
+        <MessageItem key={message.id} message={message} />
+      ))}
+      {showTyping && <TypingIndicator />}
+      <div ref={messagesEndRef} />
+    </div>
+  )
+}

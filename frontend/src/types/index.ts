@@ -8,10 +8,12 @@ export interface Message {
 }
 
 export interface Citation {
-  bookName: string
+  source_book: string
   chapter: string
   section: string
   page: number
+  chunk_type?: string
+  preview?: string
 }
 
 export interface Conversation {
@@ -28,3 +30,27 @@ export interface Document {
   status: 'uploading' | 'processing' | 'ready' | 'error'
   uploadedAt: Date
 }
+
+// SSE event types from backend
+export interface SSETokenEvent {
+  type: 'token'
+  content: string
+}
+
+export interface SSECitationEvent {
+  type: 'citation'
+  citations: Citation[]
+}
+
+export interface SSEDoneEvent {
+  type: 'done'
+  rewritten_query: string
+}
+
+export interface SSEErrorEvent {
+  type: 'error'
+  message: string
+  code: string
+}
+
+export type SSEEvent = SSETokenEvent | SSECitationEvent | SSEDoneEvent | SSEErrorEvent
