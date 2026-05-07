@@ -81,8 +81,8 @@ export function useConversations() {
     setActiveId(null)
   }, [])
 
-  /** Delete a conversation. */
-  const remove = useCallback(async (id: string) => {
+  /** Delete a conversation. Returns true on success, false on failure. */
+  const remove = useCallback(async (id: string): Promise<boolean> => {
     try {
       await apiDeleteConversation(id)
       setConversations((prev) => prev.filter((c) => c.id !== id))
@@ -90,8 +90,10 @@ export function useConversations() {
       if (activeId === id) {
         setActiveId(null)
       }
+      return true
     } catch (err) {
       console.error('Failed to delete conversation:', err)
+      return false
     }
   }, [activeId])
 

@@ -222,13 +222,15 @@ export default function ChatWindow() {
   }, [isLoading, conversationId, messages.length])
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-full">
       {isEmpty ? (
-        <div className="flex-1 overflow-y-auto px-4 py-6">
+        <div className="flex-1 overflow-y-auto">
           <EmptyState />
         </div>
       ) : (
-        <MessageList messages={messages} isLoading={isLoading} onViewImage={handleViewImage} />
+        <div className="flex-1 overflow-y-auto px-4 py-6">
+          <MessageList messages={messages} isLoading={isLoading} onViewImage={handleViewImage} />
+        </div>
       )}
       <ChatInput
         isLoading={isLoading}

@@ -153,11 +153,15 @@ export default function Sidebar({
 }: SidebarProps) {
   return (
     <aside
-      className={`bg-white border-r border-gray-200 transition-all duration-300 ${
-        open ? 'w-64' : 'w-0'
-      } overflow-hidden flex-shrink-0 flex flex-col`}
+      className={`bg-white border-r border-gray-200 transition-all duration-300 flex-shrink-0 flex flex-col
+        fixed md:relative z-30 top-0 left-0 h-full
+        overflow-hidden
+        ${open ? 'w-64' : 'w-0 md:w-0'}
+        md:overflow-hidden
+      `}
     >
-      <div className="flex flex-col h-full w-64">
+      {/* Mobile: use translate for slide animation */}
+      <div className={`flex flex-col h-full w-64 min-w-64 transition-transform duration-300 md:transition-none ${open ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
         {/* Header with new conversation button */}
         <div className="p-3 border-b border-gray-100">
           <button

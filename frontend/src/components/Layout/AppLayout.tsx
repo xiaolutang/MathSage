@@ -18,27 +18,41 @@ export default function AppLayout() {
     remove,
   } = useConversations()
 
+  // Helper: close sidebar only on mobile (viewport < md breakpoint)
+  const closeSidebarOnMobile = useCallback(() => {
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false)
+    }
+  }, [])
+
   const handleSelectConversation = useCallback(async (id: string) => {
     const messages = await loadMessages(id)
     switchConversation(id)
-    // Store loaded messages in a global event so ChatWindow can pick them up
+    // Close sidebar on mobile after selection
+    closeSidebarOnMobile()
     window.dispatchEvent(
       new CustomEvent('conversation:switch', {
         detail: { conversationId: id, messages },
       }),
     )
-  }, [loadMessages, switchConversation])
+  }, [loadMessages, switchConversation, closeSidebarOnMobile])
 
   const handleNewConversation = useCallback(() => {
     createNew()
+    closeSidebarOnMobile()
     window.dispatchEvent(new CustomEvent('conversation:new'))
-  }, [createNew])
+  }, [createNew, closeSidebarOnMobile])
 
   const handleDeleteConversation = useCallback(async (id: string) => {
-    await remove(id)
-    // Refresh the list after deletion
+    const wasActive = activeId === id
+    const success = await remove(id)
+    if (!success) return
     refresh()
-  }, [remove, refresh])
+    // If the deleted conversation was active, notify ChatWindow to reset
+    if (wasActive) {
+      window.dispatchEvent(new CustomEvent('conversation:new'))
+    }
+  }, [remove, refresh, activeId])
 
   // Listen for conversation:created events from ChatWindow to refresh sidebar
   useEffect(() => {
@@ -51,10 +65,29 @@ export default function AppLayout() {
     }
   }, [refresh])
 
+  // Close sidebar on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false)
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [sidebarOpen])
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
       <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden relative">
+        {/* Mobile backdrop overlay */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/40 z-20 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden="true"
+          />
+        )}
         <Sidebar
           open={sidebarOpen}
           conversations={conversations}
@@ -64,7 +97,7 @@ export default function AppLayout() {
           onSelectConversation={handleSelectConversation}
           onDeleteConversation={handleDeleteConversation}
         />
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 flex flex-col overflow-hidden min-w-0">
           <Outlet />
         </main>
       </div>
