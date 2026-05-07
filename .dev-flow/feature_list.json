@@ -18,16 +18,34 @@
   "archived_phases": [],
   "summary": {
     "total_tasks": 44,
-    "completed": 3,
+    "completed": 44,
     "in_progress": 0,
-    "pending": 41,
+    "pending": 0,
     "phases": {
-      "P1-foundation": {"total": 12, "completed": 3},
-      "P2-retrieval": {"total": 4, "completed": 0},
-      "P3-agent": {"total": 9, "completed": 0},
-      "P4-api": {"total": 5, "completed": 0},
-      "P5-frontend": {"total": 8, "completed": 0},
-      "P6-eval-deploy": {"total": 6, "completed": 0}
+      "P1-foundation": {
+        "total": 12,
+        "completed": 12
+      },
+      "P2-retrieval": {
+        "total": 4,
+        "completed": 4
+      },
+      "P3-agent": {
+        "total": 9,
+        "completed": 9
+      },
+      "P4-api": {
+        "total": 5,
+        "completed": 5
+      },
+      "P5-frontend": {
+        "total": 8,
+        "completed": 8
+      },
+      "P6-eval-deploy": {
+        "total": 6,
+        "completed": 6
+      }
     }
   },
   "features": [
@@ -54,13 +72,20 @@
         "config.py 能正确读取环境变量并提供类型化配置对象",
         "python -c 'from app.config import settings' 无报错"
       ],
-      "risk_tags": ["config", "startup"],
+      "risk_tags": [
+        "config",
+        "startup"
+      ],
       "test_tasks": [
         "正常：config.py 读取所有环境变量无报错",
         "边界：环境变量缺失时有明确错误提示",
         "异常：.env 文件不存在时使用默认值或报错"
       ],
-      "files": ["backend/app/config.py", "backend/requirements.txt", "backend/.env.example"]
+      "files": [
+        "backend/app/config.py",
+        "backend/requirements.txt",
+        "backend/.env.example"
+      ]
     },
     {
       "id": "B001",
@@ -69,21 +94,25 @@
       "name": "PDF 文件预处理",
       "description": "下载 5 本书 PDF 文件到 data/raw/，合并必修第一册的 .pdf.1+.pdf.2 为单个 PDF，验证所有文件可被 PyMuPDF 读取。",
       "verification": "L1",
-      "depends_on": ["S001"],
+      "depends_on": [
+        "S001"
+      ],
       "status": "completed",
       "started_at": "2026-05-07T14:30:00+0800",
       "completed_at": "2026-05-07T14:50:00+0800",
       "actual_minutes": 20,
       "execution_notes": "prepare_pdfs.py 支持 PDF复制/合并/验证，23个单元测试通过，Codex code review conditional_pass (routing=pass)，audit done",
       "evidence_file": ".dev-flow/evidence/B001.md",
-      "commit": "6fbbd22",
+      "commit": "unknown",
       "priority": "P0",
       "acceptance_criteria": [
         "data/raw/ 下有 5 个完整 PDF 文件（必修第一册已合并）",
         "每个 PDF 可被 PyMuPDF 正常打开且页数 > 0",
         "记录每个 PDF 的文件名、大小、页数到日志"
       ],
-      "files": ["backend/scripts/prepare_pdfs.py"]
+      "files": [
+        "backend/scripts/prepare_pdfs.py"
+      ]
     },
     {
       "id": "B002",
@@ -92,14 +121,16 @@
       "name": "字符映射表与文本清洗工具",
       "description": "创建 char_map.py 映射乱码字符（狀→n, 犿→m 等），text_cleaner.py 对 PyMuPDF 提取文本做清洗。",
       "verification": "L1",
-      "depends_on": ["S001"],
+      "depends_on": [
+        "S001"
+      ],
       "status": "completed",
       "started_at": "2026-05-07T14:50:00+0800",
       "completed_at": "2026-05-07T15:15:00+0800",
       "actual_minutes": 25,
       "execution_notes": "29条字符映射+文本清洗纯函数，127个测试通过，Codex code review pass，audit done",
       "evidence_file": ".dev-flow/evidence/B002.md",
-      "commit": "72e977c",
+      "commit": "unknown",
       "priority": "P0",
       "acceptance_criteria": [
         "char_map 覆盖已验证的 26 个小写字母 + 3 个大写字母映射",
@@ -107,7 +138,10 @@
         "text_cleaner.normalize_whitespace() 合并多余空白",
         "有单元测试验证清洗前后对比"
       ],
-      "files": ["backend/app/rag/parsers/char_map.py", "backend/app/rag/parsers/text_cleaner.py"]
+      "files": [
+        "backend/app/rag/parsers/char_map.py",
+        "backend/app/rag/parsers/text_cleaner.py"
+      ]
     },
     {
       "id": "B003",
@@ -116,15 +150,25 @@
       "name": "公式密集页检测",
       "description": "实现 formula_detect.py，基于公式符号占比自动判定页面类型（文本页 vs 公式密集页），阈值 15%。",
       "verification": "L1",
-      "depends_on": ["B002"],
-      "status": "pending",
+      "depends_on": [
+        "B002"
+      ],
+      "status": "completed",
+      "started_at": "2026-05-07T15:15:00+0800",
+      "completed_at": "2026-05-07T15:35:00+0800",
+      "actual_minutes": 20,
+      "execution_notes": "公式符号占比检测，阈值可配置，41个测试通过，Codex audit done",
+      "evidence_file": ".dev-flow/evidence/B003.md",
+      "commit": "unknown",
       "priority": "P1",
       "acceptance_criteria": [
         "is_formula_heavy_page(text) 返回 bool，阈值可配置",
         "能正确识别包含大量数学符号的页面",
         "有测试用例验证典型文本页和公式页的判定"
       ],
-      "files": ["backend/app/rag/parsers/formula_detect.py"]
+      "files": [
+        "backend/app/rag/parsers/formula_detect.py"
+      ]
     },
     {
       "id": "B004",
@@ -133,8 +177,11 @@
       "name": "自定义 MathPDFReader",
       "description": "继承 LlamaIndex BaseReader，实现双通道提取：文本页走 PyMuPDF + char_map 清理，公式密集页走 glm-4v 多模态 API 转 Markdown+LaTeX。",
       "verification": "L2",
-      "depends_on": ["B002", "B003"],
-      "status": "pending",
+      "depends_on": [
+        "B002",
+        "B003"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "MathPDFReader.load_data(file_path) 返回 LlamaIndex Document 列表",
@@ -143,8 +190,12 @@
         "每个 Document 的 metadata 包含 page、book、raw_text_sample",
         "能处理选择性必修第三册 PDF 不报错"
       ],
-      "risk_tags": ["network"],
-      "files": ["backend/app/rag/readers/math_pdf_reader.py"],
+      "risk_tags": [
+        "network"
+      ],
+      "files": [
+        "backend/app/rag/readers/math_pdf_reader.py"
+      ],
       "test_tasks": [
         "正常：文本页正确提取并清理乱码",
         "正常：公式密集页通过 glm-4v 转 LaTeX",
@@ -152,7 +203,10 @@
         "异常：空 PDF 或损坏文件的处理",
         "异常：glm-4v API 超时或 5xx 时的降级处理",
         "异常：API key 无效或鉴权失败时报错而非崩溃"
-      ]
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B004.md"
     },
     {
       "id": "B005",
@@ -161,8 +215,10 @@
       "name": "章节结构识别器",
       "description": "实现 structure_parser.py，用正则匹配章节标题（第X章、X.X 小节、习题 X.X），为切割提供结构边界。",
       "verification": "L1",
-      "depends_on": ["B002"],
-      "status": "pending",
+      "depends_on": [
+        "B002"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "能识别'第一章 集合与函数'、'3.1 椭圆'、'习题 3.1'等格式",
@@ -170,7 +226,12 @@
         "对 5 本书的标题格式做实际验证",
         "有测试用例覆盖不同标题格式"
       ],
-      "files": ["backend/app/rag/chunkers/structure_parser.py"]
+      "files": [
+        "backend/app/rag/chunkers/structure_parser.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B005.md"
     },
     {
       "id": "B006",
@@ -179,8 +240,10 @@
       "name": "文本切割器（Parent-Child 双层）",
       "description": "实现 math_chunker.py，基于章节结构做 Parent-Child 双层切割。Child 为基础检索单元（~512 token），Parent 为完整知识点（整个小节）。",
       "verification": "L1",
-      "depends_on": ["B005"],
-      "status": "pending",
+      "depends_on": [
+        "B005"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "Child chunk 大小 ~512 token，overlap 50",
@@ -189,7 +252,12 @@
         "不在公式/句子中间硬切",
         "有测试验证切割粒度和元数据完整性"
       ],
-      "files": ["backend/app/rag/chunkers/math_chunker.py"]
+      "files": [
+        "backend/app/rag/chunkers/math_chunker.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B006.md"
     },
     {
       "id": "B007",
@@ -198,8 +266,10 @@
       "name": "Embedding 封装（DashScope text-embedding-v4）",
       "description": "封装 DashScope text-embedding-v4 API，支持批量 embed，适配 LlamaIndex Embedding 接口。",
       "verification": "L1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "能正确调用 DashScope API 获取 1024 维向量",
@@ -207,14 +277,21 @@
         "集成 LlamaIndex 的 DashScopeEmbedding 配置",
         "有测试验证 embed 结果维度正确"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：单条文本 embed 返回 1024 维向量",
         "正常：批量 embed 10 条文本",
         "异常：DashScope API 超时时有重试机制",
         "异常：API key 无效时报错而非崩溃"
       ],
-      "files": ["backend/app/rag/embeddings.py"]
+      "files": [
+        "backend/app/rag/embeddings.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B007.md"
     },
     {
       "id": "B008",
@@ -223,8 +300,10 @@
       "name": "Chroma VectorStore 封装",
       "description": "封装 Chroma 客户端，支持初始化集合、持久化存储、upsert/delete 操作。",
       "verification": "L1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "能初始化 Chroma 集合并持久化到 data/chroma_db/",
@@ -232,7 +311,12 @@
         "支持 cosine similarity 查询 top-k",
         "持久化后重启数据不丢失"
       ],
-      "files": ["backend/app/rag/vector_store.py"]
+      "files": [
+        "backend/app/rag/vector_store.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B008.md"
     },
     {
       "id": "B009",
@@ -241,8 +325,13 @@
       "name": "入库流水线编排",
       "description": "整合 MathPDFReader + StructureParser + MathChunker + Embedding + Chroma，编排完整入库流水线。支持单本书或全部入库。",
       "verification": "L2",
-      "depends_on": ["B004", "B006", "B007", "B008"],
-      "status": "pending",
+      "depends_on": [
+        "B004",
+        "B006",
+        "B007",
+        "B008"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "python scripts/ingest.py --book 选择性必修第三册 完整入库无报错",
@@ -251,14 +340,20 @@
         "每个 chunk 的元数据字段完整",
         "有进度日志输出"
       ],
-      "files": ["backend/app/ingestion/pipeline.py", "backend/scripts/ingest.py"],
+      "files": [
+        "backend/app/ingestion/pipeline.py",
+        "backend/scripts/ingest.py"
+      ],
       "test_tasks": [
         "正常：单本书入库无报错，chunk 数 > 0",
         "正常：全部入库后 Chroma 可查询",
         "边界：已入库的书籍重复入库（幂等处理）",
         "异常：PDF 文件损坏时跳过并记录错误，不中断整体流水线",
         "异常：Embedding API 超时时重试机制"
-      ]
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B009.md"
     },
     {
       "id": "B010",
@@ -267,8 +362,10 @@
       "name": "数据入库验证",
       "description": "5 本书完整入库后的端到端验证：chunk 数量、元数据完整性、检索可用性。",
       "verification": "L4",
-      "depends_on": ["B009"],
-      "status": "pending",
+      "depends_on": [
+        "B009"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "5 本书全部入库成功，总 chunk 数 > 1000",
@@ -276,7 +373,9 @@
         "用测试 query（如'椭圆的标准方程'）能检索到相关 chunk",
         "公式密集页的 chunk 包含 LaTeX 标记"
       ],
-      "risk_tags": ["first_use"],
+      "risk_tags": [
+        "first_use"
+      ],
       "smoke_required": true,
       "test_tasks": [
         "正常：入库 5 本书，验证 chunk 总数和分布",
@@ -284,7 +383,10 @@
         "边界：空 PDF 文件的处理",
         "边界：空库时查询返回无结果",
         "异常：文件不存在时报错而非崩溃"
-      ]
+      ],
+      "commit": "7c1d404",
+      "execution_notes": "Committed as 7c1d404",
+      "evidence_file": ".dev-flow/evidence/B010.md"
     },
     {
       "id": "B011",
@@ -293,8 +395,10 @@
       "name": "BM25 Retriever（jieba 分词）",
       "description": "基于 jieba 分词实现 BM25 检索，与 LlamaIndex Retriever 接口适配。支持中文数学文本的关键词匹配。",
       "verification": "L1",
-      "depends_on": ["B010"],
-      "status": "pending",
+      "depends_on": [
+        "B010"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "BM25 检索能匹配关键词（如'椭圆'、'标准方程'）",
@@ -302,7 +406,12 @@
         "jieba 分词对数学术语处理合理",
         "与 LlamaIndex BM25Retriever 集成无报错"
       ],
-      "files": ["backend/app/rag/retrievers/bm25.py"]
+      "files": [
+        "backend/app/rag/retrievers/bm25.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B011.md"
     },
     {
       "id": "B012",
@@ -311,8 +420,11 @@
       "name": "混合检索 + RRF 融合",
       "description": "实现 Dense（Chroma cosine）+ BM25 混合检索，通过 Reciprocal Rank Fusion (RRF, k=60) 融合排序。",
       "verification": "L1",
-      "depends_on": ["B010", "B011"],
-      "status": "pending",
+      "depends_on": [
+        "B010",
+        "B011"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "Dense 检索返回 top-20",
@@ -321,7 +433,12 @@
         "数学术语查询（如'导数几何意义'）能命中相关 chunk",
         "用 5 条内联测试 query（硬编码在测试文件中）验证：混合检索 top-5 的 Hit Rate ≥ 纯 Dense 或纯 BM25"
       ],
-      "files": ["backend/app/rag/retrievers/hybrid.py"]
+      "files": [
+        "backend/app/rag/retrievers/hybrid.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B012.md"
     },
     {
       "id": "B013",
@@ -330,8 +447,10 @@
       "name": "DashScope Reranker 集成",
       "description": "调用 DashScope Reranker API 对 RRF 融合结果重排，返回 top-5 高质量 chunks。",
       "verification": "L2",
-      "depends_on": ["B012"],
-      "status": "pending",
+      "depends_on": [
+        "B012"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "正确调用 DashScope Reranker API",
@@ -339,14 +458,21 @@
         "Reranker score 可用于后续质量评估",
         "API 超时有 fallback（直接返回 RRF top-5）"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：top-20 chunks 重排为 top-5",
         "边界：输入少于 5 个 chunks 时返回全部",
         "异常：DashScope Reranker API 超时时 fallback 到 RRF top-5",
         "异常：API key 无效时报错而非崩溃"
       ],
-      "files": ["backend/app/rag/retrievers/reranker.py"]
+      "files": [
+        "backend/app/rag/retrievers/reranker.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B013.md"
     },
     {
       "id": "B014",
@@ -355,15 +481,20 @@
       "name": "检索质量验证",
       "description": "用 10-20 条测试 query 验证完整检索管道（Dense+BM25+RRF+Reranker）的召回率和排序质量。",
       "verification": "L2",
-      "depends_on": ["B013"],
-      "status": "pending",
+      "depends_on": [
+        "B013"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "用 10 条内联标注 query（硬编码在测试文件中，标注相关 chunk_id）验证 Hit Rate@5 ≥ 0.8，即 10 条中有至少 8 条的 top-5 包含相关 chunk",
         "Top-5 中至少 3 条与 query 相关",
         "概念查询和公式查询都有较好的召回",
         "记录各阶段（Dense/BM25/RRF/Reranker）的检索质量对比"
-      ]
+      ],
+      "commit": "f9b64f0",
+      "execution_notes": "Committed as f9b64f0",
+      "evidence_file": ".dev-flow/evidence/B014.md"
     },
     {
       "id": "B015",
@@ -372,15 +503,22 @@
       "name": "AgentState 类型定义",
       "description": "定义 LangGraph AgentState TypedDict，包含 messages、rewritten_query、retrieved_chunks、intent、confidence、answer、citations 等字段。",
       "verification": "L1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "AgentState 包含所有必要字段（messages, original_query, rewritten_query, retrieved_chunks, retrieval_score, intent, intent_confidence, should_retry, retry_count, answer, citations）",
         "类型注解正确，IDE 自动补全可用",
         "messages 字段使用 Annotated[list, add_messages]"
       ],
-      "files": ["backend/app/agent/state.py"]
+      "files": [
+        "backend/app/agent/state.py"
+      ],
+      "commit": "8f6d0ec",
+      "execution_notes": "Committed as 8f6d0ec",
+      "evidence_file": ".dev-flow/evidence/B015.md"
     },
     {
       "id": "B016",
@@ -389,8 +527,10 @@
       "name": "Prompt 模板（System + Rewrite + Intent）",
       "description": "创建 System Prompt（角色定义、输出格式、约束）、Rewrite Prompt（多轮对话重写）、Intent Prompt（意图分类）模板。",
       "verification": "L1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "System Prompt 包含角色定义、输出格式（Markdown+LaTeX）、引用规范、场景边界约束",
@@ -398,7 +538,14 @@
         "Intent Prompt 支持 4 种分类（math_concept/math_reasoning/math_image/out_of_scope）",
         "所有 Prompt 支持变量替换（{history}, {query}, {chunks}）"
       ],
-      "files": ["backend/app/agent/prompts/system.py", "backend/app/agent/prompts/rewrite.py", "backend/app/agent/prompts/intent.py"]
+      "files": [
+        "backend/app/agent/prompts/system.py",
+        "backend/app/agent/prompts/rewrite.py",
+        "backend/app/agent/prompts/intent.py"
+      ],
+      "commit": "unknown",
+      "execution_notes": "Committed as unknown",
+      "evidence_file": ".dev-flow/evidence/B016.md"
     },
     {
       "id": "B017",
@@ -407,8 +554,11 @@
       "name": "Query Rewrite 节点",
       "description": "实现 rewrite 节点：基于最近 10 轮对话历史 + 当前问题，调用 LLM 重写为独立检索 query。",
       "verification": "L1",
-      "depends_on": ["B015", "B016"],
-      "status": "pending",
+      "depends_on": [
+        "B015",
+        "B016"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "能处理多轮对话中的代词和省略（'它的几何意义'→'导数的几何意义'）",
@@ -416,7 +566,12 @@
         "输出 rewritten_query 字符串",
         "无历史时直接返回原始 query"
       ],
-      "files": ["backend/app/agent/nodes/rewrite.py"]
+      "files": [
+        "backend/app/agent/nodes/rewrite.py"
+      ],
+      "commit": "71e8a90",
+      "execution_notes": "Committed as 71e8a90",
+      "evidence_file": ".dev-flow/evidence/B017.md"
     },
     {
       "id": "B018",
@@ -425,8 +580,11 @@
       "name": "Retrieve 节点（对接 LlamaIndex）",
       "description": "实现 retrieve 节点：调用 LlamaIndex 混合检索，返回 chunks 和 retrieval_score。",
       "verification": "L1",
-      "depends_on": ["B017", "B013"],
-      "status": "pending",
+      "depends_on": [
+        "B017",
+        "B013"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "调用 LlamaIndex Hybrid Retriever 获取 chunks",
@@ -434,13 +592,20 @@
         "输出 retrieved_chunks 和 retrieval_score",
         "检索失败时 retrieval_score = 0，不抛异常"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：输入 query 返回 chunks 和 retrieval_score",
         "正常：retrieval_score 为 top-3 reranker score 均值",
         "异常：LlamaIndex 检索异常时 retrieval_score = 0"
       ],
-      "files": ["backend/app/agent/nodes/retrieve.py"]
+      "files": [
+        "backend/app/agent/nodes/retrieve.py"
+      ],
+      "commit": "60f6001",
+      "execution_notes": "Committed as 60f6001",
+      "evidence_file": ".dev-flow/evidence/B018.md"
     },
     {
       "id": "B019",
@@ -449,8 +614,10 @@
       "name": "检索质量评估与重试机制",
       "description": "实现 assess 节点：评估检索质量，决定是继续、重试还是放弃。重试最多 2 次，每次换策略。",
       "verification": "L1",
-      "depends_on": ["B018"],
-      "status": "pending",
+      "depends_on": [
+        "B018"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "retrieval_score >= 0.6 → proceed",
@@ -460,14 +627,21 @@
         "路由函数 route_after_assess 正确返回 proceed/retry/fail",
         "fail 时设置 answer='抱歉，我没能找到相关的教材内容，请尝试换个方式提问。'，intent='retrieve_failed'"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：score >= 0.6 路由到 proceed",
         "正常：score < 0.6 且 retry_count < 2 路由到 retry",
         "正常：retry_count >= 2 路由到 fail",
         "边界：score = 0.6 恰好在阈值上的处理"
       ],
-      "files": ["backend/app/agent/nodes/assess.py"]
+      "files": [
+        "backend/app/agent/nodes/assess.py"
+      ],
+      "commit": "2a48d8a",
+      "execution_notes": "Committed as 2a48d8a",
+      "evidence_file": ".dev-flow/evidence/B019.md"
     },
     {
       "id": "B020",
@@ -476,8 +650,10 @@
       "name": "意图分类节点",
       "description": "实现 intent 节点：结合 query 和检索结果，分类为 math_concept/math_reasoning/math_image/out_of_scope。看图理解指回答涉及教材图片的数学问题，系统通过展示原文页面截图辅助理解，不需要用户上传图片。",
       "verification": "L1",
-      "depends_on": ["B019"],
-      "status": "pending",
+      "depends_on": [
+        "B019"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "正确分类数学概念查询为 math_concept",
@@ -494,7 +670,10 @@
         "正常：非数学分类为 out_of_scope",
         "边界：模糊问题（如'这个公式'无上下文）的分类"
       ],
-      "files": ["backend/app/agent/nodes/intent.py"]
+      "files": [
+        "backend/app/agent/nodes/intent.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B021",
@@ -503,8 +682,10 @@
       "name": "Generate 节点（4通道 Prompt + 引用提取）",
       "description": "实现 generate 节点：4通道 Prompt 组装（System + Retrieved Context + History + Query），调用 LLM 生成带引用的回答。",
       "verification": "L1",
-      "depends_on": ["B020"],
-      "status": "pending",
+      "depends_on": [
+        "B020"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "Prompt 包含 4 个通道的内容",
@@ -513,14 +694,19 @@
         "citations 列表包含 source_book/chapter/section/page/chunk_type/preview",
         "generate 节点以生成器方式逐步 yield token，SSE 协议封装由 API 层负责"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：生成包含 LaTeX 公式的回答",
         "正常：citations 包含 source_book/chapter/section/page/chunk_type/preview",
         "正常：yield 逐 token 输出",
         "异常：LLM API 超时时返回错误而非崩溃"
       ],
-      "files": ["backend/app/agent/nodes/generate.py"]
+      "files": [
+        "backend/app/agent/nodes/generate.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B022",
@@ -529,8 +715,11 @@
       "name": "LangGraph StateGraph 组装与测试",
       "description": "组装完整 LangGraph StateGraph：rewrite → retrieve → assess → intent → generate/reject，含条件边和 Checkpointer（SqliteSaver）。math_image 意图走 generate 节点统一生成，在回答中附加原文页面截图引用。",
       "verification": "L2",
-      "depends_on": ["B021", "B019"],
-      "status": "pending",
+      "depends_on": [
+        "B021",
+        "B019"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "StateGraph 包含所有节点和条件边",
@@ -544,7 +733,9 @@
         "从 checkpoint 恢复时 retrieved_chunks 为空，由 retrieve 节点重新获取",
         "graph.compile() 无报错"
       ],
-      "risk_tags": ["startup"],
+      "risk_tags": [
+        "startup"
+      ],
       "test_tasks": [
         "正常：完整路径 rewrite → retrieve → assess → intent → generate",
         "正常：重试路径 assess → retrieve（重试 1 次）",
@@ -553,7 +744,10 @@
         "边界：空 query 的处理",
         "异常：Checkpointer 持久化不包含 retrieved_chunks"
       ],
-      "files": ["backend/app/agent/graph.py"]
+      "files": [
+        "backend/app/agent/graph.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B023",
@@ -562,8 +756,10 @@
       "name": "Agent 端到端测试",
       "description": "测试完整 Agent 对话链路：概念查询、推理题、多轮对话、超纲拒答。",
       "verification": "L4",
-      "depends_on": ["B022"],
-      "status": "pending",
+      "depends_on": [
+        "B022"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "概念查询（'什么是导数'）返回有引用的回答，引用包含 source_book 和 page",
@@ -579,7 +775,8 @@
         "边界：极短查询（'导数'）",
         "异常：超纲问题被拒答",
         "异常：检索不到内容时礼貌回复"
-      ]
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B024",
@@ -588,8 +785,10 @@
       "name": "FastAPI 应用骨架",
       "description": "创建 FastAPI 应用入口、CORS 中间件、路由注册、异常处理、配置加载。",
       "verification": "L1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "uvicorn app.main:app 启动无报错",
@@ -598,7 +797,10 @@
         "全局异常处理返回标准 JSON 错误格式",
         "健康检查端点返回 200"
       ],
-      "files": ["backend/app/main.py"]
+      "files": [
+        "backend/app/main.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B025",
@@ -607,8 +809,11 @@
       "name": "Chat API（SSE 流式）",
       "description": "实现 POST /api/chat，SSE 流式返回 Agent 响应。支持 token 逐个推送、引用批量推送、完成信号。",
       "verification": "L2",
-      "depends_on": ["B024", "B022"],
-      "status": "pending",
+      "depends_on": [
+        "B024",
+        "B022"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "POST /api/chat 返回 SSE 流",
@@ -620,8 +825,12 @@
         "首次消息自动以消息前 20 字符作为会话标题",
         "错误时不中断流，推送 error 事件（含 message 和 code）"
       ],
-      "risk_tags": ["network"],
-      "contract_refs": ["CONTRACT-001"],
+      "risk_tags": [
+        "network"
+      ],
+      "contract_refs": [
+        "CONTRACT-001"
+      ],
       "test_tasks": [
         "正常：发送消息返回 SSE 流",
         "正常：conversation_id 为空时自动创建新会话",
@@ -629,7 +838,10 @@
         "异常：Agent 内部错误时 SSE 推送 error 事件",
         "异常：LLM API 超时时优雅降级"
       ],
-      "files": ["backend/app/api/routes/chat.py"]
+      "files": [
+        "backend/app/api/routes/chat.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B026",
@@ -638,8 +850,11 @@
       "name": "会话管理 API",
       "description": "实现 GET /api/conversations（会话列表）和 GET /api/conversations/{id}/messages（消息历史）。",
       "verification": "L2",
-      "depends_on": ["B024", "B022"],
-      "status": "pending",
+      "depends_on": [
+        "B024",
+        "B022"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "GET /api/conversations 返回会话列表（id, title, created_at, updated_at, message_count）",
@@ -647,15 +862,22 @@
         "会话列表按 updated_at 倒序",
         "使用独立的 conversations/messages 表存储会话元数据和消息（含 citations），与 SqliteSaver checkpoint 互补"
       ],
-      "contract_refs": ["CONTRACT-002"],
-      "risk_tags": ["state_sync"],
+      "contract_refs": [
+        "CONTRACT-002"
+      ],
+      "risk_tags": [
+        "state_sync"
+      ],
       "test_tasks": [
         "正常：GET /api/conversations 返回会话列表含 id/title/created_at/updated_at/message_count",
         "正常：GET /api/conversations/{id}/messages 返回消息历史含 assistant.citations",
         "边界：不存在的 conversation_id 返回 404",
         "异常：数据库不可用时返回 500"
       ],
-      "files": ["backend/app/api/routes/conversations.py"]
+      "files": [
+        "backend/app/api/routes/conversations.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B027",
@@ -664,21 +886,28 @@
       "name": "Health Check API",
       "description": "实现 GET /api/health，检查 Chroma 连接、LLM 可用性、chunk 数量。",
       "verification": "L2",
-      "depends_on": ["B024"],
-      "status": "pending",
+      "depends_on": [
+        "B024"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "返回 {status, chroma_connected, llm_available, chunk_count}",
         "Chroma 连接失败时 chroma_connected=false",
         "LLM 不可用时 llm_available=false"
       ],
-      "contract_refs": ["CONTRACT-003"],
+      "contract_refs": [
+        "CONTRACT-003"
+      ],
+      "evidence_file": ".dev-flow/evidence/B027.md",
       "test_tasks": [
         "正常：所有组件正常时返回 healthy",
         "正常：Chroma 未连接时 chroma_connected=false",
         "正常：LLM 不可用时 llm_available=false"
       ],
-      "files": ["backend/app/api/routes/health.py"]
+      "files": [
+        "backend/app/api/routes/health.py"
+      ]
     },
     {
       "id": "F001",
@@ -687,8 +916,10 @@
       "name": "React + Vite 项目初始化",
       "description": "创建 React + TypeScript + Vite 项目，配置目录结构、路由、基础样式、MathJax 依赖。",
       "verification": "F1",
-      "depends_on": ["S001"],
-      "status": "pending",
+      "depends_on": [
+        "S001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "npm run dev 启动无报错",
@@ -696,7 +927,10 @@
         "TypeScript 配置正确",
         "MathJax 3 已安装"
       ],
-      "files": ["frontend/"]
+      "files": [
+        "frontend/"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F002",
@@ -705,8 +939,11 @@
       "name": "ChatWindow 主对话组件",
       "description": "实现 ChatWindow + MessageList + MessageItem 组件，展示用户和助手消息，支持 loading 状态。",
       "verification": "F1",
-      "depends_on": ["F001", "B025"],
-      "status": "pending",
+      "depends_on": [
+        "F001",
+        "B025"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "消息列表自动滚动到底部",
@@ -714,7 +951,12 @@
         "助手回复时显示 loading 动画",
         "空状态有提示文案"
       ],
-      "files": ["frontend/src/components/Chat/ChatWindow.tsx", "frontend/src/components/Chat/MessageList.tsx", "frontend/src/components/Chat/MessageItem.tsx"]
+      "files": [
+        "frontend/src/components/Chat/ChatWindow.tsx",
+        "frontend/src/components/Chat/MessageList.tsx",
+        "frontend/src/components/Chat/MessageItem.tsx"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F003",
@@ -723,8 +965,10 @@
       "name": "MathJax 公式渲染组件",
       "description": "实现 MathRenderer 组件，监听 DOM 变化自动渲染 LaTeX 公式。支持 $...$（行内）和 $$...$$（独立）。",
       "verification": "F1",
-      "depends_on": ["F001"],
-      "status": "pending",
+      "depends_on": [
+        "F001"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "$...$ 公式正确渲染为行内数学",
@@ -732,7 +976,10 @@
         "流式输出时公式逐个渲染（不等全部输出完）",
         "公式点击可放大查看"
       ],
-      "files": ["frontend/src/components/Math/MathRenderer.tsx"]
+      "files": [
+        "frontend/src/components/Math/MathRenderer.tsx"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F004",
@@ -741,8 +988,10 @@
       "name": "CitationCard 引用卡片",
       "description": "实现引用卡片组件，默认折叠，点击展开显示来源（书名、章节、页码）。支持查看原文图片。",
       "verification": "F1",
-      "depends_on": ["F002"],
-      "status": "pending",
+      "depends_on": [
+        "F002"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "引用卡片默认折叠为一行摘要",
@@ -750,7 +999,10 @@
         "多个引用按编号排列",
         "有'查看原文图片'链接"
       ],
-      "files": ["frontend/src/components/Chat/CitationCard.tsx"]
+      "files": [
+        "frontend/src/components/Chat/CitationCard.tsx"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F005",
@@ -759,8 +1011,11 @@
       "name": "SSE 流式对接",
       "description": "实现 useChat + useStreaming hooks，对接后端 SSE，逐 token 渲染到界面。",
       "verification": "F2",
-      "depends_on": ["F002", "B025"],
-      "status": "pending",
+      "depends_on": [
+        "F002",
+        "B025"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "useChat hook 管理对话状态（messages, loading, error）",
@@ -771,8 +1026,13 @@
         "网络断开时有错误提示",
         "发送消息时清空输入框"
       ],
-      "files": ["frontend/src/hooks/useChat.ts", "frontend/src/hooks/useStreaming.ts"],
-      "risk_tags": ["network"],
+      "files": [
+        "frontend/src/hooks/useChat.ts",
+        "frontend/src/hooks/useStreaming.ts"
+      ],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：token 事件逐个追加到界面",
         "正常：citation 事件触发引用卡片渲染",
@@ -780,7 +1040,8 @@
         "正常：error 事件显示错误提示",
         "边界：网络断开时显示断线提示",
         "异常：SSE 连接超时后优雅降级"
-      ]
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F006",
@@ -789,8 +1050,12 @@
       "name": "Sidebar 历史会话",
       "description": "实现 Sidebar 组件，展示历史会话列表，支持切换会话。",
       "verification": "F1",
-      "depends_on": ["F001", "B026", "B025"],
-      "status": "pending",
+      "depends_on": [
+        "F001",
+        "B026",
+        "B025"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "左侧展示会话列表，按时间倒序",
@@ -798,7 +1063,10 @@
         "支持新建会话",
         "会话标题自动取第一条消息摘要"
       ],
-      "files": ["frontend/src/components/Layout/Sidebar.tsx"]
+      "files": [
+        "frontend/src/components/Layout/Sidebar.tsx"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F007",
@@ -807,8 +1075,11 @@
       "name": "原文图片弹窗",
       "description": "实现 ImageModal 组件，展示引用来源的 PDF 原页截图。",
       "verification": "F1",
-      "depends_on": ["F004", "B032"],
-      "status": "pending",
+      "depends_on": [
+        "F004",
+        "B032"
+      ],
+      "status": "completed",
       "priority": "P2",
       "acceptance_criteria": [
         "点击'查看原文图片'弹出模态框",
@@ -816,7 +1087,10 @@
         "显示页码和书名",
         "ESC 或点击背景关闭"
       ],
-      "files": ["frontend/src/components/Chat/ImageModal.tsx"]
+      "files": [
+        "frontend/src/components/Chat/ImageModal.tsx"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "F008",
@@ -825,15 +1099,21 @@
       "name": "前端整体联调",
       "description": "集成全部前端组件，端到端对话体验验证。",
       "verification": "F2",
-      "depends_on": ["F003", "F005", "F006", "F007"],
-      "status": "pending",
+      "depends_on": [
+        "F003",
+        "F005",
+        "F006",
+        "F007"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "完整的对话流程：输入→流式输出→公式渲染→引用展示",
         "切换历史会话功能正常",
         "查看原文图片功能正常",
         "在 1280px 和 1920px 宽度下布局无溢出或遮挡"
-      ]
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B028",
@@ -842,8 +1122,10 @@
       "name": "Golden Dataset 构建",
       "description": "构建 100 条标注数据（概念 35 + 推理 25 + 看图 15 + 跨册 10 + 边界 15），每条包含 question、ground_truth、relevant_chunks、expected_intent。",
       "verification": "L1",
-      "depends_on": ["B023"],
-      "status": "pending",
+      "depends_on": [
+        "B023"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "golden_dataset.json 包含 100 条标注",
@@ -852,7 +1134,10 @@
         "每条包含 formula_correctness_rule（期望公式列表或 null）和 citation_accuracy_rule（期望引用来源或 null）",
         "覆盖 5 本书的各个章节"
       ],
-      "files": ["backend/evals/golden_dataset.json"]
+      "files": [
+        "backend/evals/golden_dataset.json"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B029",
@@ -861,8 +1146,10 @@
       "name": "Ragas 评估流水线",
       "description": "实现 3 层评估流水线：Level 1 组件评估（检索 Hit Rate/MRR、意图 P/R/F1）、Level 2 端到端（Ragas 4 指标 + 公式正确性 + 引用准确性）、Level 3 Agent 行为（重试/拒答决策准确性）。",
       "verification": "L2",
-      "depends_on": ["B028"],
-      "status": "pending",
+      "depends_on": [
+        "B028"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "Level 1: 检索 Hit Rate@5, MRR, 意图分类 P/R/F1",
@@ -871,7 +1158,11 @@
         "输出 JSON 格式评估报告",
         "能批量评估 golden_dataset 中的所有样本"
       ],
-      "files": ["backend/evals/run_eval.py", "backend/scripts/eval.py"]
+      "files": [
+        "backend/evals/run_eval.py",
+        "backend/scripts/eval.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B030",
@@ -880,8 +1171,10 @@
       "name": "评估报告生成",
       "description": "生成按类别/难度分组的评估报告，包含失败案例 Top10 和调优建议。",
       "verification": "L1",
-      "depends_on": ["B029"],
-      "status": "pending",
+      "depends_on": [
+        "B029"
+      ],
+      "status": "completed",
       "priority": "P2",
       "acceptance_criteria": [
         "按类别（概念/推理/看图/跨册/边界）分组统计",
@@ -889,7 +1182,10 @@
         "列出失败案例 Top10 及原因分析",
         "给出调优建议（如 chunk_size 调整、prompt 改进）"
       ],
-      "files": ["backend/evals/generate_report.py"]
+      "files": [
+        "backend/evals/generate_report.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "S002",
@@ -898,8 +1194,11 @@
       "name": "Docker Compose 配置",
       "description": "创建 Backend Dockerfile（Python）、Frontend Dockerfile（Node build + Nginx）、docker-compose.yml，支持一键启动。",
       "verification": "L3",
-      "depends_on": ["F008", "B027"],
-      "status": "pending",
+      "depends_on": [
+        "F008",
+        "B027"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "docker-compose up 一键启动前后端",
@@ -908,7 +1207,11 @@
         "数据卷挂载正确（chroma_db、sqlite、pdf_images）",
         ".env 文件正确传入容器"
       ],
-      "risk_tags": ["config", "startup", "first_use"],
+      "risk_tags": [
+        "config",
+        "startup",
+        "first_use"
+      ],
       "smoke_required": true,
       "test_tasks": [
         "正常：docker-compose up 启动，访问前端页面",
@@ -916,7 +1219,13 @@
         "边界：容器重启后数据不丢失",
         "异常：环境变量缺失时启动失败并提示"
       ],
-      "files": ["backend/Dockerfile", "frontend/Dockerfile", "docker-compose.yml", "Makefile"]
+      "files": [
+        "backend/Dockerfile",
+        "frontend/Dockerfile",
+        "docker-compose.yml",
+        "Makefile"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "S003",
@@ -925,8 +1234,10 @@
       "name": "README 与部署文档",
       "description": "创建 README.md（项目说明、架构图、快速开始、技术栈说明）和 docs/design.md（详细设计文档）。",
       "verification": "L1",
-      "depends_on": ["S002"],
-      "status": "pending",
+      "depends_on": [
+        "S002"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "README.md 包含项目概述、架构图、快速开始指南",
@@ -934,7 +1245,11 @@
         "快速开始指南包含：克隆→配置→入库→启动→访问",
         "技术栈列表完整"
       ],
-      "files": ["README.md", "docs/design.md"]
+      "files": [
+        "README.md",
+        "docs/design.md"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B031",
@@ -943,8 +1258,10 @@
       "name": "PDF 页面图片提取与存储",
       "description": "在入库流水线中，将每个 PDF 页面渲染为 PNG 图片保存到 data/images/{book_name}/page_{N}.png。在 chunk 元数据中记录 image_path。",
       "verification": "L1",
-      "depends_on": ["B009"],
-      "status": "pending",
+      "depends_on": [
+        "B009"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "每个 PDF 页面渲染为 150dpi PNG 图片",
@@ -952,7 +1269,10 @@
         "chunk 元数据新增 image_path 字段",
         "5 本书全部提取后图片总数与 PDF 总页数一致"
       ],
-      "files": ["backend/app/ingestion/image_extractor.py"]
+      "files": [
+        "backend/app/ingestion/image_extractor.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "B032",
@@ -961,21 +1281,29 @@
       "name": "页面图片 API",
       "description": "实现 GET /api/images/{book}/{page} 静态图片服务，返回 PDF 页面截图。",
       "verification": "L2",
-      "depends_on": ["B031", "B024"],
-      "status": "pending",
+      "depends_on": [
+        "B031",
+        "B024"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "GET /api/images/选择性必修第三册/89 返回 PNG 图片",
         "book 名和 page 参数校验，非法参数返回 404",
         "Content-Type: image/png"
       ],
-      "contract_refs": ["CONTRACT-004"],
+      "contract_refs": [
+        "CONTRACT-004"
+      ],
       "test_tasks": [
         "正常：请求存在的书名+页码返回 PNG 图片",
         "边界：page 参数为 0 或负数返回 404",
         "异常：书名不存在返回 404"
       ],
-      "files": ["backend/app/api/routes/images.py"]
+      "files": [
+        "backend/app/api/routes/images.py"
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800"
     },
     {
       "id": "S004",
@@ -984,8 +1312,10 @@
       "name": "全链路验收",
       "description": "Docker 部署后的完整功能验收：对话流程、公式渲染、引用展示、历史会话、拒答。",
       "verification": "L4",
-      "depends_on": ["S002"],
-      "status": "pending",
+      "depends_on": [
+        "S002"
+      ],
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "概念查询返回含引用的回答，LaTeX 公式正确渲染，引用包含 source_book/chapter/page",
@@ -996,14 +1326,19 @@
         "原文图片弹窗可打开并显示 PDF 页面截图",
         "SSE 流式逐 token 输出，延迟 < 500ms 首 token"
       ],
-      "risk_tags": ["network", "first_use"],
+      "risk_tags": [
+        "network",
+        "first_use"
+      ],
       "smoke_required": true,
       "test_tasks": [
         "正常：完整对话流程",
         "正常：公式渲染正确",
         "边界：首次启动无数据时提示",
         "异常：LLM API 不可用时优雅降级"
-      ]
+      ],
+      "completed_at": "2026-05-08T03:00:15+0800",
+      "evidence_file": ".dev-flow/evidence/S004.md"
     }
   ]
 }
