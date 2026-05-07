@@ -17,11 +17,54 @@ export async function fetchJSON<T>(path: string, options?: RequestInit): Promise
   return response.json()
 }
 
+// ---------------------------------------------------------------------------
+// Chat SSE streaming
+// ---------------------------------------------------------------------------
+
+/**
+ * Parse SSE text stream lines into typed events.
+ *
+ * Handles the standard SSE wire format:
+ * ```
+ * event: token
+ * data: {"type":"token","content":"hello"}
+ * ```
+ *
+ * We track the current `event:` type for protocol correctness but rely
+ * primarily on the `type` field inside the JSON data payload.
+ */
+function parseSSELines(
+  buffer: string,
+): { events: SSEEvent[]; remaining: string } {
+  const lines = buffer.split('\n')
+  const remaining = lines.pop() || ''
+  const events: SSEEvent[] = []
+
+  for (const line of lines) {
+    if (line.startsWith('data: ')) {
+      const dataStr = line.slice(6)
+      try {
+        const data = JSON.parse(dataStr) as SSEEvent
+        events.push(data)
+      } catch {
+        // Skip malformed JSON lines
+      }
+    }
+    // Lines starting with "event: " are acknowledged but we rely on data.type
+  }
+
+  return { events, remaining }
+}
+
 /**
  * Send a chat message and handle SSE streaming response.
  *
+ * The backend POST /api/chat is non-idempotent (writes user message on each
+ * call), so automatic retries are NOT performed. Instead, errors are reported
+ * through `onEvent` and the user can manually retry.
+ *
  * @param message - User message text
- * @param conversationId - Optional conversation ID (null for new conversation)
+ * @param conversationId - Conversation ID (null for new conversation)
  * @param onEvent - Callback for each SSE event
  * @returns AbortController for cancelling the stream
  */
@@ -35,6 +78,7 @@ export function sendChatMessage(
   const body = JSON.stringify({
     message,
     conversation_id: conversationId,
+    stream: true,
   })
 
   fetch(`${API_BASE}/chat`, {
@@ -70,33 +114,67 @@ export function sendChatMessage(
         if (done) break
 
         buffer += decoder.decode(value, { stream: true })
-        const lines = buffer.split('\n')
-        buffer = lines.pop() || ''
+        const { events, remaining } = parseSSELines(buffer)
+        buffer = remaining
 
-        for (const line of lines) {
-          if (line.startsWith('event: ')) {
-            // Event type line - used by SSE protocol, we rely on data.type instead
-          } else if (line.startsWith('data: ')) {
-            const dataStr = line.slice(6)
-            try {
-              const data = JSON.parse(dataStr) as SSEEvent
-              onEvent(data)
-            } catch {
-              // Skip malformed JSON lines
-            }
-          }
+        for (const event of events) {
+          onEvent(event)
         }
       }
     })
     .catch((err) => {
-      if (err.name !== 'AbortError') {
-        onEvent({
-          type: 'error',
-          message: err.message || '网络请求失败',
-          code: 'NETWORK_ERROR',
-        })
-      }
+      if (err.name === 'AbortError') return
+
+      onEvent({
+        type: 'error',
+        message: err.message || '网络请求失败',
+        code: 'NETWORK_ERROR',
+      })
     })
 
   return controller
+}
+
+// ---------------------------------------------------------------------------
+// Conversations API
+// ---------------------------------------------------------------------------
+
+export interface ConversationResponse {
+  conversations: Array<{
+    id: string
+    title: string
+    created_at: string
+    updated_at: string
+    message_count: number
+  }>
+}
+
+export interface MessagesResponse {
+  messages: Array<{
+    role: string
+    content: string
+    created_at: string
+    citations?: Array<Record<string, unknown>>
+  }>
+}
+
+/** Fetch all conversations ordered by updated_at descending. */
+export function fetchConversations(): Promise<ConversationResponse> {
+  return fetchJSON<ConversationResponse>('/conversations')
+}
+
+/** Fetch messages for a specific conversation. */
+export function fetchConversationMessages(
+  conversationId: string,
+): Promise<MessagesResponse> {
+  return fetchJSON<MessagesResponse>(`/conversations/${conversationId}/messages`)
+}
+
+/** Delete a conversation by ID. */
+export function deleteConversation(
+  conversationId: string,
+): Promise<{ status: string }> {
+  return fetchJSON<{ status: string }>(`/conversations/${conversationId}`, {
+    method: 'DELETE',
+  })
 }

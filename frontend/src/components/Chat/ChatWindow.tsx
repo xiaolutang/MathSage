@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useChat } from '../../hooks/useChat'
 import { MessageList } from './MessageList'
+import type { Message } from '../../types'
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -15,10 +16,10 @@ function EmptyState() {
         </svg>
       </div>
       <h3 className="text-lg font-semibold text-gray-700 mb-2">
-        Start a conversation
+        开始对话
       </h3>
       <p className="text-sm text-gray-500 max-w-md">
-        Ask questions about your uploaded documents. The AI will retrieve relevant information and provide answers with source citations.
+        向AI助手提问，它将从知识库中检索相关内容并给出带引用的回答。
       </p>
     </div>
   )
@@ -30,12 +31,14 @@ function EmptyState() {
 
 function ChatInput({
   isLoading,
+  error,
   onSend,
   onStop,
   onClear,
   hasMessages,
 }: {
   isLoading: boolean
+  error: string | null
   onSend: (content: string) => void
   onStop: () => void
   onClear: () => void
@@ -75,6 +78,16 @@ function ChatInput({
   return (
     <div className="border-t border-gray-200 bg-white px-4 py-3">
       <div className="max-w-3xl mx-auto">
+        {/* Error banner */}
+        {error && (
+          <div className="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+            <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{error}</span>
+          </div>
+        )}
+
         <div className="flex items-end gap-2">
           {/* Clear button */}
           {hasMessages && (
@@ -82,7 +95,7 @@ function ChatInput({
               type="button"
               onClick={onClear}
               className="flex-shrink-0 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Clear conversation"
+              title="清空对话"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -97,7 +110,7 @@ function ChatInput({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Type your message..."
+              placeholder="输入您的问题..."
               rows={1}
               className="w-full resize-none rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
               disabled={isLoading}
@@ -110,7 +123,7 @@ function ChatInput({
               type="button"
               onClick={onStop}
               className="flex-shrink-0 p-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors"
-              title="Stop generation"
+              title="停止生成"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <rect x="6" y="6" width="12" height="12" rx="2" />
@@ -122,7 +135,7 @@ function ChatInput({
               onClick={handleSend}
               disabled={!input.trim()}
               className="flex-shrink-0 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
-              title="Send message"
+              title="发送消息"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19V5m0 0l-7 7m7-7l7 7" />
@@ -131,7 +144,7 @@ function ChatInput({
           )}
         </div>
         <p className="text-xs text-gray-400 mt-1.5 text-center">
-          Press Enter to send, Shift+Enter for new line
+          按 Enter 发送，Shift+Enter 换行
         </p>
       </div>
     </div>
@@ -143,8 +156,51 @@ function ChatInput({
 // ---------------------------------------------------------------------------
 
 export default function ChatWindow() {
-  const { messages, isLoading, sendMessage, stopGeneration, clearMessages } = useChat()
+  const {
+    messages,
+    isLoading,
+    error,
+    conversationId,
+    sendMessage,
+    stopGeneration,
+    clearMessages,
+    loadConversation,
+    newConversation,
+  } = useChat()
   const isEmpty = messages.length === 0
+
+  // Listen for conversation switch events from AppLayout
+  useEffect(() => {
+    const handleSwitch = (e: Event) => {
+      const { conversationId: id, messages: loadedMessages } = (
+        e as CustomEvent<{ conversationId: string; messages: Message[] }>
+      ).detail
+      loadConversation(id, loadedMessages)
+    }
+
+    const handleNew = () => {
+      newConversation()
+    }
+
+    window.addEventListener('conversation:switch', handleSwitch)
+    window.addEventListener('conversation:new', handleNew)
+    return () => {
+      window.removeEventListener('conversation:switch', handleSwitch)
+      window.removeEventListener('conversation:new', handleNew)
+    }
+  }, [loadConversation, newConversation])
+
+  // Notify sidebar when a new conversation gets its first response (loading finishes)
+  // This triggers sidebar refresh so the new conversation appears in the list
+  const prevLoadingRef = useRef(isLoading)
+  useEffect(() => {
+    if (prevLoadingRef.current && !isLoading && conversationId && messages.length > 0) {
+      window.dispatchEvent(new CustomEvent('conversation:created', {
+        detail: { conversationId },
+      }))
+    }
+    prevLoadingRef.current = isLoading
+  }, [isLoading, conversationId, messages.length])
 
   return (
     <div className="flex flex-col h-full">
@@ -157,6 +213,7 @@ export default function ChatWindow() {
       )}
       <ChatInput
         isLoading={isLoading}
+        error={error}
         onSend={sendMessage}
         onStop={stopGeneration}
         onClear={clearMessages}

@@ -10,10 +10,15 @@ export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [conversationId, setConversationId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [rewrittenQuery, setRewrittenQuery] = useState<string | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   const sendMessage = useCallback((content: string) => {
     if (!content.trim() || isLoading) return
+
+    // Clear previous error
+    setError(null)
 
     // Generate a stable conversation_id client-side on first send
     const activeConversationId = conversationId ?? generateId()
@@ -45,10 +50,14 @@ export function useChat() {
     // Track accumulated content and citations for this request
     let accumulatedContent = ''
     let accumulatedCitations: Citation[] = []
+    let hasCompleted = false
 
     const handleEvent = (event: SSEEvent) => {
+      if (hasCompleted) return
+
       if (event.type === 'token') {
         accumulatedContent += event.content
+        setError(null)
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId
@@ -66,21 +75,40 @@ export function useChat() {
           ),
         )
       } else if (event.type === 'done') {
-        setIsLoading(false)
-        abortControllerRef.current = null
-      } else if (event.type === 'error') {
+        hasCompleted = true
+        // Extract rewritten_query from done event
+        if ('rewritten_query' in event && event.rewritten_query) {
+          setRewrittenQuery(event.rewritten_query)
+        }
+        // Ensure final content and citations are set
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId
               ? {
                   ...msg,
-                  content:
-                    accumulatedContent ||
-                    `Error: ${event.message}`,
+                  content: accumulatedContent,
+                  citations: accumulatedCitations.length > 0 ? accumulatedCitations : msg.citations,
                 }
               : msg,
           ),
         )
+        setIsLoading(false)
+        abortControllerRef.current = null
+      } else if (event.type === 'error') {
+        setError(event.message)
+        if (!accumulatedContent) {
+          // No tokens received — show error in the message bubble
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantId
+                ? {
+                    ...msg,
+                    content: event.message,
+                  }
+                : msg,
+            ),
+          )
+        }
         setIsLoading(false)
         abortControllerRef.current = null
       }
@@ -111,14 +139,50 @@ export function useChat() {
     setMessages([])
     setConversationId(null)
     setIsLoading(false)
+    setError(null)
+    setRewrittenQuery(null)
+  }, [])
+
+  /** Load messages from an existing conversation (used when switching conversations). */
+  const loadConversation = useCallback((
+    id: string,
+    loadedMessages: Message[],
+  ) => {
+    // Abort any in-flight request
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setConversationId(id)
+    setMessages(loadedMessages)
+    setIsLoading(false)
+    setError(null)
+    setRewrittenQuery(null)
+  }, [])
+
+  /** Clear and prepare for a new conversation. */
+  const newConversation = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setMessages([])
+    setConversationId(null)
+    setIsLoading(false)
+    setError(null)
+    setRewrittenQuery(null)
   }, [])
 
   return {
     messages,
     isLoading,
     conversationId,
+    error,
+    rewrittenQuery,
     sendMessage,
     stopGeneration,
     clearMessages,
+    loadConversation,
+    newConversation,
   }
 }
