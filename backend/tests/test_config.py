@@ -19,7 +19,6 @@ config.py 单元测试。
 
 import os
 import re
-import sys
 from pathlib import Path
 from unittest import mock
 
@@ -59,6 +58,23 @@ class TestConfigNormal:
         """config.py 能正常导入，settings 对象创建无报错"""
         s = _make_settings()
         assert s is not None
+
+    def test_fresh_module_import_creates_settings(self):
+        """importlib.reload 后模块级 settings 能在隔离环境中重新创建"""
+        import importlib
+
+        import app.config
+
+        original_settings = app.config.settings
+        try:
+            env = {**REQUIRED_ENV}
+            with mock.patch.dict(os.environ, env, clear=True):
+                importlib.reload(app.config)
+                assert app.config.settings is not None
+                assert app.config.settings.NEWAPI_API_KEY == "sk-test-key"
+        finally:
+            # 恢复 conftest 预加载的基线状态
+            app.config.settings = original_settings
 
     def test_all_default_values_loaded(self):
         """所有有默认值的配置项都能正确读取"""
@@ -151,6 +167,41 @@ class TestConfigNoEnvFile:
         assert s.NEWAPI_API_KEY == "sk-test-key"
         assert s.DASHSCOPE_API_KEY == "sk-test-dashscope"
         assert s.LLM_MODEL == "glm-5.1"
+
+
+class TestCorsOriginsParsing:
+    """CORS_ORIGINS 从 .env 文件解析"""
+
+    def test_cors_origins_from_env_file_json_array(self):
+        """从 .env 文件中读取 JSON 数组格式的 CORS_ORIGINS"""
+        import json
+        import tempfile
+
+        from app.config import Settings
+
+        origins = ["http://localhost:5173", "http://example.com"]
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".env", delete=False
+        ) as f:
+            f.write("NEWAPI_API_KEY=sk-test\n")
+            f.write("DASHSCOPE_API_KEY=sk-test-ds\n")
+            f.write(f"CORS_ORIGINS={json.dumps(origins)}\n")
+            tmp_path = f.name
+
+        try:
+            with mock.patch.dict(os.environ, {}, clear=True):
+                s = Settings(_env_file=tmp_path)
+                assert s.CORS_ORIGINS == origins
+        finally:
+            os.unlink(tmp_path)
+
+    def test_cors_origins_from_env_var(self):
+        """从环境变量传入 JSON 数组格式的 CORS_ORIGINS"""
+        import json
+
+        origins = ["http://foo.bar"]
+        s = _make_settings({"CORS_ORIGINS": json.dumps(origins)})
+        assert s.CORS_ORIGINS == origins
 
 
 class TestConfigSemanticValidation:

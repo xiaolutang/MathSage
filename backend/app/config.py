@@ -21,16 +21,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 # backend 目录（所有路径的基准目录）
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
 
-# 需要路径规范化的字段名
-_PATH_FIELDS = frozenset({
-    "CHROMA_PERSIST_DIR",
-    "DATA_RAW_DIR",
-    "DATA_PARSED_DIR",
-    "DATA_IMAGES_DIR",
-    "CONVERSATIONS_DB",
-})
-
-
 def _resolve_path(value: str) -> str:
     """将相对路径基于 _BACKEND_DIR 解析为绝对路径。"""
     p = Path(value)
