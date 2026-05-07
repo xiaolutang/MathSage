@@ -208,14 +208,18 @@ class TestExceptionHandlers:
 class TestHealthEndpoint:
     """测试 /api/health 端点的响应契约。"""
 
-    def test_health_returns_ok(self):
-        """GET /api/health 应返回 {"status": "ok", "version": "1.0.0"}。"""
-        client = TestClient(_create_test_app())
-        response = client.get("/api/health")
-        assert response.status_code == 200
-        data = response.json()
-        assert data["status"] == "ok"
-        assert data["version"] == "1.0.0"
+    def test_health_returns_healthy(self):
+        """GET /api/health 应返回 CONTRACT-003 契约格式。"""
+        with mock.patch("app.api.routes.health.check_chroma", return_value=(True, 100)), \
+             mock.patch("app.api.routes.health.check_llm", return_value=True):
+            client = TestClient(_create_test_app())
+            response = client.get("/api/health")
+            assert response.status_code == 200
+            data = response.json()
+            assert data["status"] == "healthy"
+            assert data["chroma_connected"] is True
+            assert data["llm_available"] is True
+            assert data["chunk_count"] == 100
 
 
 # ===========================================================================
