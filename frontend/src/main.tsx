@@ -5,11 +5,16 @@ import './index.css'
 import App from './App.tsx'
 
 const mathJaxConfig = {
-  loader: {
-    load: ['[tex]/html'],
-  },
   tex: {
-    packages: { '[+]': ['html'] },
+    inlineMath: [['$', '$']],
+    displayMath: [['$$', '$$']],
+  },
+  options: {
+    skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+    enableMenu: true,
+  },
+  loader: {
+    load: ['[tex]/html', 'a11y/semantic-enrich'],
   },
 }
 
