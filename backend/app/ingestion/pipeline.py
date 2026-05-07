@@ -20,6 +20,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from app.config import settings
+from app.ingestion.image_extractor import (
+    build_image_path_map,
+    clean_book_images,
+    extract_page_images,
+)
 from app.rag.chunkers.math_chunker import ChunkData, chunk_math_text
 from app.rag.embeddings import DashScopeEmbeddingWrapper
 from app.rag.readers.math_pdf_reader import MathPDFReader
@@ -125,6 +130,135 @@ class IngestionPipeline:
         documents = self._reader.load_data(file_path=Path(pdf_path), book=book_name)
         logger.info("[读取] 完成，共 %d 页", len(documents))
         return documents
+
+    def _extract_images(self, pdf_path: str, book_name: str) -> str:
+        """
+        步骤 1.5：提取 PDF 页面为 PNG 图片到临时目录。
+
+        图片提取到目标目录同文件系统下的临时位置，确保后续 rename
+        操作是原子的。旧图片保持不变直到 _commit_images 被调用。
+
+        Args:
+            pdf_path: PDF 文件路径。
+            book_name: 书名。
+
+        Returns:
+            临时目录路径（包含 {book_name}/ 子目录）。
+
+        Raises:
+            Exception: 图片提取失败时。
+        """
+        logger.info("[图片] 开始提取页面图片: %s", book_name)
+
+        # 在目标目录同一文件系统下创建临时目录，确保 rename 原子性
+        target_parent = Path(settings.DATA_IMAGES_DIR)
+        target_parent.mkdir(parents=True, exist_ok=True)
+        tmp_dir = str(target_parent / f".tmp_images_{book_name}")
+        import shutil
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        Path(tmp_dir).mkdir(parents=True, exist_ok=True)
+
+        try:
+            extract_page_images(
+                pdf_path=pdf_path,
+                book_name=book_name,
+                output_dir=tmp_dir,
+            )
+            logger.info("[图片] 提取完成（待提交）: %s", book_name)
+            return tmp_dir
+        except Exception:
+            # 提取失败，清理临时目录，旧图片保持完整
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            raise
+
+    @staticmethod
+    def _commit_images(tmp_dir: str, book_name: str) -> None:
+        """
+        在入库成功后提交图片：原子替换旧图片目录。
+
+        使用同文件系统 rename 保证原子性。先重命名旧目录为备份，
+        再将新目录 rename 到目标位置，最后删除备份。
+
+        Args:
+            tmp_dir: 临时目录路径。
+            book_name: 书名。
+        """
+        import shutil
+        target_dir = Path(settings.DATA_IMAGES_DIR) / book_name
+        src_dir = Path(tmp_dir) / book_name
+        backup_dir = Path(settings.DATA_IMAGES_DIR) / f".backup_images_{book_name}"
+
+        if not src_dir.exists():
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return
+
+        try:
+            # 步骤 1: 如果旧目录存在，先重命名为备份
+            if target_dir.exists():
+                shutil.rmtree(str(backup_dir), ignore_errors=True)
+                target_dir.rename(backup_dir)
+
+            # 步骤 2: 将新目录重命名到目标位置
+            src_dir.rename(target_dir)
+
+            # 步骤 3: 删除备份（新目录已到位）
+            shutil.rmtree(str(backup_dir), ignore_errors=True)
+
+            logger.info("[图片] 提交完成: %s", book_name)
+        except Exception:
+            # 回滚：恢复旧图片
+            if backup_dir.exists() and not target_dir.exists():
+                backup_dir.rename(target_dir)
+            logger.error("[图片] 提交失败，已回滚: %s", book_name)
+            raise
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    @staticmethod
+    def _build_image_map(tmp_dir: str, book_name: str) -> Dict[int, str]:
+        """
+        从临时目录构建页码到图片路径的映射。
+
+        复用 image_extractor.build_image_path_map() 以确保解析逻辑一致。
+
+        Args:
+            tmp_dir: 临时目录路径。
+            book_name: 书名。
+
+        Returns:
+            页码到最终图片路径的映射。
+        """
+        # 使用临时目录中的文件构建映射
+        raw_map = build_image_path_map(book_name, output_dir=tmp_dir)
+        # 将路径替换为最终目标路径
+        target_dir = str(Path(settings.DATA_IMAGES_DIR) / book_name)
+        result: Dict[int, str] = {}
+        for page_num, path_str in raw_map.items():
+            filename = Path(path_str).name
+            result[page_num] = str((Path(target_dir) / filename).resolve())
+        return result
+
+    @staticmethod
+    def _enrich_chunks_with_image_path(
+        chunks: List[ChunkData],
+        image_map: Dict[int, str],
+    ) -> None:
+        """
+        为 chunk 元数据填充 image_path 字段。
+
+        根据 chunk 的 page 元数据，从 image_map 中查找对应的图片路径。
+
+        Args:
+            chunks: ChunkData 列表（就地修改 metadata）。
+            image_map: 页码到图片路径的映射。
+        """
+        if not image_map:
+            return
+
+        for chunk in chunks:
+            page = chunk.metadata.get("page")
+            if page is not None and page in image_map:
+                chunk.metadata["image_path"] = image_map[page]
 
     def _chunk_documents(
         self, documents: List[Any], book_name: str
@@ -348,16 +482,40 @@ class IngestionPipeline:
             # 步骤 1：读取 PDF
             documents = self._read_pdf(pdf_path, book_name)
 
+            # 步骤 1.5：提取页面图片到临时目录（旧图片保持不变）
+            tmp_dir = self._extract_images(pdf_path, book_name)
+
+            # 从临时目录构建页码 -> 最终图片路径映射
+            image_map = self._build_image_map(tmp_dir, book_name)
+            image_count = len(image_map)
+
             # 步骤 2：切割文本
             chunks = self._chunk_documents(documents, book_name)
 
             if not chunks:
-                logger.warning("切割结果为空: %s", book_name)
+                # 无 chunks，直接提交图片
+                self._commit_images(tmp_dir, book_name)
                 return {
                     "status": "success",
                     "book": book_name,
                     "chunk_count": 0,
+                    "image_count": image_count,
                 }
+
+            # 步骤 2.5：为 chunk 元数据填充 image_path
+            self._enrich_chunks_with_image_path(chunks, image_map)
+
+            # 验证所有 chunk 都有 image_path
+            missing_image_chunks = [
+                c for c in chunks
+                if "image_path" not in c.metadata or not c.metadata["image_path"]
+            ]
+            if missing_image_chunks:
+                missing_pages = [c.metadata.get("page") for c in missing_image_chunks]
+                raise ValueError(
+                    f"图片提取不完整: {len(missing_image_chunks)} chunks 缺少 image_path, "
+                    f"涉及页码: {missing_pages}"
+                )
 
             # 步骤 3：生成嵌入向量
             vector_docs = self._embed_chunks(chunks)
@@ -365,17 +523,30 @@ class IngestionPipeline:
             # 步骤 4：存入向量数据库
             self._store_documents(vector_docs, book_name)
 
+            # 步骤 5：向量存储成功后，原子提交图片
+            self._commit_images(tmp_dir, book_name)
+
             logger.info(
-                "入库完成: %s, %d chunks", book_name, len(vector_docs)
+                "入库完成: %s, %d chunks, %d images",
+                book_name, len(vector_docs), image_count,
             )
 
             return {
                 "status": "success",
                 "book": book_name,
                 "chunk_count": len(vector_docs),
+                "image_count": image_count,
             }
 
         except (TimeoutError, Exception) as exc:
+            # 清理临时图片目录（如果已创建）
+            try:
+                tmp_dir
+            except NameError:
+                pass
+            else:
+                import shutil
+                shutil.rmtree(tmp_dir, ignore_errors=True)
             logger.error("入库失败: %s, %s", book_name, exc)
             return {
                 "status": "failed",

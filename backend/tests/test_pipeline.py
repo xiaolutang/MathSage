@@ -158,7 +158,16 @@ class TestSingleBookIngestion:
             raw_dir=tmp_dirs["raw_dir"],
             chroma_dir=tmp_dirs["chroma_dir"],
         )
-        result = pipeline.ingest_book("选择性必修第三册")
+
+        # Mock 图片提取相关方法
+        fake_image_map = {
+            1: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_1.png",
+            2: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_2.png",
+        }
+        with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+            with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                with mock.patch.object(pipeline, "_commit_images"):
+                    result = pipeline.ingest_book("选择性必修第三册")
 
         assert result["status"] == "success"
         assert result["chunk_count"] > 0
@@ -174,7 +183,15 @@ class TestSingleBookIngestion:
             raw_dir=tmp_dirs["raw_dir"],
             chroma_dir=tmp_dirs["chroma_dir"],
         )
-        result = pipeline.ingest_book("选择性必修第三册")
+
+        fake_image_map = {
+            1: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_1.png",
+            2: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_2.png",
+        }
+        with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+            with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                with mock.patch.object(pipeline, "_commit_images"):
+                    result = pipeline.ingest_book("选择性必修第三册")
 
         assert result["status"] == "success"
         # 检查存储的文档元数据字段完整性
@@ -185,6 +202,7 @@ class TestSingleBookIngestion:
             assert "book" in metadata
             assert "chunk_type" in metadata
             assert "page" in metadata
+            assert "image_path" in metadata
             assert metadata["book"] == "选择性必修第三册"
 
 
@@ -209,7 +227,15 @@ class TestAllBooksIngestion:
             raw_dir=tmp_dirs["raw_dir"],
             chroma_dir=tmp_dirs["chroma_dir"],
         )
-        result = pipeline.ingest_all()
+
+        fake_image_map = {
+            1: f"{tmp_dirs['tmp_root']}/images/book/page_1.png",
+            2: f"{tmp_dirs['tmp_root']}/images/book/page_2.png",
+        }
+        with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+            with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                with mock.patch.object(pipeline, "_commit_images"):
+                    result = pipeline.ingest_all()
 
         assert result["status"] == "success"
         assert result["total_books"] == 5
@@ -236,14 +262,21 @@ class TestIdempotentIngestion:
             chroma_dir=tmp_dirs["chroma_dir"],
         )
 
-        # 第一次入库
-        result1 = pipeline.ingest_book("选择性必修第三册")
-        first_count = result1["chunk_count"]
-        first_docs_count = len(mock_vector_store._documents)
+        fake_image_map = {
+            1: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_1.png",
+            2: f"{tmp_dirs['tmp_root']}/images/选择性必修第三册/page_2.png",
+        }
+        with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+            with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                with mock.patch.object(pipeline, "_commit_images"):
+                    # 第一次入库
+                    result1 = pipeline.ingest_book("选择性必修第三册")
+                    first_count = result1["chunk_count"]
+                    first_docs_count = len(mock_vector_store._documents)
 
-        # 第二次入库（应先删除旧数据再插入）
-        result2 = pipeline.ingest_book("选择性必修第三册")
-        second_count = result2["chunk_count"]
+                    # 第二次入库（应先删除旧数据再插入）
+                    result2 = pipeline.ingest_book("选择性必修第三册")
+                    second_count = result2["chunk_count"]
 
         assert result1["status"] == "success"
         assert result2["status"] == "success"
@@ -296,7 +329,13 @@ class TestCorruptedPdfHandling:
             reader=mock_reader,
         )
 
-        result = pipeline.ingest_all()
+        fake_image_map = {
+            1: f"{tmp_dirs['tmp_root']}/images/book/page_1.png",
+        }
+        with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+            with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                with mock.patch.object(pipeline, "_commit_images"):
+                    result = pipeline.ingest_all()
 
         # 损坏的书被跳过，正常的书入库成功
         # 有部分失败时 status 为 "partial"，但整体流水线不中断
@@ -332,7 +371,15 @@ class TestEmbeddingTimeoutRetry:
                 raw_dir=tmp_dirs["raw_dir"],
                 chroma_dir=tmp_dirs["chroma_dir"],
             )
-            result = pipeline.ingest_book("测试书")
+
+            fake_image_map = {
+                1: f"{tmp_dirs['tmp_root']}/images/测试书/page_1.png",
+                2: f"{tmp_dirs['tmp_root']}/images/测试书/page_2.png",
+            }
+            with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+                with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                    with mock.patch.object(pipeline, "_commit_images"):
+                        result = pipeline.ingest_book("测试书")
 
         # 重试后成功
         assert result["status"] == "success"
@@ -379,7 +426,14 @@ class TestProgressLogging:
         )
 
         with caplog.at_level(logging.INFO, logger="app.ingestion.pipeline"):
-            pipeline.ingest_book("测试书")
+            fake_image_map = {
+                1: f"{tmp_dirs['tmp_root']}/images/测试书/page_1.png",
+                2: f"{tmp_dirs['tmp_root']}/images/测试书/page_2.png",
+            }
+            with mock.patch.object(pipeline, "_extract_images", return_value="/tmp/fake"):
+                with mock.patch.object(pipeline, "_build_image_map", return_value=fake_image_map):
+                    with mock.patch.object(pipeline, "_commit_images"):
+                        pipeline.ingest_book("测试书")
 
         # 检查日志中包含关键进度信息
         log_messages = [r.message for r in caplog.records]
