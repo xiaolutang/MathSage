@@ -102,7 +102,7 @@ def _serialize_citations(citations_raw: list) -> list[dict]:
 
 
 def _ensure_conversations_db():
-    """确保 conversations 数据库和表存在。"""
+    """确保 conversations 数据库及 conversations 和 messages 表存在。"""
     db_path = settings.CONVERSATIONS_DB
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
 
@@ -115,6 +115,17 @@ def _ensure_conversations_db():
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 updated_at TEXT NOT NULL DEFAULT (datetime('now')),
                 message_count INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL DEFAULT '',
+                citations TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (conversation_id) REFERENCES conversations(id)
             )
         """)
         conn.commit()
@@ -157,6 +168,42 @@ def _init_conversation(conversation_id: str, first_message: str) -> None:
             conn.close()
     except Exception as e:
         logger.warning("Failed to init conversation metadata: %s", e)
+
+
+def _save_message(
+    conversation_id: str,
+    role: str,
+    content: str,
+    citations: Optional[list] = None,
+) -> None:
+    """将一条消息写入 messages 表，并更新会话的 updated_at 和 message_count。
+
+    Args:
+        conversation_id: 会话 ID。
+        role: 消息角色（user / assistant）。
+        content: 消息内容。
+        citations: assistant 消息的引用列表（可选）。
+    """
+    try:
+        _ensure_conversations_db()
+        db_path = settings.CONVERSATIONS_DB
+        conn = sqlite3.connect(db_path)
+
+        try:
+            citations_json = json.dumps(citations, ensure_ascii=False) if citations else None
+            conn.execute(
+                "INSERT INTO messages (conversation_id, role, content, citations) VALUES (?, ?, ?, ?)",
+                (conversation_id, role, content, citations_json),
+            )
+            conn.execute(
+                "UPDATE conversations SET updated_at = datetime('now'), message_count = message_count + 1 WHERE id = ?",
+                (conversation_id,),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    except Exception as e:
+        logger.warning("Failed to save message: %s", e)
 
 
 # ---------------------------------------------------------------------------
@@ -236,6 +283,9 @@ async def _sse_event_generator(message: str, conversation_id: str):
         # 构建 AgentState
         state = default_agent_state(query=message)
 
+        # 保存用户消息到 messages 表
+        _save_message(conversation_id, "user", message)
+
         # 执行完整 Agent 流程
         try:
             result = graph.invoke(state, config)
@@ -255,9 +305,10 @@ async def _sse_event_generator(message: str, conversation_id: str):
 
         # 检查是否为 reject / retrieve_failed 路径
         if not answer or result.get("intent") == "retrieve_failed":
+            final_answer = answer or "抱歉，我没能找到相关的教材内容。"
             yield _build_sse_event("token", {
                 "type": "token",
-                "content": answer or "抱歉，我没能找到相关的教材内容。",
+                "content": final_answer,
             })
             yield _build_sse_event("citation", {
                 "type": "citation",
@@ -267,6 +318,8 @@ async def _sse_event_generator(message: str, conversation_id: str):
                 "type": "done",
                 "rewritten_query": rewritten_query,
             })
+            # 保存 assistant 回答到 messages 表
+            _save_message(conversation_id, "assistant", final_answer)
             return
 
         # 正常 generate 路径：流式输出 token
@@ -299,6 +352,9 @@ async def _sse_event_generator(message: str, conversation_id: str):
             "type": "done",
             "rewritten_query": rewritten_query,
         })
+
+        # 保存 assistant 回答到 messages 表（含 citations）
+        _save_message(conversation_id, "assistant", answer, citations=citations)
 
     except Exception as e:
         logger.error("Unexpected error in SSE generator: %s", e, exc_info=True)

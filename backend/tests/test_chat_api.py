@@ -710,10 +710,10 @@ class TestConversationTitle:
 
                     assert response.status_code == 200
 
-                    # 验证 INSERT 被调用，标题为前 20 字符
+                    # 验证对 conversations 表的 INSERT 被调用，标题为前 20 字符
                     insert_calls = [
                         c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c)
+                        if "INSERT" in str(c) and "conversations" in str(c)
                     ]
                     assert len(insert_calls) >= 1
                     # 标题应为前 20 字符（中文按字符计算）
@@ -747,10 +747,10 @@ class TestConversationTitle:
 
                     assert response.status_code == 200
 
-                    # 验证没有 INSERT 调用
+                    # 验证没有对 conversations 表的 INSERT 调用（已有会话不重复创建）
                     insert_calls = [
                         c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c)
+                        if "INSERT" in str(c) and "conversations" in str(c)
                     ]
                     assert len(insert_calls) == 0
         finally:
@@ -781,7 +781,7 @@ class TestConversationTitle:
                     assert response.status_code == 200
                     insert_calls = [
                         c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c)
+                        if "INSERT" in str(c) and "conversations" in str(c)
                     ]
                     assert len(insert_calls) >= 1
                     title_arg = insert_calls[0][0][1][1]
