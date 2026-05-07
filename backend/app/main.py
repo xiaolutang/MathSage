@@ -1,0 +1,168 @@
+"""
+FastAPI 应用入口。
+
+搭建 FastAPI 应用骨架，包含：
+  - CORS 中间件配置
+  - 路由注册（/api/health, /api/chat, /api/conversations, /api/images）
+  - 全局异常处理器
+  - Lifespan 管理（启动时初始化 embedding 和 vector store）
+  - uvicorn 启动入口
+"""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.config import settings
+from app.api.routes import health, chat, conversations, images
+from app.rag.embeddings import DashScopeEmbeddingWrapper
+from app.rag.vector_store import ChromaVectorStore
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Lifespan 管理
+# ---------------------------------------------------------------------------
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """
+    应用 lifespan 管理。
+
+    Startup:
+      - 初始化 Embedding 实例
+      - 初始化 VectorStore 实例
+    Shutdown:
+      - 清理资源
+    """
+    logger.info("Application startup: initializing resources...")
+
+    # 初始化 Embedding 实例
+    try:
+        app.state.embedding = DashScopeEmbeddingWrapper()
+        logger.info("Embedding instance initialized successfully")
+    except Exception as exc:
+        logger.error("Failed to initialize embedding: %s", exc)
+        app.state.embedding = None
+
+    # 初始化 VectorStore 实例
+    try:
+        app.state.vector_store = ChromaVectorStore()
+        logger.info("VectorStore instance initialized successfully")
+    except Exception as exc:
+        logger.error("Failed to initialize vector store: %s", exc)
+        app.state.vector_store = None
+
+    logger.info("Application startup complete")
+
+    yield
+
+    # Shutdown
+    logger.info("Application shutdown: cleaning up resources...")
+    app.state.embedding = None
+    app.state.vector_store = None
+    logger.info("Application shutdown complete")
+
+
+# ---------------------------------------------------------------------------
+# 创建 FastAPI app 实例
+# ---------------------------------------------------------------------------
+
+def create_app() -> FastAPI:
+    """
+    创建并配置 FastAPI 应用实例。
+
+    Returns:
+        配置好的 FastAPI 实例。
+    """
+    application = FastAPI(
+        title="RAG Math Tutor API",
+        version="1.0.0",
+        lifespan=lifespan,
+    )
+
+    # ---- CORS 中间件 ----
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    # ---- 注册路由 ----
+    application.include_router(health.router, prefix="/api")
+    application.include_router(chat.router, prefix="/api")
+    application.include_router(conversations.router, prefix="/api")
+    application.include_router(images.router, prefix="/api")
+
+    # ---- 全局异常处理器 ----
+
+    @application.exception_handler(StarletteHTTPException)
+    async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        """处理 HTTPException，返回 JSON 格式错误响应。"""
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.detail},
+        )
+
+    @application.exception_handler(RequestValidationError)
+    async def request_validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        """处理 FastAPI RequestValidationError，返回 422 JSON 格式错误响应。"""
+        return JSONResponse(
+            status_code=422,
+            content={"detail": exc.errors()},
+        )
+
+    @application.exception_handler(ValidationError)
+    async def validation_exception_handler(request: Request, exc: ValidationError) -> JSONResponse:
+        """处理 Pydantic ValidationError，返回 422 JSON 格式错误响应。"""
+        return JSONResponse(
+            status_code=422,
+            content={"detail": exc.errors()},
+        )
+
+    @application.exception_handler(Exception)
+    async def generic_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+        """处理通用异常，返回 500 JSON 格式错误响应。"""
+        logger.error("Unhandled exception: %s", exc, exc_info=True)
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error"},
+        )
+
+    return application
+
+
+# ---------------------------------------------------------------------------
+# 模块级 app 实例（供 uvicorn 使用）
+# ---------------------------------------------------------------------------
+
+app = create_app()
+
+
+# ---------------------------------------------------------------------------
+# uvicorn 启动入口
+# ---------------------------------------------------------------------------
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host=settings.API_HOST,
+        port=settings.API_PORT,
+        reload=True,
+    )
