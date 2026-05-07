@@ -137,9 +137,9 @@ class TestRouteRegistration:
         assert "/api/conversations" in paths
 
     def test_images_route_registered(self):
-        """/api/images 路由应已注册。"""
+        """/api/images/{book}/{page} 路由应已注册。"""
         paths = self._get_route_paths(_create_test_app())
-        assert "/api/images" in paths
+        assert "/api/images/{book}/{page:int}" in paths
 
 
 # ===========================================================================
