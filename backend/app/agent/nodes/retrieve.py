@@ -1,0 +1,128 @@
+"""
+Retrieve 节点模块。
+
+调用 HybridRetriever（Dense + BM25 混合检索）获取 top-20 候选 chunks，
+再通过 DashScopeReranker 重排为 top-5，计算 retrieval_score（top-3 reranker score 均值）。
+
+核心逻辑：
+  1. 从 state['rewritten_query'] 获取检索 query
+  2. 调用 HybridRetriever.retrieve(query, top_k=20) 获取候选
+  3. 调用 DashScopeReranker.rerank(query, candidates, top_n=5) 重排
+  4. retrieval_score = top-3 reranker score 均值
+  5. 检索异常时返回空 chunks 和 retrieval_score=0.0，不抛异常
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+# 混合检索返回数量
+_RETRIEVE_TOP_K = 20
+
+# Reranker 重排返回数量
+_RERANK_TOP_N = 5
+
+# retrieval_score 计算使用的 top-N 均值
+_SCORE_TOP_N = 3
+
+
+def get_hybrid_retriever() -> Any:
+    """获取 HybridRetriever 单例。
+
+    延迟导入以避免循环依赖，同时方便测试 mock。
+
+    Returns:
+        HybridRetriever 实例。
+    """
+    from app.rag.retrievers.hybrid import HybridRetriever
+    from app.rag.vector_store import ChromaVectorStore
+    from app.rag.retrievers.bm25 import BM25Retriever
+    from app.config import settings
+
+    dense = ChromaVectorStore(
+        collection_name=settings.CHROMA_COLLECTION,
+        embedding_fn=None,
+    )
+    bm25 = BM25Retriever()
+    return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
+
+
+def get_reranker() -> Any:
+    """获取 DashScopeReranker 单例。
+
+    延迟导入以避免循环依赖，同时方便测试 mock。
+
+    Returns:
+        DashScopeReranker 实例。
+    """
+    from app.rag.retrievers.reranker import DashScopeReranker
+    from app.config import settings
+
+    return DashScopeReranker(api_key=settings.DASHSCOPE_API_KEY)
+
+
+def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
+    """Retrieve 节点：调用混合检索 + Reranker，返回 chunks 和 score。
+
+    Args:
+        state: AgentState 字典，包含 rewritten_query 等字段。
+
+    Returns:
+        包含 retrieved_chunks(list) 和 retrieval_score(float) 的字典。
+        检索异常时返回 retrieved_chunks=[] 和 retrieval_score=0.0。
+    """
+    query: str = state.get("rewritten_query", "")
+
+    try:
+        # 1. 获取检索器和重排器
+        retriever = get_hybrid_retriever()
+        reranker = get_reranker()
+
+        # 2. 混合检索 top-20
+        hybrid_results = retriever.retrieve(query=query, top_k=_RETRIEVE_TOP_K)
+
+        # 3. Reranker 重排 top-5
+        reranked = reranker.rerank(
+            query=query,
+            documents=hybrid_results,
+            top_n=_RERANK_TOP_N,
+        )
+
+        # 4. 计算 retrieval_score（top-3 reranker score 均值）
+        if not reranked:
+            logger.warning("Reranker 返回空结果，retrieval_score=0.0")
+            return {
+                "retrieved_chunks": [],
+                "retrieval_score": 0.0,
+            }
+
+        top_n = min(_SCORE_TOP_N, len(reranked))
+        top_scores = [r.score for r in reranked[:top_n]]
+        retrieval_score = sum(top_scores) / len(top_scores)
+
+        logger.info(
+            "Retrieve 完成: query='%s', chunks=%d, score=%.4f",
+            query,
+            len(reranked),
+            retrieval_score,
+        )
+
+        return {
+            "retrieved_chunks": reranked,
+            "retrieval_score": retrieval_score,
+        }
+
+    except Exception as e:
+        logger.error(
+            "Retrieve 节点异常: query='%s', error=%s: %s",
+            query,
+            type(e).__name__,
+            e,
+        )
+        return {
+            "retrieved_chunks": [],
+            "retrieval_score": 0.0,
+        }
