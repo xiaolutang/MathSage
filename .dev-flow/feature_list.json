@@ -70,7 +70,7 @@
       "description": "下载 5 本书 PDF 文件到 data/raw/，合并必修第一册的 .pdf.1+.pdf.2 为单个 PDF，验证所有文件可被 PyMuPDF 读取。",
       "verification": "L1",
       "depends_on": ["S001"],
-      "status": "pending",
+      "status": "done",
       "priority": "P0",
       "acceptance_criteria": [
         "data/raw/ 下有 5 个完整 PDF 文件（必修第一册已合并）",
