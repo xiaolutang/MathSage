@@ -7,7 +7,8 @@ COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy
+    UV_LINK_MODE=copy \
+    UV_CACHE_DIR=/tmp/uv-cache
 
 WORKDIR /app
 
@@ -19,8 +20,9 @@ RUN apt-get update && \
 # Copy project definition and lock file
 COPY backend/pyproject.toml backend/uv.lock ./
 
-# Install dependencies (no project itself, no dev)
-RUN uv sync --frozen --no-install-project --no-dev
+# Install dependencies (no project itself, no dev, no cache reuse from host)
+RUN uv sync --frozen --no-install-project --no-dev && \
+    rm -rf /tmp/uv-cache
 
 # Copy application code
 COPY backend/ .

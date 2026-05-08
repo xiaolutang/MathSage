@@ -1,0 +1,38 @@
+# Python
+__pycache__
+*.pyc
+*.pyo
+.venv
+**/.venv
+backend/.venv
+.pytest_cache
+*.db
+
+# Backend data and evals
+backend/data
+backend/evals
+backend/tests
+
+# Frontend
+frontend/node_modules
+frontend/dist
+
+# Dev flow
+.dev-flow
+
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Deploy
+deploy
+docker-compose.yml
+scripts
