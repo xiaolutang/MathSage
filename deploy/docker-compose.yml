@@ -28,14 +28,13 @@ services:
       - infra-network
     labels:
       - "traefik.enable=true"
-      # API 路由（高优先级）: /rag/api/* → StripPrefix /rag/api → ragdemo:8000
+      # API 路由（高优先级）: /rag/api/* → StripPrefix /rag → ragdemo:8000
       - "traefik.http.routers.rag-api.rule=PathPrefix(`/rag/api/`)"
       - "traefik.http.routers.rag-api.priority=100"
       - "traefik.http.routers.rag-api.entrypoints=websecure"
       - "traefik.http.routers.rag-api.tls=true"
       - "traefik.http.routers.rag-api.tls.certresolver=le"
-      - "traefik.http.routers.rag-api.middlewares=rag-strip-api"
-      - "traefik.http.middlewares.rag-strip-api.stripprefix.prefixes=/rag/api"
+      - "traefik.http.routers.rag-api.middlewares=rag-strip"
       - "traefik.http.routers.rag-api.service=ragdemo"
       # 静态文件路由（低优先级）: /rag/* → StripPrefix /rag → ragdemo:8000
       - "traefik.http.routers.rag-static.rule=PathPrefix(`/rag/`)"
@@ -43,9 +42,9 @@ services:
       - "traefik.http.routers.rag-static.entrypoints=websecure"
       - "traefik.http.routers.rag-static.tls=true"
       - "traefik.http.routers.rag-static.tls.certresolver=le"
-      - "traefik.http.routers.rag-static.middlewares=rag-strip-static"
-      - "traefik.http.middlewares.rag-strip-static.stripprefix.prefixes=/rag"
+      - "traefik.http.routers.rag-static.middlewares=rag-strip"
       - "traefik.http.routers.rag-static.service=ragdemo"
+      - "traefik.http.middlewares.rag-strip.stripprefix.prefixes=/rag"
       # Service 端口
       - "traefik.http.services.ragdemo.loadbalancer.server.port=8000"
     healthcheck:

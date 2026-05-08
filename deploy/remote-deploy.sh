@@ -33,9 +33,8 @@ fi
 REMOTE_USER="${REMOTE_USER:-ubuntu}"
 REMOTE_DEPLOY_DIR="${REMOTE_DEPLOY_DIR:-/home/ubuntu/project/ragDemo}"
 REMOTE_PLATFORM="${REMOTE_PLATFORM:-linux/amd64}"
-IMAGE_BACKEND="ragdemo-backend:latest"
-IMAGE_FRONTEND="ragdemo-frontend:latest"
-TMP_FILE="/tmp/ragdemo-images.tar.gz"
+IMAGE="ragdemo:latest"
+TMP_FILE="/tmp/ragdemo-image.tar.gz"
 
 echo -e "${BLUE}╔═══════════════════════════════════════════════════════════╗${NC}"
 echo -e "${BLUE}║            RAG Demo 远端一键部署                        ║${NC}"
@@ -59,34 +58,30 @@ if [[ "${1:-}" != "--skip-build" ]]; then
     echo -e "${YELLOW}[1/5] 构建镜像（平台: ${REMOTE_PLATFORM}）...${NC}"
     cd "$PROJECT_DIR"
 
-    for IMG_NAME in backend frontend; do
-        docker buildx build --platform "$REMOTE_PLATFORM" \
-            -f "deploy/${IMG_NAME}.Dockerfile" \
-            -t "ragdemo-${IMG_NAME}:latest" \
-            --load \
-            .
-    done
+    docker buildx build --platform "$REMOTE_PLATFORM" \
+        -f deploy/Dockerfile \
+        -t "$IMAGE" \
+        --load \
+        .
 else
     echo -e "${YELLOW}[1/5] 跳过构建（使用已有镜像）${NC}"
 fi
 
 # 检查镜像
-for IMG in "$IMAGE_BACKEND" "$IMAGE_FRONTEND"; do
-    if ! docker image inspect "$IMG" &>/dev/null; then
-        echo -e "${RED}错误: 镜像 $IMG 不存在${NC}"
-        exit 1
-    fi
-done
+if ! docker image inspect "$IMAGE" &>/dev/null; then
+    echo -e "${RED}错误: 镜像 $IMAGE 不存在${NC}"
+    exit 1
+fi
 
 # ===== 2. 导出镜像 =====
 echo -e "${YELLOW}[2/5] 导出镜像...${NC}"
-docker save "$IMAGE_BACKEND" "$IMAGE_FRONTEND" | gzip > "$TMP_FILE"
+docker save "$IMAGE" | gzip > "$TMP_FILE"
 IMAGE_SIZE=$(du -h "$TMP_FILE" | cut -f1)
 echo -e "  镜像大小: ${GREEN}${IMAGE_SIZE}${NC}"
 
 # ===== 3. 传输到服务器 =====
 echo -e "${YELLOW}[3/5] 传输到服务器...${NC}"
-scp -q "$TMP_FILE" "${REMOTE_USER}@${REMOTE_HOST}:/tmp/ragdemo-images.tar.gz"
+scp -q "$TMP_FILE" "${REMOTE_USER}@${REMOTE_HOST}:/tmp/ragdemo-image.tar.gz"
 scp -q "$SCRIPT_DIR/docker-compose.yml" "${REMOTE_USER}@${REMOTE_HOST}:/tmp/ragdemo-compose.yml"
 # 传输 .env 如果远端没有
 ssh "${REMOTE_USER}@${REMOTE_HOST}" "test -f ${REMOTE_DEPLOY_DIR}/backend/.env || echo MISSING" | grep -q MISSING && {
@@ -102,8 +97,8 @@ ssh "${REMOTE_USER}@${REMOTE_HOST}" \
 set -euo pipefail
 
 echo "  加载镜像..."
-docker load < /tmp/ragdemo-images.tar.gz
-rm -f /tmp/ragdemo-images.tar.gz
+docker load < /tmp/ragdemo-image.tar.gz
+rm -f /tmp/ragdemo-image.tar.gz
 
 mkdir -p "${REMOTE_DEPLOY_DIR}/deploy"
 mkdir -p "${REMOTE_DEPLOY_DIR}/backend/data"
@@ -130,6 +125,6 @@ echo ""
 echo -e "${GREEN}╔═══════════════════════════════════════════════════════════╗${NC}"
 echo -e "${GREEN}║                  部署完成！                              ║${NC}"
 echo -e "${GREEN}╠═══════════════════════════════════════════════════════════╣${NC}"
-echo -e "${GREEN}║  前端:  http://${REMOTE_HOST}/                           ${NC}"
-echo -e "${GREEN}║  API:   http://${REMOTE_HOST}:8000/api/health            ${NC}"
+echo -e "${GREEN}║  页面:  https://${REMOTE_HOST}/rag/                      ${NC}"
+echo -e "${GREEN}║  API:   https://${REMOTE_HOST}/rag/api/health            ${NC}"
 echo -e "${GREEN}╚═══════════════════════════════════════════════════════════╝${NC}"
