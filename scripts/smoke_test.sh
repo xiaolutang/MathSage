@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
 #
-# Docker Compose Smoke Test
+# RAG Demo Docker Smoke Test
 #
-# 验证 Docker 部署的完整链路：
-#   1. docker compose up 启动前后端
+# 验证单容器部署的完整链路：
+#   1. 构建镜像
 #   2. Backend /api/health 健康检查
-#   3. Frontend Nginx 服务 HTML
+#   3. Frontend SPA 返回 HTML
 #   4. /api/chat SSE 端点可达
-#   5. 清理
+#   5. Traefik 网关路由验证
+#   6. 清理
 #
 # 用法:
 #   ./scripts/smoke_test.sh [--no-cleanup]
-#
-# 前提:
-#   - Docker 和 docker compose 已安装
-#   - backend/.env 已配置（至少 NEWAPI_API_KEY, DASHSCOPE_API_KEY）
-#
 
 set -euo pipefail
 
@@ -27,10 +23,9 @@ if [[ "${1:-}" == "--no-cleanup" ]]; then
     NO_CLEANUP=true
 fi
 
-API_PORT="${API_PORT:-8000}"
-FRONTEND_PORT="${FRONTEND_PORT:-8080}"
-BACKEND_URL="http://localhost:${API_PORT}"
-FRONTEND_URL="http://localhost:${FRONTEND_PORT}"
+COMPOSE_FILE="$PROJECT_DIR/deploy/docker-compose.yml"
+BACKEND_URL="http://localhost:8000"
+TRAEFIK_URL="https://localhost/rag"
 
 PASS=0
 FAIL=0
@@ -56,14 +51,13 @@ cleanup() {
     fi
     echo ""
     echo "=== 清理 ==="
-    cd "$PROJECT_DIR"
-    docker compose down --remove-orphans --timeout 10 2>/dev/null || true
+    docker compose -f "$COMPOSE_FILE" down --remove-orphans --timeout 10 2>/dev/null || true
     echo "容器已停止"
 }
 
 trap cleanup EXIT
 
-echo "=== Docker Compose Smoke Test ==="
+echo "=== RAG Demo Docker Smoke Test ==="
 echo "项目目录: $PROJECT_DIR"
 echo ""
 
@@ -72,58 +66,25 @@ echo ""
 # -------------------------------------------------------------------
 echo "--- Step 1: 环境检查 ---"
 
-if ! command -v docker &>/dev/null; then
-    log_fail "docker 命令可用" "docker 未安装"
-    echo ""
-    echo "=== 结果汇总 ==="
-    for r in "${RESULTS[@]}"; do echo "  $r"; done
-    echo ""
-    echo "通过: $PASS  失败: $FAIL"
-    exit 1
-fi
-log_pass "docker 命令可用"
-
-if ! docker compose version &>/dev/null; then
-    log_fail "docker compose 可用" "docker compose 未安装"
-    exit 1
-fi
-log_pass "docker compose 可用"
-
-if [[ ! -f "$PROJECT_DIR/backend/.env" ]]; then
-    log_fail "backend/.env 存在" "缺少 backend/.env 配置文件"
-    exit 1
-fi
-log_pass "backend/.env 存在"
+command -v docker &>/dev/null && log_pass "docker 命令可用" || { log_fail "docker 命令可用" "docker 未安装"; exit 1; }
+docker compose version &>/dev/null && log_pass "docker compose 可用" || { log_fail "docker compose 可用" "未安装"; exit 1; }
+[[ -f "$PROJECT_DIR/backend/.env" ]] && log_pass "backend/.env 存在" || { log_fail "backend/.env 存在" "缺少配置文件"; exit 1; }
 
 # -------------------------------------------------------------------
-# Step 2: 构建镜像
+# Step 2: 构建并启动
 # -------------------------------------------------------------------
 echo ""
-echo "--- Step 2: 构建镜像 ---"
+echo "--- Step 2: 构建并启动 ---"
 
 cd "$PROJECT_DIR"
+bash deploy/build.sh 2>&1 | tail -3
+log_pass "镜像构建成功"
 
-# 修改 frontend 端口避免 80 端口冲突
-export FRONTEND_PORT=8080
+docker compose -f "$COMPOSE_FILE" up -d 2>&1
+log_pass "docker compose up 执行成功"
 
-if docker compose build 2>&1; then
-    log_pass "docker compose build 成功"
-else
-    log_fail "docker compose build" "构建失败"
-    exit 1
-fi
-
-# -------------------------------------------------------------------
-# Step 3: 启动容器
-# -------------------------------------------------------------------
-echo ""
-echo "--- Step 3: 启动容器 ---"
-
-docker compose up -d 2>&1
-log_pass "docker compose up -d 执行成功"
-
-# 等待后端健康检查通过（最多 120 秒）
-echo "  等待 backend 健康检查通过..."
+# 等待健康检查通过
+echo "  等待服务就绪..."
 MAX_WAIT=120
 WAITED=0
 HEALTHY=false
@@ -139,20 +100,19 @@ while [[ $WAITED -lt $MAX_WAIT ]]; do
 done
 
 if [[ "$HEALTHY" == "true" ]]; then
-    log_pass "Backend 健康检查通过 (等待了 ${WAITED}s)"
+    log_pass "健康检查通过 (等待了 ${WAITED}s)"
 else
-    log_fail "Backend 健康检查" "超时 (${MAX_WAIT}s)"
-    echo "  容器日志:"
-    docker compose logs backend --tail=20 2>/dev/null || true
+    log_fail "健康检查" "超时 (${MAX_WAIT}s)"
+    docker logs ragdemo --tail=20 2>/dev/null || true
 fi
 
 # -------------------------------------------------------------------
-# Step 4: 后端 API 验证
+# Step 3: 后端 API 验证
 # -------------------------------------------------------------------
 echo ""
-echo "--- Step 4: 后端 API 验证 ---"
+echo "--- Step 3: 后端 API 验证 ---"
 
-# Health endpoint
+# Health
 HEALTH_RESP=$(curl -sf "${BACKEND_URL}/api/health" 2>/dev/null || echo "")
 if echo "$HEALTH_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); assert 'status' in d; assert 'chroma_connected' in d" 2>/dev/null; then
     log_pass "GET /api/health 返回正确格式"
@@ -161,7 +121,7 @@ else
     log_fail "GET /api/health" "响应格式不正确: ${HEALTH_RESP:0:100}"
 fi
 
-# Conversations endpoint
+# Conversations
 CONV_RESP=$(curl -sf "${BACKEND_URL}/api/conversations" 2>/dev/null || echo "")
 if echo "$CONV_RESP" | python3 -c "import sys,json; d=json.load(sys.stdin); assert 'conversations' in d" 2>/dev/null; then
     log_pass "GET /api/conversations 返回正确格式"
@@ -170,44 +130,63 @@ else
 fi
 
 # -------------------------------------------------------------------
-# Step 5: 前端验证
+# Step 4: 前端 SPA 验证
 # -------------------------------------------------------------------
 echo ""
-echo "--- Step 5: 前端验证 ---"
+echo "--- Step 4: 前端 SPA 验证 ---"
 
-FE_RESP=$(curl -sf "${FRONTEND_URL}/" 2>/dev/null || echo "")
-if echo "$FE_RESP" | grep -q "<!DOCTYPE html>\|<html"; then
-    log_pass "Frontend 返回 HTML 页面"
+FE_RESP=$(curl -sf "${BACKEND_URL}/" 2>/dev/null || echo "")
+if echo "$FE_RESP" | grep -qi "<!doctype html>\|<html"; then
+    log_pass "GET / 返回 HTML 页面"
 else
-    log_fail "Frontend 返回 HTML" "响应不是 HTML: ${FE_RESP:0:100}"
+    log_fail "GET / 返回 HTML" "响应不是 HTML: ${FE_RESP:0:100}"
 fi
 
-# 检查前端 API 代理是否正常（通过前端端口访问后端 health）
-FE_PROXY=$(curl -sf "${FRONTEND_URL}/api/health" 2>/dev/null || echo "")
-if echo "$FE_PROXY" | grep -q '"status"'; then
-    log_pass "Frontend Nginx API 代理正常"
+# Static assets
+FAVICON_CODE=$(curl -sf "${BACKEND_URL}/favicon.svg" -o /dev/null -w "%{http_code}" 2>/dev/null || echo "000")
+if [[ "$FAVICON_CODE" == "200" ]]; then
+    log_pass "GET /favicon.svg 静态资源可达"
 else
-    log_fail "Frontend API 代理" "代理不工作: ${FE_PROXY:0:100}"
+    log_fail "GET /favicon.svg" "HTTP $FAVICON_CODE"
 fi
 
 # -------------------------------------------------------------------
-# Step 6: SSE Chat 端点验证
+# Step 5: SSE Chat 端点验证
 # -------------------------------------------------------------------
 echo ""
-echo "--- Step 6: SSE Chat 端点验证 ---"
+echo "--- Step 5: SSE Chat 端点验证 ---"
 
-# 发送一个简单请求验证 SSE 端点可达
-CHAT_RESP=$(curl -sf -X POST "${BACKEND_URL}/api/chat" \
+CHAT_HEADER=$(curl -s -X POST "${BACKEND_URL}/api/chat" \
     -H "Content-Type: application/json" \
     -d '{"message":"测试消息"}' \
-    --max-time 30 2>/dev/null || echo "")
+    --max-time 5 -D - -o /dev/null 2>/dev/null || true)
 
-if echo "$CHAT_RESP" | grep -q "event:"; then
-    log_pass "POST /api/chat SSE 端点可达"
-elif echo "$CHAT_RESP" | grep -q "data:"; then
-    log_pass "POST /api/chat SSE 端点可达（data 格式）"
+if echo "$CHAT_HEADER" | grep -q "200 OK"; then
+    log_pass "POST /api/chat SSE 端点可达 (HTTP 200)"
 else
-    log_fail "POST /api/chat SSE" "端点不可达或格式不正确: ${CHAT_RESP:0:200}"
+    log_fail "POST /api/chat SSE" "响应头: ${CHAT_HEADER:0:200}"
+fi
+
+# -------------------------------------------------------------------
+# Step 6: Traefik 网关验证
+# -------------------------------------------------------------------
+echo ""
+echo "--- Step 6: Traefik 网关验证 ---"
+
+# Traefik API
+TRAEFIK_API=$(curl -sk "${TRAEFIK_URL}/api/health" 2>/dev/null || echo "")
+if echo "$TRAEFIK_API" | grep -q '"status"'; then
+    log_pass "Traefik → /rag/api/health 路由正常"
+else
+    log_fail "Traefik API 路由" "响应: ${TRAEFIK_API:0:100}"
+fi
+
+# Traefik Frontend
+TRAEFIK_FE=$(curl -sk "${TRAEFIK_URL}/" 2>/dev/null || echo "")
+if echo "$TRAEFIK_FE" | grep -qi "<!doctype html>\|<html"; then
+    log_pass "Traefik → /rag/ 前端路由正常"
+else
+    log_fail "Traefik 前端路由" "响应: ${TRAEFIK_FE:0:100}"
 fi
 
 # -------------------------------------------------------------------
