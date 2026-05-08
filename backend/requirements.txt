@@ -1,25 +1,27 @@
 # Web framework
-fastapi==0.115.12
-uvicorn[standard]==0.34.2
-sse-starlette==2.3.5
+fastapi==0.115.9
+uvicorn==0.35.0
+sse-starlette==3.1.2
 
 # LLM & Agent
-openai==1.82.0
-langgraph==0.4.7
-langchain-core==0.3.63
-langchain-openai==0.3.21
+openai==2.36.0
+langgraph==1.1.10
+langgraph-checkpoint==4.0.3
+langgraph-checkpoint-sqlite==3.0.3
+langgraph-prebuilt==1.0.13
+langgraph-sdk==0.3.14
+langchain-core==0.3.86
+langchain-openai==0.3.35
 
 # RAG
-llama-index-core==0.12.45
-llama-index-llms-openai==0.3.35
-llama-index-embeddings-dashscope==0.3.1
+llama-index-core==0.14.21
 chromadb==1.0.12
 
-# DashScope
-dashscope==1.20.14
+# DashScope (直接调用 TextEmbedding API)
+dashscope==1.25.14
 
 # Document parsing
-pymupdf==1.26.0
+pymupdf==1.27.2.3
 
 # NLP
 jieba==0.42.1
@@ -28,11 +30,11 @@ jieba==0.42.1
 ragas==0.4.3
 
 # Configuration management
-pydantic==2.11.4
-pydantic-settings==2.9.1
-python-dotenv==1.1.0
+pydantic==2.13.4
+pydantic-settings==2.10.1
+python-dotenv==1.1.1
 
 # Testing
-pytest==8.3.5
-pytest-asyncio==0.26.0
+pytest==8.4.1
+pytest-asyncio==1.1.0
 httpx==0.28.1

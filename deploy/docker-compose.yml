@@ -1,0 +1,43 @@
+# RAG Demo - Docker Compose (生产模式)
+#
+# 用法:
+#   ./deploy/deploy.sh           # 生产模式（直接端口）
+#   ./deploy/remote-deploy.sh    # 远端一键部署
+
+services:
+  backend:
+    image: ragdemo-backend:latest
+    container_name: rag-backend
+    ports:
+      - "${API_PORT:-8000}:8000"
+    env_file:
+      - ../backend/.env
+    environment:
+      - NEWAPI_BASE_URL=${NEWAPI_BASE_URL:-http://host.docker.internal:3000/v1}
+    volumes:
+      - ../backend/data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - rag-network
+
+  frontend:
+    image: ragdemo-frontend:latest
+    container_name: rag-frontend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - rag-network
+
+networks:
+  rag-network:
+    driver: bridge
