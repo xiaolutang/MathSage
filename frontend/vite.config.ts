@@ -8,6 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  base: process.env.FRONTEND_BASE_PATH || '/rag/',
   server: {
     port: 5173,
     proxy: {
