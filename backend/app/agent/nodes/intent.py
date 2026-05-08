@@ -31,7 +31,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 # 默认降级意图
-_FALLBACK_INTENT = IntentEnum.MATH_REASONING
+_FALLBACK_INTENT = IntentEnum.OUT_OF_SCOPE
 
 # 正则模式：从 LLM 响应中提取 intent 值（JSON 格式）
 _INTENT_JSON_PATTERN = re.compile(

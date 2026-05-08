@@ -20,6 +20,7 @@ Response: {"status": "healthy"|"degraded", "chroma_connected": bool, "llm_availa
 from __future__ import annotations
 
 import logging
+import time
 
 from fastapi import APIRouter, Request
 
@@ -28,6 +29,10 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# LLM 健康检查缓存：结果最多缓存 60 秒
+_llm_cache: tuple[bool, float] = (False, 0.0)
+_LLM_CACHE_TTL = 60.0
 
 
 def check_chroma(request: Request) -> tuple[bool, int]:
@@ -62,15 +67,21 @@ def check_chroma(request: Request) -> tuple[bool, int]:
 
 def check_llm() -> bool:
     """
-    检测 LLM API 可达性。
+    检测 LLM API 可达性（带缓存）。
 
-    通过 OpenAI 兼容协议发送一个轻量级请求，
-    验证 LLM API 是否可用。使用 max_tokens=1 最小化开销，
-    并设置 5 秒超时避免长时间阻塞。
+    结果缓存 60 秒，避免高频健康检查放大为上游 token 消耗。
+    缓存过期后才发送真实请求（max_tokens=1, 5s timeout）。
 
     Returns:
         True 表示 LLM API 可达，False 表示不可达。
     """
+    global _llm_cache
+
+    now = time.time()
+    cached_result, cached_at = _llm_cache
+    if now - cached_at < _LLM_CACHE_TTL:
+        return cached_result
+
     try:
         from openai import OpenAI
 
@@ -86,10 +97,13 @@ def check_llm() -> bool:
             max_tokens=1,
         )
 
-        return bool(response.choices)
+        result = bool(response.choices)
     except Exception as exc:
         logger.warning("LLM health check failed: %s", exc)
-        return False
+        result = False
+
+    _llm_cache = (result, now)
+    return result
 
 
 @router.get("/health")
@@ -101,7 +115,7 @@ def health_check(request: Request):
 
     组件状态通过 liveness check 检测：
       - chroma_connected: Chroma 向量库连接是否正常（基于 lifespan 管理的实例）
-      - llm_available: LLM API 是否可达（带 5s 超时）
+      - llm_available: LLM API 是否可达（带 60s 缓存）
       - chunk_count: 向量库中的文档数量
 
     Returns:

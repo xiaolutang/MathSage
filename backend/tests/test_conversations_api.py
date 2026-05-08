@@ -448,12 +448,8 @@ class TestWriteReadSync:
         chat_mod._compiled_graph = mock_graph
 
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs, \
-                 mock.patch("app.api.routes.chat.settings") as mock_settings:
+            with mock.patch("app.api.db.settings") as mock_settings:
                 mock_settings.CONVERSATIONS_DB = db_path
-                mock_settings.NEWAPI_API_KEY = "sk-test-key"
-                mock_settings.DASHSCOPE_API_KEY = "sk-test-dashscope"
-                mock_gs.return_value = iter(["函数"])
 
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
@@ -494,12 +490,8 @@ class TestWriteReadSync:
         chat_mod._compiled_graph = mock_graph
 
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs, \
-                 mock.patch("app.api.routes.chat.settings") as mock_settings:
+            with mock.patch("app.api.db.settings") as mock_settings:
                 mock_settings.CONVERSATIONS_DB = db_path
-                mock_settings.NEWAPI_API_KEY = "sk-test-key"
-                mock_settings.DASHSCOPE_API_KEY = "sk-test-dashscope"
-                mock_gs.return_value = iter(["函数"])
 
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(

@@ -29,10 +29,20 @@ _RERANK_TOP_N = 5
 _SCORE_TOP_N = 3
 
 
-def get_hybrid_retriever() -> Any:
+def _get_query_embedding(query: str) -> list[float]:
+    """生成 query 的嵌入向量。独立函数方便测试 mock。"""
+    from app.rag.embeddings import DashScopeEmbeddingWrapper
+    from app.config import settings as _settings
+
+    embedder = DashScopeEmbeddingWrapper(api_key=_settings.DASHSCOPE_API_KEY)
+    return embedder.get_text_embedding(query)
+
+
+def get_hybrid_retriever(query_embedding: list[float] | None = None) -> Any:
     """获取 HybridRetriever 单例。
 
     延迟导入以避免循环依赖，同时方便测试 mock。
+    生产环境中需要传入 query_embedding 用于 Dense 检索。
 
     Returns:
         HybridRetriever 实例。
@@ -43,10 +53,14 @@ def get_hybrid_retriever() -> Any:
     from app.config import settings
 
     dense = ChromaVectorStore(
-        collection_name=settings.CHROMA_COLLECTION,
-        embedding_fn=None,
+        collection_name=settings.CHROMA_COLLECTION_NAME,
     )
-    bm25 = BM25Retriever()
+
+    # BM25 需要文档列表构建索引，从 Chroma 加载全量文档
+    all_docs = dense.get_all_documents()
+    bm25_docs = [{"chunk_id": d["id"], "text": d["text"], "metadata": d["metadata"]} for d in all_docs]
+    bm25 = BM25Retriever(documents=bm25_docs)
+
     return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
 
 
@@ -77,12 +91,17 @@ def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
     query: str = state.get("rewritten_query", "")
 
     try:
-        # 1. 获取检索器和重排器
-        retriever = get_hybrid_retriever()
+        # 1. 生成 query embedding（用于 Dense 检索）
+        query_embedding = _get_query_embedding(query)
+
+        # 2. 获取检索器和重排器
+        retriever = get_hybrid_retriever(query_embedding=query_embedding)
         reranker = get_reranker()
 
-        # 2. 混合检索 top-20
-        hybrid_results = retriever.retrieve(query=query, top_k=_RETRIEVE_TOP_K)
+        # 3. 混合检索 top-20
+        hybrid_results = retriever.retrieve(
+            query=query, top_k=_RETRIEVE_TOP_K, query_embedding=query_embedding,
+        )
 
         # 3. Reranker 重排 top-5
         reranked = reranker.rerank(

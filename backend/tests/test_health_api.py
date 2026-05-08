@@ -269,7 +269,11 @@ class TestCheckLLM:
 
     def test_check_llm_failure(self):
         """check_llm 在 LLM API 不可达时返回 False。"""
+        import app.api.routes.health as health_mod
         from app.api.routes.health import check_llm
+
+        # 重置缓存确保测试独立
+        health_mod._llm_cache = (False, 0.0)
 
         with mock.patch("openai.OpenAI") as MockOpenAI:
             MockOpenAI.side_effect = Exception("Connection refused")
@@ -278,7 +282,11 @@ class TestCheckLLM:
 
     def test_check_llm_timeout(self):
         """check_llm 在超时时返回 False。"""
+        import app.api.routes.health as health_mod
         from app.api.routes.health import check_llm
+
+        # 重置缓存确保测试独立
+        health_mod._llm_cache = (False, 0.0)
 
         with mock.patch("openai.OpenAI") as MockOpenAI:
             mock_client = mock.MagicMock()

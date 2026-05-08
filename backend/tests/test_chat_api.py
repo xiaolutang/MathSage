@@ -548,30 +548,26 @@ class TestErrorHandling:
             chat_mod._compiled_graph = original
 
     def test_stream_generate_exception_sends_error_event(self):
-        """流式生成过程中 LLM 异常应通过 SSE 发送 error 事件。"""
+        """graph 执行过程中异常应通过 SSE 发送 error 事件。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                def _failing_stream(state):
-                    yield "函数"
-                    raise RuntimeError("LLM connection lost")
+            # 模拟 graph.invoke 抛出异常
+            mock_graph.invoke.side_effect = RuntimeError("LLM connection lost")
 
-                mock_gs.side_effect = _failing_stream
+            client = TestClient(_create_test_app(), raise_server_exceptions=False)
+            response = client.post(
+                "/api/chat",
+                json={"message": "什么是函数？", "conversation_id": "conv-1"},
+            )
 
-                client = TestClient(_create_test_app(), raise_server_exceptions=False)
-                response = client.post(
-                    "/api/chat",
-                    json={"message": "什么是函数？", "conversation_id": "conv-1"},
-                )
+            assert response.status_code == 200
+            events = _extract_sse_events(response.text)
+            error_events = [e for e in events if e["event"] == "error"]
 
-                assert response.status_code == 200
-                events = _extract_sse_events(response.text)
-                error_events = [e for e in events if e["event"] == "error"]
-
-                assert len(error_events) >= 1
-                err = error_events[0]
-                assert err["data"]["type"] == "error"
-                assert err["data"]["code"] == "GENERATE_ERROR"
+            assert len(error_events) >= 1
+            err = error_events[0]
+            assert err["data"]["type"] == "error"
+            assert err["data"]["code"] == "AGENT_ERROR"
         finally:
             _restore_graph(original)
 
@@ -689,37 +685,33 @@ class TestConversationTitle:
         """新会话应以消息前 20 字符作为标题。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs, \
-                 mock.patch("app.api.routes.chat._ensure_conversations_db"):
+            with mock.patch("app.api.db.ensure_conversations_db"), \
+                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
 
-                mock_gs.return_value = iter(["回答"])
+                mock_conn = mock.MagicMock()
+                mock_cursor = mock.MagicMock()
+                mock_cursor.fetchone.return_value = None  # 会话不存在
+                mock_conn.execute.return_value = mock_cursor
+                mock_connect.return_value = mock_conn
 
-                # Mock sqlite3 to capture the INSERT
-                with mock.patch("sqlite3.connect") as mock_connect:
-                    mock_conn = mock.MagicMock()
-                    mock_cursor = mock.MagicMock()
-                    mock_cursor.fetchone.return_value = None  # 会话不存在
-                    mock_conn.execute.return_value = mock_cursor
-                    mock_connect.return_value = mock_conn
+                client = TestClient(_create_test_app(), raise_server_exceptions=False)
+                response = client.post(
+                    "/api/chat",
+                    json={"message": "什么是二次函数的图像？请详细说明", "conversation_id": None},
+                )
 
-                    client = TestClient(_create_test_app(), raise_server_exceptions=False)
-                    response = client.post(
-                        "/api/chat",
-                        json={"message": "什么是二次函数的图像？请详细说明", "conversation_id": None},
-                    )
+                assert response.status_code == 200
 
-                    assert response.status_code == 200
-
-                    # 验证对 conversations 表的 INSERT 被调用，标题为前 20 字符
-                    insert_calls = [
-                        c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c) and "conversations" in str(c)
-                    ]
-                    assert len(insert_calls) >= 1
-                    # 标题应为前 20 字符（中文按字符计算）
-                    title_arg = insert_calls[0][0][1][1]
-                    expected_title = "什么是二次函数的图像？请详细说明"[:20]
-                    assert title_arg == expected_title
+                # 验证对 conversations 表的 INSERT 被调用，标题为前 20 字符
+                insert_calls = [
+                    c for c in mock_conn.execute.call_args_list
+                    if "INSERT" in str(c) and "conversations" in str(c)
+                ]
+                assert len(insert_calls) >= 1
+                # 标题应为前 20 字符（中文按字符计算）
+                title_arg = insert_calls[0][0][1][1]
+                expected_title = "什么是二次函数的图像？请详细说明"[:20]
+                assert title_arg == expected_title
         finally:
             _restore_graph(original)
 
@@ -727,32 +719,29 @@ class TestConversationTitle:
         """已有会话不应重复创建标题。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs, \
-                 mock.patch("app.api.routes.chat._ensure_conversations_db"):
+            with mock.patch("app.api.db.ensure_conversations_db"), \
+                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
 
-                mock_gs.return_value = iter(["回答"])
+                mock_conn = mock.MagicMock()
+                mock_cursor = mock.MagicMock()
+                mock_cursor.fetchone.return_value = ("conv-1",)  # 会话已存在
+                mock_conn.execute.return_value = mock_cursor
+                mock_connect.return_value = mock_conn
 
-                with mock.patch("sqlite3.connect") as mock_connect:
-                    mock_conn = mock.MagicMock()
-                    mock_cursor = mock.MagicMock()
-                    mock_cursor.fetchone.return_value = ("conv-1",)  # 会话已存在
-                    mock_conn.execute.return_value = mock_cursor
-                    mock_connect.return_value = mock_conn
+                client = TestClient(_create_test_app(), raise_server_exceptions=False)
+                response = client.post(
+                    "/api/chat",
+                    json={"message": "第二条消息", "conversation_id": "conv-1"},
+                )
 
-                    client = TestClient(_create_test_app(), raise_server_exceptions=False)
-                    response = client.post(
-                        "/api/chat",
-                        json={"message": "第二条消息", "conversation_id": "conv-1"},
-                    )
+                assert response.status_code == 200
 
-                    assert response.status_code == 200
-
-                    # 验证没有对 conversations 表的 INSERT 调用（已有会话不重复创建）
-                    insert_calls = [
-                        c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c) and "conversations" in str(c)
-                    ]
-                    assert len(insert_calls) == 0
+                # 验证没有对 conversations 表的 INSERT 调用（已有会话不重复创建）
+                insert_calls = [
+                    c for c in mock_conn.execute.call_args_list
+                    if "INSERT" in str(c) and "conversations" in str(c)
+                ]
+                assert len(insert_calls) == 0
         finally:
             _restore_graph(original)
 
@@ -760,31 +749,28 @@ class TestConversationTitle:
         """短消息（<20 字符）应使用完整消息作为标题。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs, \
-                 mock.patch("app.api.routes.chat._ensure_conversations_db"):
+            with mock.patch("app.api.db.ensure_conversations_db"), \
+                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
 
-                mock_gs.return_value = iter(["回答"])
+                mock_conn = mock.MagicMock()
+                mock_cursor = mock.MagicMock()
+                mock_cursor.fetchone.return_value = None
+                mock_conn.execute.return_value = mock_cursor
+                mock_connect.return_value = mock_conn
 
-                with mock.patch("sqlite3.connect") as mock_connect:
-                    mock_conn = mock.MagicMock()
-                    mock_cursor = mock.MagicMock()
-                    mock_cursor.fetchone.return_value = None
-                    mock_conn.execute.return_value = mock_cursor
-                    mock_connect.return_value = mock_conn
+                client = TestClient(_create_test_app(), raise_server_exceptions=False)
+                response = client.post(
+                    "/api/chat",
+                    json={"message": "短消息", "conversation_id": None},
+                )
 
-                    client = TestClient(_create_test_app(), raise_server_exceptions=False)
-                    response = client.post(
-                        "/api/chat",
-                        json={"message": "短消息", "conversation_id": None},
-                    )
-
-                    assert response.status_code == 200
-                    insert_calls = [
-                        c for c in mock_conn.execute.call_args_list
-                        if "INSERT" in str(c) and "conversations" in str(c)
-                    ]
-                    assert len(insert_calls) >= 1
-                    title_arg = insert_calls[0][0][1][1]
-                    assert title_arg == "短消息"
+                assert response.status_code == 200
+                insert_calls = [
+                    c for c in mock_conn.execute.call_args_list
+                    if "INSERT" in str(c) and "conversations" in str(c)
+                ]
+                assert len(insert_calls) >= 1
+                title_arg = insert_calls[0][0][1][1]
+                assert title_arg == "短消息"
         finally:
             _restore_graph(original)

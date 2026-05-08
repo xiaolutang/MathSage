@@ -111,6 +111,16 @@ def rewrite_node(state: dict[str, Any]) -> dict[str, str]:
     """
     original_query: str = state.get("original_query", "")
     messages: list[BaseMessage] = state.get("messages", [])
+    existing_rewritten: str = state.get("rewritten_query", "")
+
+    # 如果已有 rewritten_query 包含重试策略提示（来自 assess 节点），直接保留
+    if existing_rewritten and existing_rewritten != original_query:
+        retry_count = state.get("retry_count", 0)
+        if retry_count > 0:
+            logger.info(
+                "保留 assess 重试策略: rewritten_query='%s'", existing_rewritten,
+            )
+            return {"rewritten_query": existing_rewritten}
 
     # 提取历史消息（排除最后一条当前 query）
     history_messages = _extract_history(messages)

@@ -21,6 +21,10 @@ from app.rag.retrievers.hybrid import HybridResult
 from app.rag.retrievers.reranker import RerankResult
 
 
+# 全局 mock embedding 调用，避免真实 DashScope API 调用
+patch("app.agent.nodes.retrieve._get_query_embedding", return_value=[0.1] * 1024).start()
+
+
 # ---------------------------------------------------------------------------
 # 辅助工具：构建 mock 返回值
 # ---------------------------------------------------------------------------
@@ -148,10 +152,11 @@ class TestRetrieveNodeNormal:
 
         retrieve_node(state)
 
-        # Assert: retriever 使用 rewritten_query
+        # Assert: retriever 使用 rewritten_query 和 query_embedding
         mock_retriever.retrieve.assert_called_once_with(
             query="导数的几何意义详解",
             top_k=20,
+            query_embedding=[0.1] * 1024,
         )
 
     @patch("app.agent.nodes.retrieve.get_reranker")

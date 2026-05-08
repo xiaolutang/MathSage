@@ -102,6 +102,32 @@ class ChromaVectorStore:
         """
         return self._collection.count()
 
+    def get_all_documents(self) -> List[Dict[str, Any]]:
+        """
+        获取集合中的全部文档（不含 embedding），用于构建 BM25 索引。
+
+        Returns:
+            文档列表，每个元素含 id、text、metadata。
+        """
+        if self.count() == 0:
+            return []
+
+        raw = self._collection.get(
+            include=["documents", "metadatas"],
+        )
+        ids = raw.get("ids", [])
+        documents = raw.get("documents", [])
+        metadatas = raw.get("metadatas", [])
+
+        results: List[Dict[str, Any]] = []
+        for i, doc_id in enumerate(ids):
+            results.append({
+                "id": doc_id,
+                "text": documents[i] if i < len(documents) else "",
+                "metadata": metadatas[i] if i < len(metadatas) else {},
+            })
+        return results
+
     def upsert(self, documents: List[Document]) -> None:
         """
         插入或更新文档。

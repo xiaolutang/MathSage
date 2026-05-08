@@ -228,6 +228,32 @@ async def delete_conversation(conversation_id: str):
     finally:
         conn.close()
 
+    # 同步清理 LangGraph checkpoint
+    try:
+        from langgraph.checkpoint.sqlite import SqliteSaver
+        from app.config import settings
+
+        checkpoint_db = settings.CONVERSATIONS_DB.replace(".db", "_checkpoints.db")
+        if os.path.exists(checkpoint_db):
+            saver = SqliteSaver.from_conn_string(checkpoint_db)
+            config = {"configurable": {"thread_id": conversation_id}}
+            # 获取并删除该 thread 的所有 checkpoint
+            checkpoints = list(saver.list(config))
+            for cp in checkpoints:
+                try:
+                    config_with_version = {
+                        "configurable": {
+                            "thread_id": conversation_id,
+                            "checkpoint_id": cp.config["configurable"].get("checkpoint_id", ""),
+                        }
+                    }
+                    saver.delete(config_with_version)
+                except Exception:
+                    pass
+            logger.info("Cleaned up checkpoints for conversation %s", conversation_id)
+    except Exception as e:
+        logger.warning("Failed to clean up checkpoints for %s: %s", conversation_id, e)
+
     logger.info("Deleted conversation %s and associated messages", conversation_id)
 
     return {"status": "deleted"}

@@ -33,8 +33,6 @@ from __future__ import annotations
 
 import json
 import logging
-import os
-import sqlite3
 import uuid
 from typing import Optional
 
@@ -45,6 +43,7 @@ from sse_starlette.sse import EventSourceResponse
 from app.agent.graph import build_graph
 from app.agent.nodes.generate import generate_stream
 from app.agent.state import default_agent_state
+from app.api.db import ensure_conversations_db, init_conversation, save_message
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -94,116 +93,6 @@ def _serialize_citations(citations_raw: list) -> list[dict]:
         else:
             citations.append(str(cit))
     return citations
-
-
-# ---------------------------------------------------------------------------
-# 会话元数据管理
-# ---------------------------------------------------------------------------
-
-
-def _ensure_conversations_db():
-    """确保 conversations 数据库及 conversations 和 messages 表存在。"""
-    db_path = settings.CONVERSATIONS_DB
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
-
-    conn = sqlite3.connect(db_path)
-    try:
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS conversations (
-                id TEXT PRIMARY KEY,
-                title TEXT NOT NULL DEFAULT '',
-                created_at TEXT NOT NULL DEFAULT (datetime('now')),
-                updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-                message_count INTEGER NOT NULL DEFAULT 0
-            )
-        """)
-        conn.execute("""
-            CREATE TABLE IF NOT EXISTS messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                conversation_id TEXT NOT NULL,
-                role TEXT NOT NULL,
-                content TEXT NOT NULL DEFAULT '',
-                citations TEXT,
-                created_at TEXT NOT NULL DEFAULT (datetime('now')),
-                FOREIGN KEY (conversation_id) REFERENCES conversations(id)
-            )
-        """)
-        conn.commit()
-    finally:
-        conn.close()
-
-
-def _init_conversation(conversation_id: str, first_message: str) -> None:
-    """初始化会话元数据。
-
-    如果会话不存在，创建新记录，标题取消息前 20 字符。
-
-    Args:
-        conversation_id: 会话 ID。
-        first_message: 首条消息文本。
-    """
-    try:
-        _ensure_conversations_db()
-        db_path = settings.CONVERSATIONS_DB
-        conn = sqlite3.connect(db_path)
-
-        try:
-            # 检查会话是否已存在
-            cursor = conn.execute(
-                "SELECT id FROM conversations WHERE id = ?",
-                (conversation_id,),
-            )
-            if cursor.fetchone() is None:
-                # 新会话：创建记录，标题取前 20 字符
-                title = first_message[:20].strip()
-                if not title:
-                    title = "新对话"
-                conn.execute(
-                    "INSERT INTO conversations (id, title) VALUES (?, ?)",
-                    (conversation_id, title),
-                )
-                conn.commit()
-                logger.info("Created conversation %s with title: %s", conversation_id, title)
-        finally:
-            conn.close()
-    except Exception as e:
-        logger.warning("Failed to init conversation metadata: %s", e)
-
-
-def _save_message(
-    conversation_id: str,
-    role: str,
-    content: str,
-    citations: Optional[list] = None,
-) -> None:
-    """将一条消息写入 messages 表，并更新会话的 updated_at 和 message_count。
-
-    Args:
-        conversation_id: 会话 ID。
-        role: 消息角色（user / assistant）。
-        content: 消息内容。
-        citations: assistant 消息的引用列表（可选）。
-    """
-    try:
-        _ensure_conversations_db()
-        db_path = settings.CONVERSATIONS_DB
-        conn = sqlite3.connect(db_path)
-
-        try:
-            citations_json = json.dumps(citations, ensure_ascii=False) if citations else None
-            conn.execute(
-                "INSERT INTO messages (conversation_id, role, content, citations) VALUES (?, ?, ?, ?)",
-                (conversation_id, role, content, citations_json),
-            )
-            conn.execute(
-                "UPDATE conversations SET updated_at = datetime('now'), message_count = message_count + 1 WHERE id = ?",
-                (conversation_id,),
-            )
-            conn.commit()
-        finally:
-            conn.close()
-    except Exception as e:
-        logger.warning("Failed to save message: %s", e)
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +173,7 @@ async def _sse_event_generator(message: str, conversation_id: str):
         state = default_agent_state(query=message)
 
         # 保存用户消息到 messages 表
-        _save_message(conversation_id, "user", message)
+        save_message(conversation_id, "user", message)
 
         # 执行完整 Agent 流程
         try:
@@ -319,27 +208,18 @@ async def _sse_event_generator(message: str, conversation_id: str):
                 "rewritten_query": rewritten_query,
             })
             # 保存 assistant 回答到 messages 表
-            _save_message(conversation_id, "assistant", final_answer)
+            save_message(conversation_id, "assistant", final_answer)
             return
 
-        # 正常 generate 路径：流式输出 token
-        stream_state = default_agent_state(query=message)
-        stream_state["retrieved_chunks"] = result.get("retrieved_chunks", [])
-
-        try:
-            for token in generate_stream(stream_state):
-                yield _build_sse_event("token", {
-                    "type": "token",
-                    "content": token,
-                })
-        except Exception as e:
-            logger.error("Stream generation failed: %s", e, exc_info=True)
-            yield _build_sse_event("error", {
-                "type": "error",
-                "message": "生成回答时出现错误，请重试",
-                "code": "GENERATE_ERROR",
+        # 正常 generate 路径：使用 graph 结果直接输出
+        # graph.invoke 已执行完整流程（含 generate），直接使用 answer
+        # 模拟流式输出：逐段发送 answer 内容
+        chunk_size = 4  # 每次发送的字符数
+        for i in range(0, len(answer), chunk_size):
+            yield _build_sse_event("token", {
+                "type": "token",
+                "content": answer[i:i + chunk_size],
             })
-            return
 
         # 发送 citation 事件
         yield _build_sse_event("citation", {
@@ -354,7 +234,7 @@ async def _sse_event_generator(message: str, conversation_id: str):
         })
 
         # 保存 assistant 回答到 messages 表（含 citations）
-        _save_message(conversation_id, "assistant", answer, citations=citations)
+        save_message(conversation_id, "assistant", answer, citations=citations)
 
     except Exception as e:
         logger.error("Unexpected error in SSE generator: %s", e, exc_info=True)
@@ -394,7 +274,7 @@ async def chat(request: ChatRequest):
         conversation_id = str(uuid.uuid4())
 
     # 初始化会话元数据（新会话自动生成标题）
-    _init_conversation(conversation_id, request.message)
+    init_conversation(conversation_id, request.message)
 
     # SSE 流式响应
     return EventSourceResponse(

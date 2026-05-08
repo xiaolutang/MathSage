@@ -4,7 +4,7 @@ intent_node 单元测试。
 测试覆盖：
 1. 正常分类 4 种意图（math_concept / math_reasoning / math_image / out_of_scope）
 2. LLM 返回非法 JSON 时的正则回退
-3. LLM 调用超时/异常时的降级策略（默认 MATH_REASONING）
+3. LLM 调用超时/异常时的降级策略（安全失败：默认 OUT_OF_SCOPE）
 4. 空消息处理
 5. route_after_intent 路由函数（generate / reject）
 6. intent_confidence 正确提取
@@ -177,26 +177,26 @@ class TestIntentNodeEmptyMessage:
     """空消息边界测试。"""
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_empty_query_default_to_math_reasoning(self, mock_llm):
-        """空 query 时应降级为 MATH_REASONING。"""
+    def test_empty_query_default_to_out_of_scope(self, mock_llm):
+        """空 query 时应安全降级为 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         state = default_agent_state(query="")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
         # 空 query 不调用 LLM
         mock_llm.assert_not_called()
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_whitespace_query_default_to_math_reasoning(self, mock_llm):
-        """纯空格 query 时应降级为 MATH_REASONING。"""
+    def test_whitespace_query_default_to_out_of_scope(self, mock_llm):
+        """纯空格 query 时应安全降级为 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         state = default_agent_state(query="   ")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
         mock_llm.assert_not_called()
 
 
@@ -204,8 +204,8 @@ class TestIntentNodeLLMFailure:
     """LLM 调用失败时的降级策略。"""
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_llm_exception_default_to_math_reasoning(self, mock_llm):
-        """LLM 调用抛出异常时，降级返回 MATH_REASONING。"""
+    def test_llm_exception_default_to_out_of_scope(self, mock_llm):
+        """LLM 调用抛出异常时，安全降级返回 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         mock_llm.side_effect = Exception("LLM service unavailable")
@@ -213,11 +213,11 @@ class TestIntentNodeLLMFailure:
         state = default_agent_state(query="什么是极限？")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_llm_timeout_default_to_math_reasoning(self, mock_llm):
-        """LLM 调用超时时，降级返回 MATH_REASONING。"""
+    def test_llm_timeout_default_to_out_of_scope(self, mock_llm):
+        """LLM 调用超时时，安全降级返回 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         mock_llm.side_effect = TimeoutError("Request timed out")
@@ -225,11 +225,11 @@ class TestIntentNodeLLMFailure:
         state = default_agent_state(query="请解释三角函数")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_llm_returns_empty_default_to_math_reasoning(self, mock_llm):
-        """LLM 返回空字符串时，降级返回 MATH_REASONING。"""
+    def test_llm_returns_empty_default_to_out_of_scope(self, mock_llm):
+        """LLM 返回空字符串时，安全降级返回 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         mock_llm.return_value = ""
@@ -237,7 +237,7 @@ class TestIntentNodeLLMFailure:
         state = default_agent_state(query="什么是函数？")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
 
 
 class TestIntentNodeJSONParseFallback:
@@ -270,8 +270,8 @@ class TestIntentNodeJSONParseFallback:
         assert result["intent_confidence"] == 0.85
 
     @patch("app.agent.nodes.intent._call_llm")
-    def test_completely_unparsable_default_to_math_reasoning(self, mock_llm):
-        """LLM 返回完全无法解析的内容时，降级返回 MATH_REASONING。"""
+    def test_completely_unparsable_default_to_out_of_scope(self, mock_llm):
+        """LLM 返回完全无法解析的内容时，安全降级返回 OUT_OF_SCOPE。"""
         from app.agent.nodes.intent import intent_node
 
         mock_llm.return_value = "I don't understand this query at all, no intent info"
@@ -279,7 +279,7 @@ class TestIntentNodeJSONParseFallback:
         state = default_agent_state(query="什么是概率？")
         result = intent_node(state)
 
-        assert result["intent"] == IntentEnum.MATH_REASONING
+        assert result["intent"] == IntentEnum.OUT_OF_SCOPE
 
 
 class TestRouteAfterIntent:

@@ -100,12 +100,13 @@ def mock_llm_response():
 
 @pytest.fixture
 def mock_retriever():
-    """Mock HybridRetriever，返回预设的 rerank 结果。"""
+    """Mock HybridRetriever 和 query embedding，返回预设的 rerank 结果。"""
     default_results = _make_rerank_results(
         5, scores=[0.95, 0.85, 0.75, 0.65, 0.55]
     )
 
-    with mock.patch("app.agent.nodes.retrieve.get_hybrid_retriever") as mock_get:
+    with mock.patch("app.agent.nodes.retrieve.get_hybrid_retriever") as mock_get, \
+         mock.patch("app.agent.nodes.retrieve._get_query_embedding", return_value=[0.1] * 1024):
         retriever = mock.MagicMock()
         retriever.retrieve.return_value = default_results
         mock_get.return_value = retriever
