@@ -47,13 +47,14 @@ docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
 echo "==> 等待服务就绪..."
 max_wait=120
 elapsed=0
-PORT="${PORT:-8000}"
 
 while [[ $elapsed -lt $max_wait ]]; do
-    if curl -sf "http://localhost:${PORT}/api/health" 2>/dev/null | grep -q '"status"'; then
+    if curl -sf "http://localhost:8000/api/health" 2>/dev/null | grep -q '"status"'; then
         echo "==> 服务已就绪!"
         echo ""
-        echo "服务地址: http://localhost:${PORT}/"
+        echo "前端页面: https://localhost/rag/"
+        echo "API 文档:  https://localhost/rag/api/docs"
+        echo "本地调试:  http://localhost:8000/"
         echo ""
         exit 0
     fi
