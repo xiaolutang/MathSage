@@ -32,7 +32,13 @@ frontend/dist
 .DS_Store
 Thumbs.db
 
-# Deploy
-deploy
+# Deploy (keep deploy/static_app.py and deploy/Dockerfile for build)
+deploy/build.sh
+deploy/deploy.sh
+deploy/remote-deploy.sh
+deploy/.remote.env.example
+deploy/backend.Dockerfile
+deploy/frontend.Dockerfile
+deploy/docker-compose.yml
 docker-compose.yml
 scripts

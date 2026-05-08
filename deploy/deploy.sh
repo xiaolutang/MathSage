@@ -44,20 +44,16 @@ echo "==> 启动服务..."
 docker compose -f "$SCRIPT_DIR/docker-compose.yml" up -d
 
 # ===== 等待健康检查 =====
-echo "==> 等待 backend 健康检查通过..."
+echo "==> 等待服务就绪..."
 max_wait=120
 elapsed=0
-API_PORT="${API_PORT:-8000}"
-FRONTEND_PORT="${FRONTEND_PORT:-3000}"
+PORT="${PORT:-8000}"
 
 while [[ $elapsed -lt $max_wait ]]; do
-    if curl -sf "http://localhost:${API_PORT}/api/health" 2>/dev/null | grep -q '"status"'; then
+    if curl -sf "http://localhost:${PORT}/api/health" 2>/dev/null | grep -q '"status"'; then
         echo "==> 服务已就绪!"
         echo ""
-        echo "服务地址:"
-        echo "  前端:     http://localhost:${FRONTEND_PORT}/"
-        echo "  API:      http://localhost:${API_PORT}/api/health"
-        echo "  对话:     http://localhost:${API_PORT}/api/conversations"
+        echo "服务地址: http://localhost:${PORT}/"
         echo ""
         exit 0
     fi
