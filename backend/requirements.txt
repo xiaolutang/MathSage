@@ -1,3 +1,0 @@
-# Legacy - kept for reference only.
-# Project dependencies are now managed by uv (pyproject.toml + uv.lock).
-# Docker builds use uv.lock directly; see deploy/backend.Dockerfile.
