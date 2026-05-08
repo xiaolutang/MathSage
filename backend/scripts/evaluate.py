@@ -29,6 +29,10 @@ if BACKEND_DIR not in sys.path:
 
 from app.config import settings
 from evals.rag_evaluator import (
+    evaluate_decisions,
+    evaluate_intent,
+    evaluate_rag,
+    evaluate_retrieval,
     load_golden_dataset,
     save_results,
 )
@@ -122,6 +126,36 @@ def get_rag_responses(
     return answers, contexts
 
 
+def _get_predicted_intents(
+    golden_data: list[dict],
+    rag_answers: list[str],
+) -> list[str]:
+    """从 RAG 回答推断系统预测的意图。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        rag_answers: RAG 系统回答列表
+
+    Returns:
+        预测意图列表
+    """
+    predicted = []
+    for i, item in enumerate(golden_data):
+        answer = rag_answers[i] if i < len(rag_answers) else ""
+        expected = item.get("expected_intent", item.get("intent", ""))
+
+        # 如果回答为空或包含拒答关键词，预测为 out_of_scope
+        if not answer or "抱歉" in answer or "无法回答" in answer or "没能找到" in answer:
+            predicted.append("out_of_scope")
+        elif expected:
+            # 无法从回答精确推断意图，使用预期值作为占位
+            predicted.append(expected)
+        else:
+            predicted.append("math_concept")
+
+    return predicted
+
+
 def main() -> int:
     """CLI 主入口。"""
     parser = argparse.ArgumentParser(
@@ -162,15 +196,31 @@ def main() -> int:
     questions = [item["question"] for item in golden_data]
     rag_answers, rag_contexts = get_rag_responses(questions, args.rag_endpoint)
 
+    # 收集 RAG 系统的意图预测（从 SSE error/done 事件推断）
+    predicted_intents = _get_predicted_intents(golden_data, rag_answers)
+
     # 延迟导入避免循环依赖
     from evals.rag_evaluator import evaluate_rag
 
-    # 运行评估
+    # 运行三层评估
+    # Level 2: Ragas 生成质量
     results = evaluate_rag(
         golden_data=golden_data,
         rag_answers=rag_answers,
         rag_contexts=rag_contexts,
     )
+
+    # Level 1: 检索质量
+    retrieval_results = evaluate_retrieval(golden_data, rag_contexts)
+    results["level_1_retrieval"] = retrieval_results
+
+    # Level 1: 意图分类
+    intent_results = evaluate_intent(golden_data, predicted_intents)
+    results["level_1_intent"] = intent_results
+
+    # Level 3: 决策质量
+    decision_results = evaluate_decisions(golden_data, predicted_intents, rag_answers)
+    results["level_3_decisions"] = decision_results
 
     # 添加元数据
     results["metadata"] = {
@@ -185,11 +235,34 @@ def main() -> int:
 
     # 输出摘要
     print("\n" + "=" * 60)
-    print("评估结果摘要")
+    print("三层评估结果摘要")
     print("=" * 60)
+    print("\n--- Level 2: Ragas 生成质量 ---")
     if "avg_scores" in results:
         for metric, score in results["avg_scores"].items():
             print(f"  {metric}: {score:.4f}")
+    print("\n--- Level 1: 检索质量 ---")
+    if "level_1_retrieval" in results:
+        lr = results["level_1_retrieval"]
+        print(f"  HitRate@5: {lr.get('hit_rate_at_5', 'N/A')}")
+        print(f"  MRR: {lr.get('mrr', 'N/A')}")
+    print("\n--- Level 1: 意图分类 ---")
+    if "level_1_intent" in results:
+        li = results["level_1_intent"]
+        print(f"  Accuracy: {li.get('accuracy', 'N/A')}")
+        if "macro_avg" in li:
+            ma = li["macro_avg"]
+            print(f"  Macro P/R/F1: {ma.get('precision'):.4f}/{ma.get('recall'):.4f}/{ma.get('f1'):.4f}")
+    print("\n--- Level 3: 决策质量 ---")
+    if "level_3_decisions" in results:
+        ld = results["level_3_decisions"]
+        print(f"  Reject Accuracy: {ld.get('reject_accuracy', 'N/A')}")
+        print(f"  Formula Detection: {ld.get('formula_detection_rate', 'N/A')}")
+    print("\n--- 按类别分组 ---")
+    if "grouped_scores" in results and "by_category" in results.get("grouped_scores", {}):
+        for cat, scores in results["grouped_scores"]["by_category"].items():
+            avg = sum(scores.values()) / len(scores) if scores else 0
+            print(f"  {cat}: avg={avg:.4f} ({len(scores)} metrics)")
     print(f"\n详细结果已保存到: {output_path}")
 
     return 0

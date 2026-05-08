@@ -2,10 +2,12 @@
 Golden Dataset 格式和覆盖度验证测试。
 
 验收标准：
-  - golden_dataset.json 包含 20+ 条标注数据
-  - 每条数据包含：id, question, ground_truth_answer, expected_sources, intent, difficulty
-  - 覆盖三种意图：math_concept(5+), math_reasoning(5+), math_image(5+)
-  - expected_sources 包含 book 和 page_range 字段
+  - golden_dataset.json 包含 100 条标注数据
+  - 每条数据包含：id, question, ground_truth_answer, expected_sources, intent, difficulty,
+    category, relevant_chunk_ids, source_pages, expected_intent
+  - 覆盖四种意图：math_concept, math_reasoning, math_image, out_of_scope
+  - 覆盖五种类别：概念(35), 推理(25), 看图(15), 跨册(10), 边界(15)
+  - expected_sources 包含 book 和 page_range 字段（边界类可为空）
   - 数据格式符合 Ragas 评估输入要求
 
 所有测试均为纯数据格式校验，无外部依赖。
@@ -27,11 +29,17 @@ _DATASET_PATH = os.path.join(
     os.path.dirname(__file__), "..", "evals", "golden_dataset.json"
 )
 
-# 合法意图集合
-VALID_INTENTS = {"math_concept", "math_reasoning", "math_image"}
+# 合法意图集合（含边界类）
+VALID_INTENTS = {"math_concept", "math_reasoning", "math_image", "out_of_scope"}
 
 # 合法难度集合
 VALID_DIFFICULTIES = {"easy", "medium", "hard"}
+
+# 合法类别集合
+VALID_CATEGORIES = {"概念", "推理", "看图", "跨册", "边界"}
+
+# 类别目标分布
+CATEGORY_TARGETS = {"概念": 35, "推理": 25, "看图": 15, "跨册": 10, "边界": 15}
 
 
 def _load_dataset() -> list[dict]:
@@ -59,11 +67,11 @@ class TestDatasetCount:
         data = _load_dataset()
         assert isinstance(data, list), "数据集应为 JSON 数组"
 
-    def test_dataset_count_gte_20(self):
-        """验收标准 1：数据条数 >= 20。"""
+    def test_dataset_count_is_100(self):
+        """验收标准 1：数据条数 = 100。"""
         data = _load_dataset()
-        assert len(data) >= 20, (
-            f"数据条数 = {len(data)}, 期望 >= 20"
+        assert len(data) == 100, (
+            f"数据条数 = {len(data)}, 期望 100"
         )
 
     def test_dataset_not_empty(self):
@@ -124,9 +132,11 @@ class TestItemFormat:
             assert isinstance(sources, list), (
                 f"expected_sources 应为数组: {item.get('id', '?')}"
             )
-            assert len(sources) > 0, (
-                f"expected_sources 不能为空: {item.get('id', '?')}"
-            )
+            # 边界类的 expected_sources 允许为空
+            if item.get("category") != "边界":
+                assert len(sources) > 0, (
+                    f"非边界类 expected_sources 不能为空: {item.get('id', '?')}"
+                )
 
     def test_expected_sources_have_book_and_page_range(self, dataset):
         """expected_sources 每项包含 book 和 page_range 字段。"""
@@ -187,50 +197,207 @@ class TestItemFormat:
 
 
 # ---------------------------------------------------------------------------
+# 新增字段测试
+# ---------------------------------------------------------------------------
+
+
+class TestNewFields:
+    """新增字段验证。"""
+
+    @pytest.fixture(scope="class")
+    def dataset(self):
+        return _load_dataset()
+
+    def test_each_item_has_category(self, dataset):
+        """每条数据都有 category 字段。"""
+        for item in dataset:
+            assert "category" in item, (
+                f"缺少 category 字段: {item.get('id', '?')}"
+            )
+            assert item["category"] in VALID_CATEGORIES, (
+                f"category '{item['category']}' 不合法: {item.get('id', '?')}"
+            )
+
+    def test_each_item_has_relevant_chunk_ids(self, dataset):
+        """每条数据都有 relevant_chunk_ids 字段。"""
+        for item in dataset:
+            assert "relevant_chunk_ids" in item, (
+                f"缺少 relevant_chunk_ids 字段: {item.get('id', '?')}"
+            )
+            assert isinstance(item["relevant_chunk_ids"], list), (
+                f"relevant_chunk_ids 应为数组: {item.get('id', '?')}"
+            )
+            # 边界类允许为空
+            if item.get("category") != "边界":
+                assert len(item["relevant_chunk_ids"]) > 0, (
+                    f"非边界类 relevant_chunk_ids 不能为空: {item.get('id', '?')}"
+                )
+
+    def test_each_item_has_source_pages(self, dataset):
+        """每条数据都有 source_pages 字段。"""
+        for item in dataset:
+            assert "source_pages" in item, (
+                f"缺少 source_pages 字段: {item.get('id', '?')}"
+            )
+            assert isinstance(item["source_pages"], list), (
+                f"source_pages 应为数组: {item.get('id', '?')}"
+            )
+
+    def test_each_item_has_expected_intent(self, dataset):
+        """每条数据都有 expected_intent 字段。"""
+        for item in dataset:
+            assert "expected_intent" in item, (
+                f"缺少 expected_intent 字段: {item.get('id', '?')}"
+            )
+            assert item["expected_intent"] in VALID_INTENTS, (
+                f"expected_intent '{item['expected_intent']}' 不合法: {item.get('id', '?')}"
+            )
+
+    def test_formula_correctness_rule_type(self, dataset):
+        """formula_correctness_rule 字段类型正确。"""
+        for item in dataset:
+            if "formula_correctness_rule" in item:
+                assert item["formula_correctness_rule"] is None or isinstance(
+                    item["formula_correctness_rule"], str
+                ), (
+                    f"formula_correctness_rule 应为字符串或 null: {item.get('id', '?')}"
+                )
+
+    def test_citation_accuracy_rule_type(self, dataset):
+        """citation_accuracy_rule 字段类型正确。"""
+        for item in dataset:
+            if "citation_accuracy_rule" in item:
+                assert item["citation_accuracy_rule"] is None or isinstance(
+                    item["citation_accuracy_rule"], str
+                ), (
+                    f"citation_accuracy_rule 应为字符串或 null: {item.get('id', '?')}"
+                )
+
+    def test_boundary_items_have_empty_sources(self, dataset):
+        """边界类条目的 expected_sources 和 relevant_chunk_ids 为空。"""
+        for item in dataset:
+            if item.get("category") == "边界":
+                assert len(item["expected_sources"]) == 0, (
+                    f"边界类 expected_sources 应为空: {item.get('id', '?')}"
+                )
+                assert len(item["relevant_chunk_ids"]) == 0, (
+                    f"边界类 relevant_chunk_ids 应为空: {item.get('id', '?')}"
+                )
+
+    def test_boundary_items_have_out_of_scope_intent(self, dataset):
+        """边界类条目的 intent 和 expected_intent 为 out_of_scope。"""
+        for item in dataset:
+            if item.get("category") == "边界":
+                assert item["intent"] == "out_of_scope", (
+                    f"边界类 intent 应为 out_of_scope: {item.get('id', '?')}"
+                )
+                assert item["expected_intent"] == "out_of_scope", (
+                    f"边界类 expected_intent 应为 out_of_scope: {item.get('id', '?')}"
+                )
+
+    def test_cross_book_items_have_multiple_sources(self, dataset):
+        """跨册类条目的 expected_sources 引用 2+ 本教材。"""
+        for item in dataset:
+            if item.get("category") == "跨册":
+                books = {s["book"] for s in item["expected_sources"]}
+                assert len(books) >= 2, (
+                    f"跨册类应引用 2+ 本教材，实际引用 {books}: {item.get('id', '?')}"
+                )
+
+
+# ---------------------------------------------------------------------------
+# 类别分布测试
+# ---------------------------------------------------------------------------
+
+
+class TestCategoryDistribution:
+    """五种类别分布验证。"""
+
+    @pytest.fixture(scope="class")
+    def dataset(self):
+        return _load_dataset()
+
+    def test_concept_count(self, dataset):
+        """概念类 = 35 条。"""
+        count = sum(1 for item in dataset if item["category"] == "概念")
+        assert count == CATEGORY_TARGETS["概念"], (
+            f"概念类条数 = {count}, 期望 {CATEGORY_TARGETS['概念']}"
+        )
+
+    def test_reasoning_count(self, dataset):
+        """推理类 = 25 条。"""
+        count = sum(1 for item in dataset if item["category"] == "推理")
+        assert count == CATEGORY_TARGETS["推理"], (
+            f"推理类条数 = {count}, 期望 {CATEGORY_TARGETS['推理']}"
+        )
+
+    def test_image_count(self, dataset):
+        """看图类 = 15 条。"""
+        count = sum(1 for item in dataset if item["category"] == "看图")
+        assert count == CATEGORY_TARGETS["看图"], (
+            f"看图类条数 = {count}, 期望 {CATEGORY_TARGETS['看图']}"
+        )
+
+    def test_cross_book_count(self, dataset):
+        """跨册类 = 10 条。"""
+        count = sum(1 for item in dataset if item["category"] == "跨册")
+        assert count == CATEGORY_TARGETS["跨册"], (
+            f"跨册类条数 = {count}, 期望 {CATEGORY_TARGETS['跨册']}"
+        )
+
+    def test_boundary_count(self, dataset):
+        """边界类 = 15 条。"""
+        count = sum(1 for item in dataset if item["category"] == "边界")
+        assert count == CATEGORY_TARGETS["边界"], (
+            f"边界类条数 = {count}, 期望 {CATEGORY_TARGETS['边界']}"
+        )
+
+
+# ---------------------------------------------------------------------------
 # 意图覆盖度测试
 # ---------------------------------------------------------------------------
 
 
 class TestIntentCoverage:
-    """三种意图覆盖度验证。"""
+    """四种意图覆盖度验证。"""
 
     @pytest.fixture(scope="class")
     def dataset(self):
         return _load_dataset()
 
     def test_math_concept_gte_5(self, dataset):
-        """验收标准 3：math_concept 意图 >= 5 条。"""
+        """math_concept 意图 >= 5 条。"""
         count = sum(1 for item in dataset if item["intent"] == "math_concept")
         assert count >= 5, (
             f"math_concept 条数 = {count}, 期望 >= 5"
         )
 
     def test_math_reasoning_gte_5(self, dataset):
-        """验收标准 3：math_reasoning 意图 >= 5 条。"""
+        """math_reasoning 意图 >= 5 条。"""
         count = sum(1 for item in dataset if item["intent"] == "math_reasoning")
         assert count >= 5, (
             f"math_reasoning 条数 = {count}, 期望 >= 5"
         )
 
     def test_math_image_gte_5(self, dataset):
-        """验收标准 3：math_image 意图 >= 5 条。"""
+        """math_image 意图 >= 5 条。"""
         count = sum(1 for item in dataset if item["intent"] == "math_image")
         assert count >= 5, (
             f"math_image 条数 = {count}, 期望 >= 5"
         )
 
-    def test_no_out_of_scope_intent(self, dataset):
-        """不包含 out_of_scope 意图（评估数据集只覆盖三种有效意图）。"""
+    def test_out_of_scope_exists(self, dataset):
+        """out_of_scope 意图存在（边界类）。"""
         count = sum(1 for item in dataset if item["intent"] == "out_of_scope")
-        assert count == 0, (
-            f"评估数据集不应包含 out_of_scope 意图，发现 {count} 条"
+        assert count >= 10, (
+            f"out_of_scope 条数 = {count}, 期望 >= 10"
         )
 
     def test_all_valid_intents_covered(self, dataset):
-        """三种有效意图全部覆盖。"""
+        """四种意图全部覆盖。"""
         intents = {item["intent"] for item in dataset}
-        assert intents == VALID_INTENTS, (
-            f"意图覆盖不完整: {intents}, 期望 {VALID_INTENTS}"
+        assert VALID_INTENTS.issubset(intents), (
+            f"意图覆盖不完整: {intents}, 期望包含 {VALID_INTENTS}"
         )
 
 
@@ -278,7 +445,6 @@ class TestRagasCompatibility:
             }
             ragas_data.append(ragas_item)
 
-        # 验证转换后的数据完整性
         assert len(ragas_data) == len(dataset)
         for r in ragas_data:
             assert "question" in r
@@ -314,7 +480,7 @@ class TestDataQuality:
         )
 
     def test_book_references_valid(self, dataset):
-        """教材引用合理：book 字段不为空。"""
+        """教材引用合理：book 字段不为空（有 expected_sources 时）。"""
         for item in dataset:
             for source in item["expected_sources"]:
                 assert len(source["book"].strip()) > 0, (

@@ -848,7 +848,7 @@
       "phase": "P4-api",
       "module": "api",
       "name": "会话管理 API",
-      "description": "实现 GET /api/conversations（会话列表）和 GET /api/conversations/{id}/messages（消息历史）。",
+      "description": "实现 GET /api/conversations（会话列表）、GET /api/conversations/{id}/messages（消息历史）和 DELETE /api/conversations/{id}（删除会话）。",
       "verification": "L2",
       "depends_on": [
         "B024",
@@ -859,6 +859,7 @@
       "acceptance_criteria": [
         "GET /api/conversations 返回会话列表（id, title, created_at, updated_at, message_count）",
         "GET /api/conversations/{id}/messages 返回完整消息历史，assistant 消息包含 citations JSON 字段",
+        "DELETE /api/conversations/{id} 删除会话及其消息，同时清理 LangGraph checkpoint",
         "会话列表按 updated_at 倒序",
         "使用独立的 conversations/messages 表存储会话元数据和消息（含 citations），与 SqliteSaver checkpoint 互补"
       ],
@@ -871,6 +872,7 @@
       "test_tasks": [
         "正常：GET /api/conversations 返回会话列表含 id/title/created_at/updated_at/message_count",
         "正常：GET /api/conversations/{id}/messages 返回消息历史含 assistant.citations",
+        "正常：DELETE /api/conversations/{id} 删除会话并级联删除消息和 checkpoint",
         "边界：不存在的 conversation_id 返回 404",
         "异常：数据库不可用时返回 500"
       ],

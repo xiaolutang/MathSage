@@ -3,240 +3,2748 @@
     "id": "q001",
     "question": "什么是函数？函数的定义是什么？",
     "ground_truth_answer": "函数是一种特殊的对应关系。设 A、B 是非空的数集，如果按照某种确定的对应关系 f，使对于集合 A 中的任意一个数 x，在集合 B 中都有唯一确定的数 f(x) 和它对应，那么就称 f:A→B 为从集合 A 到集合 B 的一个函数，记作 y=f(x)，x∈A。其中 x 叫做自变量，x 的取值范围 A 叫做函数的定义域；与 x 的值相对应的 y 值叫做函数值，函数值的集合 {f(x)|x∈A} 叫做函数的值域。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [50, 55]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          50,
+          55
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p50_c1",
+      "必修第一册_p52_c1",
+      "必修第一册_p53_c2"
+    ],
+    "source_pages": [
+      50,
+      51,
+      52,
+      53
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含 y=f(x) 形式的函数定义公式",
+    "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分"
   },
   {
     "id": "q002",
     "question": "什么是集合？集合有哪些基本性质？",
     "ground_truth_answer": "一般地，把一些能够确定的不同对象看成一个整体，就说这个整体是由这些对象的全体构成的集合（简称集）。集合中的每一个对象叫做该集合的元素。集合具有三个基本性质：（1）确定性：给定一个集合，任何一个对象是不是这个集合的元素是明确的；（2）互异性：一个给定集合中的元素是互不相同的，即集合中的元素不重复出现；（3）无序性：集合中的元素没有先后顺序。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [1, 8]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          1,
+          8
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p1_c1",
+      "必修第一册_p3_c1",
+      "必修第一册_p5_c2"
+    ],
+    "source_pages": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册1-8页的集合基本性质部分"
   },
   {
     "id": "q003",
     "question": "请解释等差数列的概念及其通项公式",
     "ground_truth_answer": "等差数列是指从第二项起，每一项与它的前一项的差等于同一个常数的数列。这个常数叫做等差数列的公差，通常用字母 d 表示。等差数列的通项公式为 aₙ = a₁ + (n-1)d，其中 a₁ 为首项，d 为公差，n 为项数。等差数列的前 n 项和公式为 Sₙ = na₁ + n(n-1)d/2 = n(a₁+aₙ)/2。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [120, 130]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          120,
+          130
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p120_c1",
+      "必修第一册_p122_c1",
+      "必修第一册_p125_c2"
+    ],
+    "source_pages": [
+      120,
+      122,
+      125,
+      128
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含通项公式 aₙ = a₁ + (n-1)d 和前n项和公式",
+    "citation_accuracy_rule": "应引用必修第一册120-130页的等差数列定义部分"
   },
   {
     "id": "q004",
     "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
     "ground_truth_answer": "三角函数是以角度为自变量，以单位圆上点的坐标或坐标的比值为函数值的一类函数。在直角坐标系中，设角 α 的终边与单位圆交于点 P(x, y)，则：sinα = y（正弦函数），cosα = x（余弦函数），tanα = y/x（正切函数，x≠0）。正弦函数和余弦函数的定义域为全体实数，正切函数的定义域为 {α|α≠π/2+kπ, k∈Z}。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [160, 170]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          160,
+          170
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p160_c1",
+      "必修第一册_p162_c1",
+      "必修第一册_p165_c2"
+    ],
+    "source_pages": [
+      160,
+      162,
+      165,
+      168
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含 sinα=y, cosα=x, tanα=y/x 的定义公式",
+    "citation_accuracy_rule": "应引用必修第一册160-170页的三角函数定义部分"
   },
   {
     "id": "q005",
     "question": "什么是概率？概率的基本性质有哪些？",
     "ground_truth_answer": "概率是用来度量随机事件发生可能性大小的数值。对于随机事件 A，其概率 P(A) 满足：0 ≤ P(A) ≤ 1。概率的基本性质包括：（1）对于任意事件 A，0 ≤ P(A) ≤ 1；（2）必然事件的概率为 1，即 P(Ω) = 1；（3）不可能事件的概率为 0，即 P(∅) = 0；（4）如果事件 A 和事件 B 互斥，则 P(A∪B) = P(A) + P(B)；（5）对立事件的概率之和为 1，即 P(A) + P(Ā) = 1。",
-    "expected_sources": [{"book": "必修第二册", "page_range": [180, 190]}],
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          180,
+          190
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p180_c1",
+      "必修第二册_p182_c1",
+      "必修第二册_p185_c2"
+    ],
+    "source_pages": [
+      180,
+      182,
+      185,
+      188
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含概率基本性质公式 P(A∪B)=P(A)+P(B)",
+    "citation_accuracy_rule": "应引用必修第二册180-190页的概率定义部分"
   },
   {
     "id": "q006",
     "question": "什么是向量？向量的加法和数乘运算有什么性质？",
     "ground_truth_answer": "向量是既有大小又有方向的量。向量可以用有向线段来表示，有向线段的长度表示向量的大小（模），箭头的方向表示向量的方向。向量的加法满足交换律和结合律，即 a + b = b + a，(a + b) + c = a + (b + c)。数乘向量 λa 的结果是一个向量，其模为 |λ|·|a|，方向为当 λ>0 时与 a 同向，当 λ<0 时与 a 反向，当 λ=0 时为零向量。数乘运算满足分配律：λ(a + b) = λa + λb，(λ+μ)a = λa + μa。",
-    "expected_sources": [{"book": "必修第二册", "page_range": [60, 72]}],
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          60,
+          72
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p60_c1",
+      "必修第二册_p65_c1",
+      "必修第二册_p68_c2"
+    ],
+    "source_pages": [
+      60,
+      65,
+      68,
+      70
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含向量运算性质公式 a+b=b+a, λ(a+b)=λa+λb",
+    "citation_accuracy_rule": "应引用必修第二册60-72页的向量定义部分"
   },
   {
     "id": "q007",
     "question": "已知等差数列的首项为3，公差为2，求前10项的和",
     "ground_truth_answer": "已知 a₁ = 3，d = 2，n = 10。使用等差数列前 n 项和公式：Sₙ = na₁ + n(n-1)d/2。代入得：S₁₀ = 10×3 + 10×9×2/2 = 30 + 90 = 120。也可以先求末项 a₁₀ = a₁ + 9d = 3 + 18 = 21，然后用 Sₙ = n(a₁+aₙ)/2 = 10×(3+21)/2 = 120。因此前 10 项的和为 120。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [125, 132]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          125,
+          132
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第一册_p125_c1",
+      "必修第一册_p128_c1"
+    ],
+    "source_pages": [
+      125,
+      128,
+      130
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用前n项和公式 Sₙ = na₁ + n(n-1)d/2",
+    "citation_accuracy_rule": "应引用必修第一册125-132页的等差数列求和部分"
   },
   {
     "id": "q008",
     "question": "解不等式 x² - 5x + 6 > 0",
     "ground_truth_answer": "解一元二次不等式 x² - 5x + 6 > 0。首先将左边因式分解：x² - 5x + 6 = (x-2)(x-3)。因为二次项系数 1 > 0，抛物线开口向上。方程 (x-2)(x-3) = 0 的两根为 x=2 和 x=3。所以不等式 (x-2)(x-3) > 0 的解集为 x < 2 或 x > 3，即解集为 (-∞, 2) ∪ (3, +∞)。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [75, 82]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          75,
+          82
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第一册_p75_c1",
+      "必修第一册_p78_c1"
+    ],
+    "source_pages": [
+      75,
+      78,
+      80
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确因式分解并求出解集",
+    "citation_accuracy_rule": "应引用必修第一册75-82页的一元二次不等式解法部分"
   },
   {
     "id": "q009",
     "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
     "ground_truth_answer": "用数学归纳法证明：① 当 n=1 时，左边 = 1² = 1，右边 = 1×2×3/6 = 1，左边 = 右边，命题成立。② 假设当 n=k 时命题成立，即 1² + 2² + ... + k² = k(k+1)(2k+1)/6。③ 当 n=k+1 时，左边 = 1² + 2² + ... + k² + (k+1)² = k(k+1)(2k+1)/6 + (k+1)² = (k+1)[k(2k+1)/6 + (k+1)] = (k+1)[2k²+k+6k+6]/6 = (k+1)(2k²+7k+6)/6 = (k+1)(k+2)(2k+3)/6 = (k+1)((k+1)+1)(2(k+1)+1)/6。右边也等于 (k+1)((k+1)+1)(2(k+1)+1)/6。左边 = 右边，命题对 n=k+1 也成立。由数学归纳法原理，命题对所有正整数 n 成立。",
-    "expected_sources": [{"book": "选择性必修第二册", "page_range": [40, 50]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          40,
+          50
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p40_c1",
+      "选择性必修第二册_p45_c1"
+    ],
+    "source_pages": [
+      40,
+      45,
+      48
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用数学归纳法的三个步骤",
+    "citation_accuracy_rule": "应引用选择性必修第二册40-50页的数学归纳法部分"
   },
   {
     "id": "q010",
     "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
     "ground_truth_answer": "求 f(x) = x³ - 3x 的导数：f'(x) = 3x² - 3 = 3(x² - 1) = 3(x+1)(x-1)。令 f'(x) = 0，得 x = -1 或 x = 1。列表分析：当 x < -1 时，f'(x) > 0，函数单调递增；当 -1 < x < 1 时，f'(x) < 0，函数单调递减；当 x > 1 时，f'(x) > 0，函数单调递增。因此：单调递增区间为 (-∞, -1) 和 (1, +∞)；单调递减区间为 (-1, 1)。极大值为 f(-1) = (-1)³ - 3×(-1) = -1 + 3 = 2；极小值为 f(1) = 1³ - 3×1 = 1 - 3 = -2。",
-    "expected_sources": [{"book": "选择性必修第二册", "page_range": [80, 90]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          80,
+          90
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p80_c1",
+      "选择性必修第二册_p85_c1"
+    ],
+    "source_pages": [
+      80,
+      85,
+      88
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确求导并分析单调性",
+    "citation_accuracy_rule": "应引用选择性必修第二册80-90页的导数应用部分"
   },
   {
     "id": "q011",
     "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
     "ground_truth_answer": "2小时后：甲向东行驶的距离 = 60 × 2 = 120 km，乙向北行驶的距离 = 80 × 2 = 160 km。因为东和北的方向互相垂直，所以两人之间的距离可以用勾股定理计算：d = √(120² + 160²) = √(14400 + 25600) = √40000 = 200 km。因此2小时后两人之间的距离是 200 km。",
-    "expected_sources": [{"book": "必修第二册", "page_range": [30, 38]}],
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          30,
+          38
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p30_c1",
+      "必修第二册_p35_c1"
+    ],
+    "source_pages": [
+      30,
+      35
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用勾股定理 d² = a² + b²",
+    "citation_accuracy_rule": "应引用必修第二册30-38页的勾股定理应用部分"
   },
   {
     "id": "q012",
     "question": "证明：对任意实数 a、b，不等式 a² + b² ≥ 2ab 成立",
     "ground_truth_answer": "证明：考虑 (a - b)² ≥ 0，因为任意实数的平方都非负。展开得 a² - 2ab + b² ≥ 0，即 a² + b² ≥ 2ab。等号成立当且仅当 a - b = 0，即 a = b。这个不等式就是著名的基本不等式（均值不等式的变形），在很多数学问题中有重要应用。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [90, 98]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          90,
+          98
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第一册_p90_c1",
+      "必修第一册_p95_c1"
+    ],
+    "source_pages": [
+      90,
+      95
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用完全平方式 (a-b)² ≥ 0",
+    "citation_accuracy_rule": "应引用必修第一册90-98页的基本不等式部分"
   },
   {
     "id": "q013",
     "question": "如何通过函数图像判断函数的奇偶性？",
     "ground_truth_answer": "通过函数图像判断奇偶性的方法如下：（1）偶函数的图像关于 y 轴对称，即图像以 y 轴为对称轴，左右两部分能完全重合。例如 y = x² 的图像是关于 y 轴对称的抛物线。（2）奇函数的图像关于原点对称，即将图像绕原点旋转 180° 后能与原图像完全重合。例如 y = x³ 的图像关于原点对称。（3）如果函数图像既不关于 y 轴对称，也不关于原点对称，则该函数既不是奇函数也不是偶函数。判断时，可以先观察图像的对称性，再用定义验证：偶函数满足 f(-x) = f(x)，奇函数满足 f(-x) = -f(x)。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [56, 63]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          56,
+          63
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p56_c1",
+      "必修第一册_p60_c1"
+    ],
+    "source_pages": [
+      56,
+      60
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册56-63页的函数奇偶性部分"
   },
   {
     "id": "q014",
     "question": "正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？",
     "ground_truth_answer": "正弦函数 y = sinx 的图像是一条在 x 轴上下做周期性波动的曲线，称为正弦曲线。其图像特征如下：（1）图像在 y = 1 和 y = -1 之间上下波动；（2）函数的最小正周期为 2π，即每隔 2π 图像重复出现一次；（3）最大值为 1（在 x = π/2 + 2kπ 处取得），最小值为 -1（在 x = -π/2 + 2kπ 处取得）；（4）图像关于原点对称，是奇函数；（5）在 [0, 2π] 上，函数先增后减再增，分别在 x = π/2 和 x = 3π/2 处取得最大值和最小值。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [175, 185]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          175,
+          185
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p175_c1",
+      "必修第一册_p180_c1"
+    ],
+    "source_pages": [
+      175,
+      180
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册175-185页的正弦函数图像部分"
   },
   {
     "id": "q015",
     "question": "二次函数 y = ax² + bx + c (a≠0) 的图像是什么形状？a 的正负对图像开口方向有什么影响？",
     "ground_truth_answer": "二次函数 y = ax² + bx + c (a≠0) 的图像是一条抛物线。当 a > 0 时，抛物线开口向上，函数有最小值，顶点为最低点；当 a < 0 时，抛物线开口向下，函数有最大值，顶点为最高点。抛物线的对称轴为 x = -b/(2a)，顶点坐标为 (-b/(2a), (4ac-b²)/(4a))。|a| 越大，抛物线开口越窄（越陡）；|a| 越小，抛物线开口越宽（越平）。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [65, 75]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          65,
+          75
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p65_c1",
+      "必修第一册_p70_c1"
+    ],
+    "source_pages": [
+      65,
+      70
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册65-75页的二次函数图像部分"
   },
   {
     "id": "q016",
     "question": "如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？",
     "ground_truth_answer": "（1）重心：三角形三条中线的交点。中线是连接顶点和对边中点的线段。重心将每条中线分为 2:1 的比例（顶点到重心的距离是重心到对边中点距离的 2 倍），重心始终在三角形内部。（2）垂心：三角形三条高的交点。高是从顶点向对边所在直线作的垂线段。锐角三角形的垂心在三角形内部，直角三角形的垂心在直角顶点处，钝角三角形的垂心在三角形外部。（3）外心：三角形三条边的垂直平分线（中垂线）的交点。外心到三个顶点的距离相等，即外接圆的圆心。锐角三角形的外心在内部，直角三角形的外心在斜边中点，钝角三角形的外心在外部。",
-    "expected_sources": [{"book": "必修第二册", "page_range": [100, 112]}],
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          100,
+          112
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第二册_p100_c1",
+      "必修第二册_p105_c1",
+      "必修第二册_p110_c1"
+    ],
+    "source_pages": [
+      100,
+      105,
+      110
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第二册100-112页的三角形心部分"
   },
   {
     "id": "q017",
     "question": "指数函数 y = aˣ (a > 0, a ≠ 1) 的图像是什么样的？底数 a 大于1和小于1时图像有什么区别？",
     "ground_truth_answer": "指数函数 y = aˣ 的图像恒过点 (0, 1)，因为 a⁰ = 1。当 a > 1 时，函数在定义域 R 上单调递增，图像从左下方向右上方延伸，随着 x 的增大，y 增长越来越快。当 0 < a < 1 时，函数在定义域 R 上单调递减，图像从左上方向右下方延伸，随着 x 的增大，y 越来越接近 0。两种情况下，x 轴（y = 0）都是函数图像的水平渐近线。y = aˣ 和 y = (1/a)ˣ 的图像关于 y 轴对称。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [100, 110]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          100,
+          110
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p100_c1",
+      "必修第一册_p105_c1"
+    ],
+    "source_pages": [
+      100,
+      105
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册100-110页的指数函数图像部分"
   },
   {
     "id": "q018",
     "question": "对数函数 y = logₐx 的图像与指数函数 y = aˣ 的图像有什么关系？",
     "ground_truth_answer": "对数函数 y = logₐx 与指数函数 y = aˣ 互为反函数，它们的图像关于直线 y = x 对称。对数函数的定义域为 (0, +∞)，值域为 R，图像恒过点 (1, 0)。当 a > 1 时，y = logₐx 单调递增；当 0 < a < 1 时，y = logₐx 单调递减。指数函数的图像在 x 轴上方，对数函数的图像在 y 轴右侧，两者关于 y = x 对称互为镜像。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [110, 120]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          110,
+          120
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p110_c1",
+      "必修第一册_p115_c1"
+    ],
+    "source_pages": [
+      110,
+      115
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册110-120页的对数函数图像部分"
   },
   {
     "id": "q019",
     "question": "什么是空间向量的坐标表示？如何用坐标计算空间向量的数量积？",
     "ground_truth_answer": "在空间直角坐标系中，向量可以用坐标表示。设 a = (a₁, a₂, a₃)，b = (b₁, b₂, b₃)，则空间向量的数量积（点积）为 a·b = a₁b₁ + a₂b₂ + a₃b₃。向量的模为 |a| = √(a₁² + a₂² + a₃²)。两向量的夹角公式为 cosθ = (a·b)/(|a|·|b|)。空间向量平行的条件是对应坐标成比例，即 a₁/b₁ = a₂/b₂ = a₃/b₃（假设分母不为零）。空间向量垂直的条件是 a·b = 0，即 a₁b₁ + a₂b₂ + a₃b₃ = 0。",
-    "expected_sources": [{"book": "选择性必修第二册", "page_range": [10, 20]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          10,
+          20
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p10_c1",
+      "选择性必修第二册_p15_c1"
+    ],
+    "source_pages": [
+      10,
+      15
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含数量积公式 a·b = a₁b₁ + a₂b₂ + a₃b₃",
+    "citation_accuracy_rule": "应引用选择性必修第二册10-20页的空间向量部分"
   },
   {
     "id": "q020",
     "question": "用二项式定理展开 (x + 1)⁵",
     "ground_truth_answer": "根据二项式定理，(a + b)ⁿ = C(n,0)aⁿb⁰ + C(n,1)aⁿ⁻¹b¹ + ... + C(n,n)a⁰bⁿ。将 a = x，b = 1，n = 5 代入：(x + 1)⁵ = C(5,0)x⁵ + C(5,1)x⁴ + C(5,2)x³ + C(5,3)x² + C(5,4)x + C(5,5) = x⁵ + 5x⁴ + 10x³ + 10x² + 5x + 1。其中各项系数为组合数：C(5,0)=1, C(5,1)=5, C(5,2)=10, C(5,3)=10, C(5,4)=5, C(5,5)=1。",
-    "expected_sources": [{"book": "选择性必修第二册", "page_range": [25, 35]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          25,
+          35
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p25_c1",
+      "选择性必修第二册_p30_c1"
+    ],
+    "source_pages": [
+      25,
+      30
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用二项式定理和组合数公式",
+    "citation_accuracy_rule": "应引用选择性必修第二册25-35页的二项式定理部分"
   },
   {
     "id": "q021",
     "question": "求椭圆 x²/9 + y²/4 = 1 的长轴长、短轴长、焦距和离心率",
     "ground_truth_answer": "由椭圆标准方程 x²/9 + y²/4 = 1，可得 a² = 9（a > b），所以 a = 3；b² = 4，所以 b = 2。长轴长 2a = 6，短轴长 2b = 4。由关系 c² = a² - b² = 9 - 4 = 5，得 c = √5，焦距 2c = 2√5。离心率 e = c/a = √5/3 ≈ 0.745。该椭圆的中心在原点，长轴在 x 轴上，焦点在 x 轴上，坐标为 (±√5, 0)。",
-    "expected_sources": [{"book": "选择性必修第三册", "page_range": [30, 40]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第三册",
+        "page_range": [
+          30,
+          40
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第三册_p30_c1",
+      "选择性必修第三册_p35_c1"
+    ],
+    "source_pages": [
+      30,
+      35
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用椭圆参数关系 c² = a² - b² 和 e = c/a",
+    "citation_accuracy_rule": "应引用选择性必修第三册30-40页的椭圆性质部分"
   },
   {
     "id": "q022",
     "question": "圆锥曲线包括哪几种曲线？它们分别是怎么定义的？",
     "ground_truth_answer": "圆锥曲线是用一个平面截圆锥面所得到的曲线，包括以下三种：（1）椭圆：平面上到两个定点 F₁、F₂ 的距离之和等于常数（大于 |F₁F₂|）的点的轨迹。标准方程为 x²/a² + y²/b² = 1（a > b > 0）。（2）双曲线：平面上到两个定点 F₁、F₂ 的距离之差的绝对值等于常数（小于 |F₁F₂| 且大于 0）的点的轨迹。标准方程为 x²/a² - y²/b² = 1。（3）抛物线：平面上到一个定点 F（焦点）和一条定直线 l（准线）距离相等的点的轨迹。标准方程为 y² = 2px（p > 0）。",
-    "expected_sources": [{"book": "选择性必修第三册", "page_range": [20, 35]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第三册",
+        "page_range": [
+          20,
+          35
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第三册_p20_c1",
+      "选择性必修第三册_p25_c1",
+      "选择性必修第三册_p30_c1"
+    ],
+    "source_pages": [
+      20,
+      25,
+      30
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第三册20-35页的圆锥曲线定义部分"
   },
   {
     "id": "q023",
     "question": "双曲线的图像有什么特征？渐近线是什么？",
     "ground_truth_answer": "双曲线 x²/a² - y²/b² = 1 的图像由两条不相交的曲线（左右两支）组成。图像关于 x 轴、y 轴和原点都对称。双曲线有两支曲线，分别在 x > a 和 x < -a 的区域。双曲线的渐近线是 y = ±(b/a)x，当曲线向远处延伸时，越来越接近这两条直线但永远不会与之相交。渐近线是双曲线的重要特征，它决定了双曲线的「开口」方向和大小。实轴长为 2a，虚轴长为 2b，离心率 e = c/a > 1，其中 c² = a² + b²。",
-    "expected_sources": [{"book": "选择性必修第三册", "page_range": [50, 60]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第三册",
+        "page_range": [
+          50,
+          60
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "选择性必修第三册_p50_c1",
+      "选择性必修第三册_p55_c1"
+    ],
+    "source_pages": [
+      50,
+      55
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第三册50-60页的双曲线图像部分"
   },
   {
     "id": "q024",
     "question": "抛物线的标准方程和图像有什么特征？",
     "ground_truth_answer": "抛物线的标准方程有四种形式，取决于开口方向：（1）y² = 2px（p > 0）：开口向右，焦点 (p/2, 0)，准线 x = -p/2；（2）y² = -2px（p > 0）：开口向左，焦点 (-p/2, 0)，准线 x = p/2；（3）x² = 2py（p > 0）：开口向上，焦点 (0, p/2)，准线 y = -p/2；（4）x² = -2py（p > 0）：开口向下，焦点 (0, -p/2)，准线 y = p/2。抛物线图像只有一支，关于焦点所在坐标轴对称。p 的值决定抛物线开口的大小，p 越大开口越宽。",
-    "expected_sources": [{"book": "选择性必修第三册", "page_range": [65, 75]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第三册",
+        "page_range": [
+          65,
+          75
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "选择性必修第三册_p65_c1",
+      "选择性必修第三册_p70_c1"
+    ],
+    "source_pages": [
+      65,
+      70
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第三册65-75页的抛物线图像部分"
   },
   {
     "id": "q025",
     "question": "什么是充要条件？举例说明充分条件和必要条件的区别",
     "ground_truth_answer": "充分条件：如果条件 A 成立能推出条件 B 成立，则 A 是 B 的充分条件，记作 A ⇒ B。必要条件：如果条件 B 成立能推出条件 A 成立，则 A 是 B 的必要条件，记作 B ⇒ A。充要条件：如果 A ⇒ B 且 B ⇒ A 同时成立，则 A 和 B 互为充要条件，记作 A ⇔ B。例如：x = 2 是 x² = 4 的充分条件（但不必要，因为 x = -2 也能使 x² = 4 成立）；x² = 4 是 x = 2 的必要条件（但不充分）。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [15, 22]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          15,
+          22
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p15_c1",
+      "必修第一册_p20_c1"
+    ],
+    "source_pages": [
+      15,
+      20
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册15-22页的充要条件部分"
   },
   {
     "id": "q026",
     "question": "什么是等比数列？等比数列的通项公式和前n项和公式是什么？",
     "ground_truth_answer": "等比数列是指从第二项起，每一项与它的前一项的比等于同一个常数的数列，这个常数叫做公比，通常用字母 q 表示（q≠0）。等比数列的通项公式为 aₙ = a₁ · qⁿ⁻¹。当 q≠1 时，前 n 项和公式为 Sₙ = a₁(1-qⁿ)/(1-q) = a₁(qⁿ-1)/(q-1)。当 q=1 时，Sₙ = na₁。等比数列中，若 m+n = p+q，则 aₘ · aₙ = aₚ · a_q。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [132, 142]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          132,
+          142
+        ]
+      }
+    ],
     "intent": "math_concept",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第一册_p132_c1",
+      "必修第一册_p138_c1"
+    ],
+    "source_pages": [
+      132,
+      138
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含通项公式 aₙ = a₁·qⁿ⁻¹ 和求和公式",
+    "citation_accuracy_rule": "应引用必修第一册132-142页的等比数列部分"
   },
   {
     "id": "q027",
     "question": "求解方程组：2x + 3y = 7，4x - y = 5",
     "ground_truth_answer": "解方程组 2x + 3y = 7 ①，4x - y = 5 ②。由②得 y = 4x - 5，代入①得 2x + 3(4x - 5) = 7，即 2x + 12x - 15 = 7，14x = 22，x = 11/7。代入 y = 4x - 5 = 4×(11/7) - 5 = 44/7 - 35/7 = 9/7。因此方程组的解为 x = 11/7，y = 9/7。验证：2×(11/7) + 3×(9/7) = 22/7 + 27/7 = 49/7 = 7 ✓；4×(11/7) - 9/7 = 44/7 - 9/7 = 35/7 = 5 ✓。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [40, 48]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          40,
+          48
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第一册_p40_c1",
+      "必修第一册_p45_c1"
+    ],
+    "source_pages": [
+      40,
+      45
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用代入法求解方程组",
+    "citation_accuracy_rule": "应引用必修第一册40-48页的方程组解法部分"
   },
   {
     "id": "q028",
     "question": "用导数求函数 f(x) = x·eˣ 的极值",
     "ground_truth_answer": "求 f(x) = x·eˣ 的导数，使用乘法法则：f'(x) = 1·eˣ + x·eˣ = eˣ(1 + x)。令 f'(x) = 0，即 eˣ(1+x) = 0。因为 eˣ > 0 恒成立，所以 1 + x = 0，得 x = -1。当 x < -1 时，f'(x) = eˣ(1+x) < 0，函数单调递减；当 x > -1 时，f'(x) = eˣ(1+x) > 0，函数单调递增。因此 x = -1 是极小值点，极小值为 f(-1) = -1·e⁻¹ = -1/e。",
-    "expected_sources": [{"book": "选择性必修第二册", "page_range": [85, 95]}],
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          85,
+          95
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p85_c1",
+      "选择性必修第二册_p90_c1"
+    ],
+    "source_pages": [
+      85,
+      90
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用乘法法则求导和极值判定",
+    "citation_accuracy_rule": "应引用选择性必修第二册85-95页的导数应用部分"
   },
   {
     "id": "q029",
     "question": "如何利用余弦定理求解三角形？已知两边及夹角如何求第三边？",
     "ground_truth_answer": "余弦定理：在三角形 ABC 中，a² = b² + c² - 2bc·cosA，其中 a 是角 A 的对边，b 和 c 是角 A 的邻边。利用余弦定理，已知两边 b、c 及其夹角 A，可以求第三边 a = √(b² + c² - 2bc·cosA)。例如，已知 b = 5，c = 8，A = 60°，则 a² = 25 + 64 - 2×5×8×cos60° = 89 - 80×0.5 = 89 - 40 = 49，所以 a = 7。余弦定理是勾股定理的推广，当 A = 90° 时退化为勾股定理。",
-    "expected_sources": [{"book": "必修第二册", "page_range": [140, 150]}],
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          140,
+          150
+        ]
+      }
+    ],
     "intent": "math_reasoning",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p140_c1",
+      "必修第二册_p145_c1"
+    ],
+    "source_pages": [
+      140,
+      145
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用余弦定理 a² = b² + c² - 2bc·cosA",
+    "citation_accuracy_rule": "应引用必修第二册140-150页的余弦定理部分"
   },
   {
     "id": "q030",
     "question": "如何画出正切函数 y = tanx 的图像？它有什么特点？",
     "ground_truth_answer": "正切函数 y = tanx 的图像具有以下特点：（1）图像由无数支独立的曲线组成，每支曲线定义在 (−π/2+kπ, π/2+kπ)（k∈Z）上。（2）在每支曲线内部，函数从 -∞ 单调递增到 +∞。（3）x = π/2+kπ（k∈Z）是正切函数的垂直渐近线，函数在这些点无定义。（4）正切函数的周期为 π，比正弦和余弦的周期 2π 更短。（5）图像关于原点对称，是奇函数。（6）最小正周期为 π，在每一个周期内都是单调递增的。",
-    "expected_sources": [{"book": "必修第一册", "page_range": [185, 195]}],
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          185,
+          195
+        ]
+      }
+    ],
     "intent": "math_image",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p185_c1",
+      "必修第一册_p190_c1"
+    ],
+    "source_pages": [
+      185,
+      190
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册185-195页的正切函数图像部分"
+  },
+  {
+    "id": "q031",
+    "question": "什么是导数？导数的几何意义是什么？",
+    "ground_truth_answer": "导数是函数在某一点处的变化率，几何上表示曲线在该点处切线的斜率。设函数 y=f(x) 在点 x₀ 附近有定义，当自变量在 x₀ 处取得增量 Δx 时，相应的函数增量 Δy = f(x₀+Δx) - f(x₀)。如果当 Δx→0 时，Δy/Δx 的极限存在，则称函数 y=f(x) 在点 x₀ 处可导，这个极限值称为函数在点 x₀ 处的导数，记作 f'(x₀) 或 dy/dx|x=x₀。几何意义：导数 f'(x₀) 表示曲线 y=f(x) 在点 (x₀, f(x₀)) 处的切线斜率。切线方程为 y - f(x₀) = f'(x₀)(x - x₀)。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          70,
+          85
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p70_c1",
+      "选择性必修第二册_p75_c1",
+      "选择性必修第二册_p80_c2"
+    ],
+    "source_pages": [
+      70,
+      75,
+      80
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含导数定义 f'(x₀) = lim(Δx→0)Δy/Δx",
+    "citation_accuracy_rule": "应引用选择性必修第二册70-85页的导数定义部分"
+  },
+  {
+    "id": "q032",
+    "question": "什么是定积分？定积分的几何意义是什么？",
+    "ground_truth_answer": "定积分是函数在区间上的积分值，几何上表示曲线与x轴围成的有向面积。设函数 f(x) 在区间 [a, b] 上有界，用分点 a=x₀<x₁<...<xₙ=b 将区间 [a, b] 分成 n 个小区间，在每个小区间 [xᵢ₋₁, xᵢ] 上任取一点 ξᵢ，作和式 Σf(ξᵢ)Δxᵢ。如果当小区间的长度趋于零时，这个和式的极限存在，则称此极限为函数 f(x) 在区间 [a, b] 上的定积分，记作 ∫[a,b]f(x)dx。几何意义：当 f(x)≥0 时，定积分表示曲线 y=f(x) 与 x 轴及直线 x=a、x=b 所围成的曲边梯形的面积。当 f(x) 有正有负时，定积分表示各部分面积的代数和。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          120,
+          135
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p120_c1",
+      "选择性必修第二册_p125_c1",
+      "选择性必修第二册_p130_c2"
+    ],
+    "source_pages": [
+      120,
+      125,
+      130
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含定积分定义 ∫[a,b]f(x)dx",
+    "citation_accuracy_rule": "应引用选择性必修第二册120-135页的定积分定义部分"
+  },
+  {
+    "id": "q033",
+    "question": "什么是原函数？不定积分和原函数有什么关系？",
+    "ground_truth_answer": "设 F(x) 是定义在区间 I 上的函数，如果在该区间上任意一点 x 都有 F'(x) = f(x)，则称 F(x) 是 f(x) 在区间 I 上的一个原函数。函数 f(x) 的所有原函数称为 f(x) 的不定积分，记作 ∫f(x)dx。不定积分与原函数的关系：不定积分是原函数的全体，如果 F(x) 是 f(x) 的一个原函数，则 ∫f(x)dx = F(x) + C，其中 C 为任意常数。这是因为如果 F(x) 和 G(x) 都是 f(x) 的原函数，则 F(x) - G(x) = C（常数）。基本积分公式：∫xᵃdx = xᵃ⁺¹/(a+1) + C（a≠-1），∫1/xdx = ln|x| + C，∫eˣdx = eˣ + C，∫sinxdx = -cosx + C，∫cosxdx = sinx + C。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          140,
+          155
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p140_c1",
+      "选择性必修第二册_p145_c1",
+      "选择性必修第二册_p150_c2"
+    ],
+    "source_pages": [
+      140,
+      145,
+      150
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含原函数定义 F'(x)=f(x) 和不定积分公式",
+    "citation_accuracy_rule": "应引用选择性必修第二册140-155页的不定积分部分"
+  },
+  {
+    "id": "q034",
+    "question": "什么是数列的极限？数列极限的 ε-N 定义是什么？",
+    "ground_truth_answer": "数列的极限是指数列当项数无限增大时，项的值无限接近的某个常数。设 {aₙ} 是一个数列，如果存在常数 A，对于任意给定的正数 ε（无论它多么小），总存在正整数 N，使得当 n > N 时，一切 aₙ 都满足 |aₙ - A| < ε，则称常数 A 是数列 {aₙ} 的极限，记作 lim(n→∞)aₙ = A 或 aₙ→A（n→∞）。这个定义称为数列极限的 ε-N 定义。极限的唯一性：如果一个数列有极限，则极限是唯一的。极限的有界性：收敛数列必有界。极限的保号性：如果 lim(n→∞)aₙ = A > 0（或 < 0），则存在正整数 N，当 n > N 时，aₙ > 0（或 < 0）。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          1,
+          15
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p1_c1",
+      "选择性必修第二册_p5_c1",
+      "选择性必修第二册_p10_c2"
+    ],
+    "source_pages": [
+      1,
+      5,
+      10
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含极限的 ε-N 定义",
+    "citation_accuracy_rule": "应引用选择性必修第二册1-15页的数列极限部分"
+  },
+  {
+    "id": "q035",
+    "question": "什么是正弦定理？正弦定理的内容是什么？",
+    "ground_truth_answer": "正弦定理：在三角形 ABC 中，各边和它所对角的正弦的比相等，即 a/sinA = b/sinB = c/sinC = 2R，其中 a、b、c 分别是角 A、B、C 的对边，R 是三角形外接圆的半径。正弦定理可以用来解决两类三角形问题：（1）已知两角和一边，求其他两边和第三个角；（2）已知两边和其中一边的对角，求其他两角和第三边。正弦定理的推导：可以用外接圆法、面积法或向量法证明。正弦定理是三角形中的重要定理，与余弦定理一起构成了解三角形的基础。正弦定理的推广：在任意三角形中，边长与其对角的正弦成正比。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          120,
+          132
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p120_c1",
+      "必修第二册_p125_c1",
+      "必修第二册_p130_c2"
+    ],
+    "source_pages": [
+      120,
+      125,
+      130
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含正弦定理公式 a/sinA = b/sinB = c/sinC",
+    "citation_accuracy_rule": "应引用必修第二册120-132页的正弦定理部分"
+  },
+  {
+    "id": "q036",
+    "question": "什么是坐标系？如何用坐标系表示点的位置？",
+    "ground_truth_answer": "坐标系是用来确定点的位置的系统。平面直角坐标系由两条互相垂直的数轴构成，水平轴称为 x 轴（横轴），垂直轴称为 y 轴（纵轴），交点称为原点 O。平面上任意一点 P 可以用有序实数对 (x, y) 表示，x 称为横坐标，y 称为纵坐标，记作 P(x, y)。x 轴上的点纵坐标为 0，y 轴上的点横坐标为 0，原点坐标为 (0, 0)。象限划分：x 轴和 y 轴将平面分成四个象限，第一象限：x>0, y>0；第二象限：x<0, y>0；第三象限：x<0, y<0；第四象限：x>0, y<0。两点间距离公式：P₁(x₁,y₁) 和 P₂(x₂,y₂) 的距离 d = √[(x₂-x₁)² + (y₂-y₁)²]。中点公式：线段 P₁P₂ 的中点坐标为 ((x₁+x₂)/2, (y₁+y₂)/2)。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          1,
+          15
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p1_c1",
+      "必修第二册_p5_c1",
+      "必修第二册_p10_c2"
+    ],
+    "source_pages": [
+      1,
+      5,
+      10
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含两点间距离公式和中点公式",
+    "citation_accuracy_rule": "应引用必修第二册1-15页的坐标系部分"
+  },
+  {
+    "id": "q037",
+    "question": "什么是向量的数量积（点积）？数量积的性质有哪些？",
+    "ground_truth_answer": "平面向量的数量积（点积）是两个向量的一种乘法运算。设两个非零向量 a 和 b，它们的夹角为 θ，则 a 与 b 的数量积为 a·b = |a|·|b|·cosθ。特别地，零向量与任何向量的数量积为 0。数量积的性质：（1）a·b = b·a（交换律）；（2）（λa）·b = λ(a·b) = a·(λb)（结合律）；（3）(a+b)·c = a·c + b·c（分配律）；（4）a² = a·a = |a|²；（5）a⊥b ⇔ a·b = 0；（6）|a·b| ≤ |a|·|b|（柯西不等式）。数量积的坐标表示：设 a = (a₁, a₂)，b = (b₁, b₂)，则 a·b = a₁b₁ + a₂b₂。向量 a、b 的夹角公式：cosθ = (a·b)/(|a|·|b|)。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          70,
+          85
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p70_c1",
+      "必修第二册_p75_c1",
+      "必修第二册_p80_c2"
+    ],
+    "source_pages": [
+      70,
+      75,
+      80
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含数量积定义 a·b = |a||b|cosθ 和坐标公式",
+    "citation_accuracy_rule": "应引用必修第二册70-85页的向量数量积部分"
+  },
+  {
+    "id": "q038",
+    "question": "什么是线面平行？线面平行的判定定理是什么？",
+    "ground_truth_answer": "线面平行是指直线与平面没有公共点。线面平行的判定定理：如果平面外一条直线与此平面内的一条直线平行，那么该直线与此平面平行。即若 a∥b，b⊂α，a⊄α，则 a∥α。线面平行的性质定理：如果一条直线与一个平面平行，那么过这条直线的任意平面与已知平面的交线与该直线平行。即若 a∥α，a⊂β，α∩β = b，则 a∥b。线面平行的应用：用于证明空间中直线与平面的位置关系，以及进行空间几何体的计算。线面平行与线线平行、面面平行可以相互转化，是立体几何中的重要位置关系。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          30,
+          45
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p30_c1",
+      "选择性必修第一册_p35_c1",
+      "选择性必修第一册_p40_c2"
+    ],
+    "source_pages": [
+      30,
+      35,
+      40
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第一册30-45页的线面平行部分"
+  },
+  {
+    "id": "q039",
+    "question": "什么是面面平行？面面平行的判定定理和性质定理是什么？",
+    "ground_truth_answer": "面面平行是指两个平面没有公共点。面面平行的判定定理：如果一个平面内有两条相交直线都平行于另一个平面，那么这两个平面平行。即若 a⊂α，b⊂α，a∩b = P，a∥β，b∥β，则 α∥β。面面平行的性质定理：（1）如果两个平面平行，那么其中一个平面内的直线平行于另一个平面。即若 α∥β，a⊂α，则 a∥β。（2）如果两个平行平面同时与第三个平面相交，那么它们的交线平行。即若 α∥β，α∩γ = a，β∩γ = b，则 a∥b。（3）平行平面间的距离处处相等。面面平行是立体几何中的重要位置关系，常用于证明几何体的性质和计算距离。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          45,
+          60
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p45_c1",
+      "选择性必修第一册_p50_c1",
+      "选择性必修第一册_p55_c2"
+    ],
+    "source_pages": [
+      45,
+      50,
+      55
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第一册45-60页的面面平行部分"
+  },
+  {
+    "id": "q040",
+    "question": "什么是线面垂直？线面垂直的判定定理是什么？",
+    "ground_truth_answer": "线面垂直是指直线与平面内的任意一条直线都垂直。线面垂直的判定定理：如果一条直线与一个平面内的两条相交直线都垂直，那么该直线与此平面垂直。即若 l⊥a，l⊥b，a⊂α，b⊂α，a∩b = P，则 l⊥α。线面垂直的性质定理：如果两条直线同垂直于一个平面，那么这两条直线平行。即若 a⊥α，b⊥α，则 a∥b。线面垂直的应用：（1）求点到平面的距离：过点作平面的垂线，垂线段的长度即为距离。（2）求二面角的平面角：在两个面内分别作棱的垂线，这两条垂线的夹角就是二面角的平面角。（3）判断空间几何体的性质。线面垂直是立体几何中最重要的位置关系之一。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          60,
+          75
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p60_c1",
+      "选择性必修第一册_p65_c1",
+      "选择性必修第一册_p70_c2"
+    ],
+    "source_pages": [
+      60,
+      65,
+      70
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第一册60-75页的线面垂直部分"
+  },
+  {
+    "id": "q041",
+    "question": "什么是二面角？二面角的平面角如何定义？",
+    "ground_truth_answer": "二面角是由两个半平面构成的图形。从一条直线出发的两个半平面所组成的图形叫做二面角，这条直线叫做二面角的棱，每个半平面叫做二面角的面。二面角的平面角：从二面角的棱上任意一点为端点，在两个面内分别作垂直于棱的射线，这两条射线所成的角叫做二面角的平面角。二面角的大小可以用其平面角来度量，范围是 [0, π]。计算二面角的方法：（1）利用二面角的平面角定义直接计算；（2）利用向量法：设两个平面的法向量分别为 n₁、n₂，则二面角 θ 满足 cosθ = |n₁·n₂|/(|n₁|·|n₂|)；（3）利用面积射影定理：cosθ = S₁/S₂，其中 S₁ 是一个面在另一个面上的射影面积，S₂ 是该面的面积。二面角在立体几何中有广泛应用，如求几何体的体积、表面积等。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          90,
+          105
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p90_c1",
+      "选择性必修第一册_p95_c1",
+      "选择性必修第一册_p100_c2"
+    ],
+    "source_pages": [
+      90,
+      95,
+      100
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含二面角平面角的定义和计算方法",
+    "citation_accuracy_rule": "应引用选择性必修第一册90-105页的二面角部分"
+  },
+  {
+    "id": "q042",
+    "question": "什么是棱柱？棱柱的性质有哪些？",
+    "ground_truth_answer": "棱柱是由两个全等的多边形底面和若干个平行四边形侧面组成的多面体。棱柱的分类：（1）按底面边数分：三棱柱、四棱柱、五棱柱等；（2）按侧棱与底面的位置关系分：斜棱柱（侧棱与底面不垂直）、直棱柱（侧棱与底面垂直）；（3）按底面形状分：正棱柱（底面是正多边形的直棱柱）、平行六面体（底面是平行四边形的棱柱）。棱柱的性质：（1）侧棱都相等，侧面都是平行四边形；（2）两个底面与平行于底面的截面是全等的多边形；（3）过不相邻的两条侧棱的截面是平行四边形；（4）直棱柱的侧面是矩形，侧棱长等于高。特殊棱柱：长方体（底面是矩形的直棱柱）、正方体（棱长相等的长方体）。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          110,
+          125
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p110_c1",
+      "选择性必修第一册_p115_c1",
+      "选择性必修第一册_p120_c2"
+    ],
+    "source_pages": [
+      110,
+      115,
+      120
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第一册110-125页的棱柱部分"
+  },
+  {
+    "id": "q043",
+    "question": "什么是棱锥？正棱锥的性质有哪些？",
+    "ground_truth_answer": "棱锥是由一个多边形底面和一个有公共顶点的若干个三角形侧面组成的多面体。棱锥的分类：（1）按底面边数分：三棱锥、四棱锥、五棱锥等；（2）按底面形状分：正棱锥（底面是正多边形，顶点在底面的射影是底面中心）、斜棱锥。正棱锥的性质：（1）底面是正多边形，顶点在底面的射影是底面中心；（2）侧棱都相等，侧面都是全等的等腰三角形；（3）侧棱与底面所成的角相等；（4）侧面与底面所成的二面角相等；（5）平行于底面的截面与底面相似，且它们面积之比等于对应高的平方之比。棱锥的体积公式：V = (1/3)Sh，其中 S 是底面积，h 是高。棱锥的侧面积等于各侧面三角形面积之和。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          125,
+          140
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p125_c1",
+      "选择性必修第一册_p130_c1",
+      "选择性必修第一册_p135_c2"
+    ],
+    "source_pages": [
+      125,
+      130,
+      135
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含体积公式 V = (1/3)Sh",
+    "citation_accuracy_rule": "应引用选择性必修第一册125-140页的棱锥部分"
+  },
+  {
+    "id": "q044",
+    "question": "什么是球？球的表面积和体积公式是什么？",
+    "ground_truth_answer": "球是空间中到定点（球心）的距离等于定长（半径）的所有点组成的图形。球的性质：（1）球的截面是圆，球心和截面圆心的连线垂直于截面；（2）球心到截面的距离 d、球的半径 R 和截面半径 r 满足 r² = R² - d²；（3）球的大圆（过球心的截面圆）是球的最大截面；（4）球面是不可展曲面。球的表面积公式：S = 4πR²，其中 R 为球的半径。球的体积公式：V = (4/3)πR³。球的表面积和体积都只与半径有关，半径越大，表面积和体积越大。球是自然界和工程中常见的几何体，如地球、球体容器、轴承等。球的性质在几何学、物理学、工程学等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          155,
+          170
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "easy",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p155_c1",
+      "选择性必修第一册_p160_c1",
+      "选择性必修第一册_p165_c2"
+    ],
+    "source_pages": [
+      155,
+      160,
+      165
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含球表面积公式 S=4πR² 和体积公式 V=(4/3)πR³",
+    "citation_accuracy_rule": "应引用选择性必修第一册155-170页的球部分"
+  },
+  {
+    "id": "q045",
+    "question": "什么是组合？组合数公式及性质有哪些？",
+    "ground_truth_answer": "组合是从 n 个不同元素中取出 m（m≤n）个元素作为一组，不考虑顺序。组合数记作 C(n,m) 或 ₙCₘ，表示从 n 个元素中取出 m 个元素的组合的个数。组合数公式：C(n,m) = n!/[m!(n-m)!] = A(n,m)/m!，其中 n! 表示 n 的阶乘，即 n! = 1×2×3×...×n。组合数的性质：（1）C(n,m) = C(n,n-m)；（2）C(n,m) + C(n,m+1) = C(n+1,m+1)（组合数递推公式）；（3）C(n,0) + C(n,1) + ... + C(n,n) = 2ⁿ；（4）C(n,0) + C(n,2) + ... = C(n,1) + C(n,3) + ... = 2ⁿ⁻¹。组合与排列的区别：组合不考虑顺序，排列考虑顺序。例如，从3个人中选2个人组合有 C(3,2) = 3 种，排列有 A(3,2) = 6 种。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          55,
+          68
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p55_c1",
+      "选择性必修第二册_p60_c1",
+      "选择性必修第二册_p65_c2"
+    ],
+    "source_pages": [
+      55,
+      60,
+      65
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含组合数公式 C(n,m) = n!/[m!(n-m)!]",
+    "citation_accuracy_rule": "应引用选择性必修第二册55-68页的组合部分"
+  },
+  {
+    "id": "q046",
+    "question": "什么是排列？排列数公式是什么？",
+    "ground_truth_answer": "排列是从 n 个不同元素中取出 m（m≤n）个元素，按照一定的顺序排成一列。排列数记作 A(n,m) 或 P(n,m)，表示从 n 个元素中取出 m 个元素的排列的个数。排列数公式：A(n,m) = n(n-1)(n-2)...(n-m+1) = n!/(n-m)!。特别地，全排列 A(n,n) = n!。排列的性质：（1）A(n,m) = n·A(n-1,m-1)；2）A(n,m) = m·C(n,m)，即排列数等于组合数乘以全排列 m!。排列与组合的区别：排列考虑顺序，组合不考虑顺序。例如，从3个人中选2个人排列有 A(3,2) = 6 种（甲乙、乙甲、甲丙、丙甲、乙丙、丙乙），组合有 C(3,2) = 3 种（{甲乙}、{甲丙}、{乙丙}）。阶乘的性质：0! = 1，n! = n·(n-1)!。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          45,
+          55
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p45_c1",
+      "选择性必修第二册_p50_c1"
+    ],
+    "source_pages": [
+      45,
+      50
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含排列数公式 A(n,m) = n!/(n-m)!",
+    "citation_accuracy_rule": "应引用选择性必修第二册45-55页的排列部分"
+  },
+  {
+    "id": "q047",
+    "question": "什么是随机变量？离散型随机变量和连续型随机变量有什么区别？",
+    "ground_truth_answer": "随机变量是随机试验结果的数值表示。如果对于随机试验的每一个可能结果，都有唯一的实数与之对应，则这个对应关系称为随机变量，常用字母 X、Y、Z 等表示。离散型随机变量：所有可能取值为有限个或可列无限个的随机变量。例如，掷骰子的点数、一批产品中的次品数、电话交换台在一定时间内收到的呼叫次数等。离散型随机变量可以用分布列或概率函数来描述。连续型随机变量：所有可能取值充满某个区间的随机变量。例如，测量误差、元件寿命、降雨量等。连续型随机变量用概率密度函数来描述。两者的主要区别在于取值方式：离散型取个别值，连续型取区间内的值；离散型用分布列描述，连续型用概率密度函数描述。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          195,
+          210
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p195_c1",
+      "必修第二册_p200_c1",
+      "必修第二册_p205_c2"
+    ],
+    "source_pages": [
+      195,
+      200,
+      205
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第二册195-210页的随机变量部分"
+  },
+  {
+    "id": "q048",
+    "question": "什么是条件概率？条件概率的计算公式是什么？",
+    "ground_truth_answer": "条件概率是在已知某个事件发生的条件下，另一个事件发生的概率。设 A、B 是两个随机事件，且 P(B) > 0，则在事件 B 发生的条件下事件 A 发生的条件概率记作 P(A|B)，计算公式为 P(A|B) = P(AB)/P(B)，其中 P(AB) 表示事件 A 和事件 B 同时发生的概率。条件概率的性质：（1）0 ≤ P(A|B) ≤ 1；（2）P(Ω|B) = 1，P(∅|B) = 0；（3）P(A₁∪A₂|B) = P(A₁|B) + P(A₂|B) - P(A₁A₂|B)。条件概率的乘法公式：P(AB) = P(B)·P(A|B) = P(A)·P(B|A)。全概率公式：设 B₁、B₂、...、Bₙ 是样本空间的一个划分，则 P(A) = ΣP(Bᵢ)·P(A|Bᵢ)。贝叶斯公式：P(Bᵢ|A) = P(Bᵢ)·P(A|Bᵢ)/[ΣP(Bⱼ)·P(A|Bⱼ)]。条件概率在实际问题中有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          215,
+          228
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p215_c1",
+      "必修第二册_p220_c1",
+      "必修第二册_p225_c2"
+    ],
+    "source_pages": [
+      215,
+      220,
+      225
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含条件概率公式 P(A|B) = P(AB)/P(B)",
+    "citation_accuracy_rule": "应引用必修第二册215-228页的条件概率部分"
+  },
+  {
+    "id": "q049",
+    "question": "什么是事件的独立性？两个事件独立的充要条件是什么？",
+    "ground_truth_answer": "独立性是指两个事件的发生互不影响。设 A、B 是两个随机事件，如果 P(AB) = P(A)·P(B)，则称事件 A 与事件 B 相互独立。两个事件独立的充要条件是 P(AB) = P(A)·P(B)，等价于 P(A|B) = P(A) 或 P(B|A) = P(B)。独立性的性质：（1）若 A 与 B 独立，则 A 与 B̄、Ā 与 B、Ā 与 B̄ 也独立；（2）独立性具有对称性：A 与 B 独立 ⇔ B 与 A 独立；（3）独立性与互斥不同：互斥是指不能同时发生，独立是指发生与否互不影响。三个事件 A、B、C 相互独立需要满足：两两独立且 P(ABC) = P(A)·P(B)·P(C)。独立性的应用：在独立重复试验中，事件 A 恰好发生 k 次的概率为 C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ，其中 p 是事件 A 在一次试验中发生的概率。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          228,
+          240
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p228_c1",
+      "必修第二册_p232_c1",
+      "必修第二册_p236_c2"
+    ],
+    "source_pages": [
+      228,
+      232,
+      236
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含独立性公式 P(AB) = P(A)·P(B)",
+    "citation_accuracy_rule": "应引用必修第二册228-240页的独立性部分"
+  },
+  {
+    "id": "q050",
+    "question": "什么是数学期望？期望的性质有哪些？",
+    "ground_truth_answer": "数学期望（期望）是随机变量的平均值，反映了随机变量取值的集中趋势。对于离散型随机变量 X，其分布列为 P(X=xᵢ) = pᵢ（i=1,2,...,n），则期望 E(X) = Σxᵢpᵢ。对于连续型随机变量 X，其概率密度函数为 f(x)，则期望 E(X) = ∫xf(x)dx（在 X 的取值范围内积分）。期望的性质：（1）E(C) = C（C 为常数）；（2）E(CX) = C·E(X)；（3）E(X+Y) = E(X) + E(Y)；（4）若 X 与 Y 独立，则 E(XY) = E(X)·E(Y)；（5）E(aX+bY) = a·E(X) + b·E(Y)。期望是概率统计中的重要概念，常用于描述随机变量的中心位置，如平均成绩、平均寿命、平均收益等。期望在决策、优化、经济学等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          245,
+          258
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p245_c1",
+      "必修第二册_p250_c1",
+      "必修第二册_p255_c2"
+    ],
+    "source_pages": [
+      245,
+      250,
+      255
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含期望定义和性质公式",
+    "citation_accuracy_rule": "应引用必修第二册245-258页的期望部分"
+  },
+  {
+    "id": "q051",
+    "question": "什么是方差？方差和标准差有什么区别和联系？",
+    "ground_truth_answer": "方差是随机变量取值与其期望的偏差平方的期望，反映了随机变量取值的离散程度。方差记作 Var(X) 或 D(X)，计算公式为 Var(X) = E[X-E(X)]² = E(X²) - [E(X)]²。标准差是方差的算术平方根，记作 σ(X)，即 σ(X) = √Var(X)。方差和标准差都用来衡量数据的离散程度，区别在于：（1）方差与原数据的单位不同，标准差与原数据的单位相同；（2）方差对异常值更敏感；（3）标准差更直观，便于解释；（4）方差便于数学运算，标准差便于实际应用。方差的性质：（1）Var(C) = 0（C 为常数）；（2）Var(CX) = C²·Var(X)；（3）若 X 与 Y 独立，则 Var(X+Y) = Var(X) + Var(Y)；（4）Var(X+C) = Var(X)。方差和标准差在质量控制、风险评估、投资分析等领域有重要应用。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          258,
+          272
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p258_c1",
+      "必修第二册_p265_c1"
+    ],
+    "source_pages": [
+      258,
+      265
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含方差公式 Var(X) = E[X-E(X)]²",
+    "citation_accuracy_rule": "应引用必修第二册258-272页的方差部分"
+  },
+  {
+    "id": "q052",
+    "question": "什么是二项分布？二项分布的期望和方差是什么？",
+    "ground_truth_answer": "二项分布是描述 n 次独立重复试验中成功次数的概率分布。如果在一次试验中事件 A 发生的概率为 p，则在 n 次独立重复试验中事件 A 恰好发生 k 次的概率为 P(X=k) = C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ（k=0,1,...,n），称随机变量 X 服从参数为 n、p 的二项分布，记作 X~B(n,p)。二项分布的期望 E(X) = np，方差 Var(X) = np(1-p)。二项分布的特例：（1）当 n=1 时，称为伯努利分布或 0-1 分布；（2）当 n 很大、p 很小（np 适中）时，二项分布近似于泊松分布；（3）当 n 很大时，二项分布近似于正态分布 N(np, np(1-p))。二项分布在实际中有广泛应用，如质量控制（抽样检验）、医学试验、保险理赔、民意调查等。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          275,
+          290
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "medium",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p275_c1",
+      "必修第二册_p280_c1",
+      "必修第二册_p285_c2"
+    ],
+    "source_pages": [
+      275,
+      280,
+      285
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含二项分布公式 P(X=k)=C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ",
+    "citation_accuracy_rule": "应引用必修第二册275-290页的二项分布部分"
+  },
+  {
+    "id": "q053",
+    "question": "什么是正态分布？正态分布的 3σ 原则是什么？",
+    "ground_truth_answer": "正态分布（高斯分布）是最重要的连续型概率分布。如果随机变量 X 的概率密度函数为 f(x) = (1/√(2π)σ)·e^(-(x-μ)²/(2σ²))（-∞<x<+∞），则称 X 服从参数为 μ、σ² 的正态分布，记作 X~N(μ,σ²)，其中 μ 为期望，σ² 为方差。特别地，当 μ=0、σ=1 时，称为标准正态分布，记作 N(0,1)。正态分布的性质：（1）概率密度曲线关于 x=μ 对称；（2）在 x=μ 处取得最大值 f(μ) = 1/√(2π)σ；（3）曲线与 x 轴之间的面积为 1；（4）σ 越小，曲线越陡峭；σ 越大，曲线越平缓。3σ 原则：P(μ-σ<X<μ+σ) ≈ 0.683，P(μ-2σ<X<μ+2σ) ≈ 0.954，P(μ-3σ<X<μ+3σ) ≈ 0.997。即约 99.7% 的数据落在 (μ-3σ, μ+3σ) 内。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          290,
+          310
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p290_c1",
+      "必修第二册_p300_c1"
+    ],
+    "source_pages": [
+      290,
+      300
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含正态分布密度函数 f(x) = (1/√(2π)σ)·e^(-(x-μ)²/(2σ²))",
+    "citation_accuracy_rule": "应引用必修第二册290-310页的正态分布部分"
+  },
+  {
+    "id": "q054",
+    "question": "什么是统计推断？统计推断包括哪些内容？",
+    "ground_truth_answer": "统计推断是根据样本数据对总体的特征进行推断和决策的统计方法，是统计学的核心内容。统计推断主要包括两个部分：参数估计和假设检验。参数估计：用样本统计量来估计总体参数，包括点估计和区间估计。点估计是用一个数值来估计总体参数，如用样本均值 X̄ 估计总体均值 μ；区间估计是用一个区间来估计总体参数，并给出该区间包含真值的置信水平，如均值的置信区间。假设检验：先对总体的某个参数或分布提出假设，然后根据样本数据判断是否接受该假设。假设检验包括原假设 H₀ 和备择假设 H₁，通过计算检验统计量和 p 值来作出决策。统计推断在质量控制、医学研究、社会科学、市场调研等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          310,
+          325
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p310_c1",
+      "必修第二册_p315_c1",
+      "必修第二册_p320_c2"
+    ],
+    "source_pages": [
+      310,
+      315,
+      320
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第二册310-325页的统计推断部分"
+  },
+  {
+    "id": "q055",
+    "question": "什么是线性回归？一元线性回归方程如何求解？",
+    "ground_truth_answer": "线性回归是研究变量之间线性关系的统计方法。一元线性回归是研究一个自变量 x 与一个因变量 y 之间线性关系的方法，假设回归方程为 ŷ = a + bx，其中 a 为截距，b 为回归系数。回归系数的最小二乘估计：b = Σ(xᵢ-x̄)(yᵢ-ȳ)/Σ(xᵢ-x̄)² = [Σxᵢyᵢ - n·x̄·ȳ]/[Σxᵢ² - n·x̄²]，a = ȳ - b·x̄。相关系数 r = Σ(xᵢ-x̄)(yᵢ-ȳ)/√[Σ(xᵢ-x̄)²·Σ(yᵢ-ȳ)²]，|r| 越接近 1，线性关系越强；|r| 越接近 0，线性关系越弱。决定系数 R² = r²，表示回归方程的拟合优度，即因变量 y 的变异中能被自变量 x 解释的比例。线性回归在预测、趋势分析、因果关系研究等领域有广泛应用。线性回归的假设包括：线性关系、独立性、同方差性、正态性等。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          325,
+          340
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "概念",
+    "relevant_chunk_ids": [
+      "必修第二册_p325_c1",
+      "必修第二册_p330_c1",
+      "必修第二册_p335_c2"
+    ],
+    "source_pages": [
+      325,
+      330,
+      335
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含回归系数公式和相关系数公式",
+    "citation_accuracy_rule": "应引用必修第二册325-340页的线性回归部分"
+  },
+  {
+    "id": "q056",
+    "question": "已知等比数列的首项为2，公比为3，求前5项的和",
+    "ground_truth_answer": "已知 a₁ = 2，q = 3，n = 5。因为 q ≠ 1，使用等比数列前 n 项和公式：Sₙ = a₁(1-qⁿ)/(1-q)。代入得：S₅ = 2×(1-3⁵)/(1-3) = 2×(1-243)/(-2) = 2×(-242)/(-2) = 242。也可以用公式 Sₙ = a₁(qⁿ-1)/(q-1) = 2×(3⁵-1)/(3-1) = 2×(243-1)/2 = 2×242/2 = 242。因此前 5 项的和为 242。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          135,
+          145
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第一册_p135_c1",
+      "必修第一册_p140_c1"
+    ],
+    "source_pages": [
+      135,
+      140
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用等比数列求和公式 Sₙ = a₁(qⁿ-1)/(q-1)",
+    "citation_accuracy_rule": "应引用必修第一册135-145页的等比数列求和部分"
+  },
+  {
+    "id": "q057",
+    "question": "求函数 f(x) = 2x³ - 3x² - 12x + 1 的极值",
+    "ground_truth_answer": "求 f(x) = 2x³ - 3x² - 12x + 1 的导数：f'(x) = 6x² - 6x - 12 = 6(x² - x - 2) = 6(x+1)(x-2)。令 f'(x) = 0，得 x = -1 或 x = 2。列表分析：当 x < -1 时，f'(x) > 0，函数单调递增；当 -1 < x < 2 时，f'(x) < 0，函数单调递减；当 x > 2 时，f'(x) > 0，函数单调递增。因此 x = -1 是极大值点，极大值 f(-1) = 2×(-1)³ - 3×(-1)² - 12×(-1) + 1 = -2 - 3 + 12 + 1 = 8；x = 2 是极小值点，极小值 f(2) = 2×2³ - 3×2² - 12×2 + 1 = 16 - 12 - 24 + 1 = -19。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          85,
+          95
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p85_c1",
+      "选择性必修第二册_p90_c1"
+    ],
+    "source_pages": [
+      85,
+      90
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确求导并分析极值",
+    "citation_accuracy_rule": "应引用选择性必修第二册85-95页的导数应用部分"
+  },
+  {
+    "id": "q058",
+    "question": "计算定积分 ∫[0,1] x²dx",
+    "ground_truth_answer": "根据微积分基本定理（牛顿-莱布尼茨公式），∫[a,b]f(x)dx = F(b) - F(a)，其中 F(x) 是 f(x) 的一个原函数。先求 f(x) = x² 的原函数：F(x) = x³/3 + C。所以 ∫[0,1] x²dx = F(1) - F(0) = (1³/3) - (0³/3) = 1/3 - 0 = 1/3。从几何意义看，这个定积分表示抛物线 y = x² 与 x 轴在 [0, 1] 区间上围成的曲边梯形的面积，面积为 1/3。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          125,
+          138
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p125_c1",
+      "选择性必修第二册_p130_c1"
+    ],
+    "source_pages": [
+      125,
+      130
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用微积分基本定理 ∫[a,b]f(x)dx = F(b) - F(a)",
+    "citation_accuracy_rule": "应引用选择性必修第二册125-138页的定积分计算部分"
+  },
+  {
+    "id": "q059",
+    "question": "在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小",
+    "ground_truth_answer": "使用余弦定理：cosA = (b² + c² - a²)/(2bc) = (8² + 9² - 7²)/(2×8×9) = (64 + 81 - 49)/(144) = 96/144 = 2/3。所以 A = arccos(2/3) ≈ 48.19°。验证：cos48.19° ≈ 0.667 ≈ 2/3，符合。因此角 A 的大小约为 48.19°。余弦定理是求解三角形中已知三边求角的基本工具，当已知两边及夹角求第三边时也使用余弦定理。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          140,
+          150
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p140_c1",
+      "必修第二册_p145_c1"
+    ],
+    "source_pages": [
+      140,
+      145
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用余弦定理 cosA = (b² + c² - a²)/(2bc)",
+    "citation_accuracy_rule": "应引用必修第二册140-150页的余弦定理应用部分"
+  },
+  {
+    "id": "q060",
+    "question": "从 6 名男生和 4 名女生中选出 3 人组成小组，要求至少有 1 名女生，有多少种不同的选法？",
+    "ground_truth_answer": "方法一（间接法）：从 10 人中任选 3 人共有 C(10,3) = 120 种选法，其中全部是男生的选法有 C(6,3) = 20 种。所以至少有 1 名女生的选法有 C(10,3) - C(6,3) = 120 - 20 = 100 种。方法二（直接法）：按女生人数分类：（1）1 名女生 2 名男生：C(4,1)×C(6,2) = 4×15 = 60 种；（2）2 名女生 1 名男生：C(4,2)×C(6,1) = 6×6 = 36 种；（3）3 名女生：C(4,3)×C(6,0) = 4×1 = 4 种。合计：60 + 36 + 4 = 100 种。因此共有 100 种不同的选法。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          60,
+          75
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p60_c1",
+      "选择性必修第二册_p65_c1"
+    ],
+    "source_pages": [
+      60,
+      65
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用组合数公式和分类计数原理",
+    "citation_accuracy_rule": "应引用选择性必修第二册60-75页的组合应用部分"
+  },
+  {
+    "id": "q061",
+    "question": "求 lim(n→∞)(1 + 1/n)ⁿ",
+    "ground_truth_answer": "这是重要极限之一，lim(n→∞)(1 + 1/n)ⁿ = e，其中 e 是自然对数的底，e ≈ 2.71828。证明思路：设 aₙ = (1 + 1/n)ⁿ，可以证明数列 {aₙ} 单调递增且有上界，因此极限存在。通过二项式展开，aₙ = 1 + n·(1/n) + [n(n-1)/2!]·(1/n)² + ... = 1 + 1 + (1-1/n)/2! + (1-1/n)(1-2/n)/3! + ...。当 n→∞ 时，aₙ → 1 + 1 + 1/2! + 1/3! + ... = e。这个极限在微积分中有重要应用，是定义 e 的方式之一，也是推导指数函数导数公式的基础。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          15,
+          28
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p15_c1",
+      "选择性必修第二册_p20_c1"
+    ],
+    "source_pages": [
+      15,
+      20
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确识别重要极限 lim(n→∞)(1 + 1/n)ⁿ = e",
+    "citation_accuracy_rule": "应引用选择性必修第二册15-28页的重要极限部分"
+  },
+  {
+    "id": "q062",
+    "question": "计算不定积分 ∫(2x + 3)dx",
+    "ground_truth_answer": "根据不定积分的性质，∫[f(x) + g(x)]dx = ∫f(x)dx + ∫g(x)dx，∫k·f(x)dx = k∫f(x)dx（k 为常数）。所以 ∫(2x + 3)dx = ∫2xdx + ∫3dx = 2∫xdx + 3∫dx = 2·(x²/2) + 3x + C = x² + 3x + C，其中 C 为任意常数。验证：(x² + 3x + C)' = 2x + 3，符合被积函数。基本积分公式：∫xᵃdx = xᵃ⁺¹/(a+1) + C（a≠-1），∫dx = x + C，∫kdx = kx + C。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          145,
+          160
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p145_c1",
+      "选择性必修第二册_p150_c1"
+    ],
+    "source_pages": [
+      145,
+      150
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用不定积分的基本公式和性质",
+    "citation_accuracy_rule": "应引用选择性必修第二册145-160页的不定积分计算部分"
+  },
+  {
+    "id": "q063",
+    "question": "已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角",
+    "ground_truth_answer": "向量数量积的坐标公式：a·b = a₁b₁ + a₂b₂。所以 a·b = 2×4 + 3×(-1) = 8 - 3 = 5。向量的模：|a| = √(2² + 3²) = √(4 + 9) = √13，|b| = √(4² + (-1)²) = √(16 + 1) = √17。夹角公式：cosθ = (a·b)/(|a|·|b|) = 5/(√13×√17) = 5/√221。所以 θ = arccos(5/√221) ≈ arccos(0.336) ≈ 70.35°。验证：cos70.35° ≈ 0.336 ≈ 5/√221，符合。因此两向量的数量积为 5，夹角约为 70.35°。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          75,
+          88
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p75_c1",
+      "必修第二册_p80_c1"
+    ],
+    "source_pages": [
+      75,
+      80
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用向量数量积公式 a·b = a₁b₁ + a₂b₂ 和夹角公式",
+    "citation_accuracy_rule": "应引用必修第二册75-88页的向量运算部分"
+  },
+  {
+    "id": "q064",
+    "question": "一个袋子中有 5 个红球和 3 个白球，从中随机取出 2 个球，求取出的 2 个球都是红球的概率",
+    "ground_truth_answer": "从 8 个球中任取 2 个球，共有 C(8,2) = 28 种不同的取法。取出的 2 个球都是红球，即从 5 个红球中取 2 个，有 C(5,2) = 10 种取法。因此所求概率为 P = C(5,2)/C(8,2) = 10/28 = 5/14 ≈ 0.357。另一种解法：使用条件概率，第一次取到红球的概率为 5/8，第二次取到红球的概率（在第一次取到红球的条件下）为 4/7，所以两次都取到红球的概率为 (5/8)×(4/7) = 20/56 = 5/14，结果一致。因此取出的 2 个球都是红球的概率为 5/14。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          185,
+          200
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p185_c1",
+      "必修第二册_p190_c1"
+    ],
+    "source_pages": [
+      185,
+      190
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用古典概型公式 P(A) = m/n",
+    "citation_accuracy_rule": "应引用必修第二册185-200页的概率计算部分"
+  },
+  {
+    "id": "q065",
+    "question": "证明：如果函数 f(x) 在区间 I 上可导，且 f'(x) > 0 对所有 x∈I 成立，则 f(x) 在 I 上单调递增",
+    "ground_truth_answer": "证明：在区间 I 上任取两点 x₁、x₂，设 x₁ < x₂。因为 f(x) 在区间 I 上可导，所以 f(x) 在 [x₁, x₂] 上连续，在 (x₁, x₂) 内可导。根据拉格朗日中值定理，存在 ξ∈(x₁, x₂)，使得 f'(ξ) = [f(x₂) - f(x₁)]/(x₂ - x₁)。因为 x₁ < ξ < x₂，所以 ξ∈I。由于 f'(x) > 0 对所有 x∈I 成立，所以 f'(ξ) > 0。又因为 x₂ - x₁ > 0，所以 f(x₂) - f(x₁) = f'(ξ)(x₂ - x₁) > 0，即 f(x₂) > f(x₁)。因此 f(x) 在 I 上单调递增。证毕。这个结论是判断函数单调性的基本方法，称为导数判别法。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          95,
+          110
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p95_c1",
+      "选择性必修第二册_p100_c1"
+    ],
+    "source_pages": [
+      95,
+      100
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用拉格朗日中值定理",
+    "citation_accuracy_rule": "应引用选择性必修第二册95-110页的导数应用部分"
+  },
+  {
+    "id": "q066",
+    "question": "在△ABC 中，已知 sinA = 3/5，sinB = 4/5，a = 6，求边长 b",
+    "ground_truth_answer": "使用正弦定理：a/sinA = b/sinB。代入已知条件：6/(3/5) = b/(4/5)，即 6×(5/3) = b×(5/4)，所以 10 = (5b)/4，得 b = 8。验证：根据正弦定理，a/sinA = 6/(3/5) = 10，b/sinB = 8/(4/5) = 10，两者相等，符合正弦定理。因此边长 b = 8。正弦定理是求解三角形中已知边角关系的基本工具，特别适用于已知两角一边或两边及其中一边对角的情况。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          122,
+          135
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p122_c1",
+      "必修第二册_p128_c1"
+    ],
+    "source_pages": [
+      122,
+      128
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用正弦定理 a/sinA = b/sinB",
+    "citation_accuracy_rule": "应引用必修第二册122-135页的正弦定理应用部分"
+  },
+  {
+    "id": "q067",
+    "question": "设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np",
+    "ground_truth_answer": "证明：设 X~B(n,p)，则 X 的分布列为 P(X=k) = C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ（k=0,1,...,n）。期望 E(X) = Σ[k=0,n]k·P(X=k) = Σ[k=0,n]k·C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ。利用 k·C(n,k) = n·C(n-1,k-1)，得 E(X) = Σ[k=0,n]n·C(n-1,k-1)·pᵏ·(1-p)ⁿ⁻ᵏ = np·Σ[k=1,n]C(n-1,k-1)·pᵏ⁻¹·(1-p)ⁿ⁻ᵏ。令 j = k-1，则 E(X) = np·Σ[j=0,n-1]C(n-1,j)·pʲ·(1-p)ⁿ⁻¹⁻ʲ = np·[p + (1-p)]ⁿ⁻¹ = np·1ⁿ⁻¹ = np。证毕。这个结果说明，在 n 次独立重复试验中，事件 A 发生的期望次数为 np，这符合直觉：每次试验成功的概率为 p，n 次试验期望成功 np 次。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          280,
+          295
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p280_c1",
+      "必修第二册_p285_c1"
+    ],
+    "source_pages": [
+      280,
+      285
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用期望定义和组合数性质",
+    "citation_accuracy_rule": "应引用必修第二册280-295页的二项分布期望部分"
+  },
+  {
+    "id": "q068",
+    "question": "求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离",
+    "ground_truth_answer": "使用点到直线的距离公式：点 P(x₀, y₀) 到直线 Ax + By + C = 0 的距离为 d = |Ax₀ + By₀ + C|/√(A² + B²)。这里 A=3，B=4，C=-5，x₀=2，y₀=3。代入公式：d = |3×2 + 4×3 - 5|/√(3² + 4²) = |6 + 12 - 5|/√(9+16) = |13|/√25 = 13/5 = 2.6。因此点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离为 2.6。点到直线的距离公式是解析几何中的重要公式，可以用来求平行线间的距离、三角形的高等。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          20,
+          32
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "easy",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "必修第二册_p20_c1",
+      "必修第二册_p25_c1"
+    ],
+    "source_pages": [
+      20,
+      25
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用点到直线距离公式 d = |Ax₀ + By₀ + C|/√(A² + B²)",
+    "citation_accuracy_rule": "应引用必修第二册20-32页的距离公式部分"
+  },
+  {
+    "id": "q069",
+    "question": "用洛必达法则求 lim(x→0)(sinx)/x",
+    "ground_truth_answer": "当 x→0 时，sinx→0，x→0，这是 0/0 型未定式，可以使用洛必达法则。洛必达法则：lim(x→a)f(x)/g(x) = lim(x→a)f'(x)/g'(x)，适用于 0/0 型或 ∞/∞ 型未定式。对 lim(x→0)(sinx)/x 应用洛必达法则：lim(x→0)(sinx)/x = lim(x→0)(sinx)'/x' = lim(x→0)cosx/1 = cos0 = 1。这个极限是微积分中的重要极限，在推导三角函数的导数公式时用到，也是计算含有三角函数的极限的基础。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          110,
+          125
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "推理",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p110_c1",
+      "选择性必修第二册_p115_c1"
+    ],
+    "source_pages": [
+      110,
+      115
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用洛必达法则求极限",
+    "citation_accuracy_rule": "应引用选择性必修第二册110-125页的洛必达法则部分"
+  },
+  {
+    "id": "q070",
+    "question": "余弦函数 y = cosx 的图像有什么特征？它与正弦函数的图像有什么关系？",
+    "ground_truth_answer": "余弦函数 y = cosx 的图像是一条在 x 轴上下做周期性波动的曲线，称为余弦曲线。其图像特征如下：（1）图像在 y = 1 和 y = -1 之间上下波动；（2）函数的最小正周期为 2π，即每隔 2π 图像重复出现一次；（3）最大值为 1（在 x = 2kπ 处取得），最小值为 -1（在 x = π+2kπ 处取得）；（4）图像关于 y 轴对称，是偶函数；（5）在 [0, π] 上单调递减，在 [π, 2π] 上单调递增。余弦函数与正弦函数的关系：y = cosx = sin(x+π/2)，即余弦曲线是正弦曲线向左平移 π/2 个单位得到的。两个图像形状完全相同，只是位置不同。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          178,
+          188
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "easy",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p178_c1",
+      "必修第一册_p183_c1"
+    ],
+    "source_pages": [
+      178,
+      183
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册178-188页的余弦函数图像部分"
+  },
+  {
+    "id": "q071",
+    "question": "幂函数 y = xᵃ（a 为常数）的图像有什么特点？a 的取值对图像有什么影响？",
+    "ground_truth_answer": "幂函数 y = xᵃ 的图像特点因 a 的取值而异：（1）a > 0 时：函数在定义域（x>0）上单调递增。a 越大，图像越陡峭。特别地，a=1 时为直线 y=x；a=2 时为抛物线 y=x²；a=1/2 时为抛物线 y=√x 的一半。（2）a < 0 时：函数在定义域（x>0）上单调递减，图像以 x 轴和 y 轴为渐近线。a 越小，图像下降越快。特别地，a=-1 时为双曲线 y=1/x。（3）a 为偶数时：图像关于 y 轴对称。a 为奇数时：图像关于原点对称。（4）所有幂函数的图像都过点 (1, 1)。幂函数在物理、工程、经济学等领域有广泛应用，如功率定律、尺度定律等。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          92,
+          102
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p92_c1",
+      "必修第一册_p97_c1"
+    ],
+    "source_pages": [
+      92,
+      97
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册92-102页的幂函数图像部分"
+  },
+  {
+    "id": "q072",
+    "question": "如何通过函数图像判断函数的单调性和极值？",
+    "ground_truth_answer": "通过函数图像判断单调性和极值的方法：（1）单调性判断：当图像从左向右上升时，函数单调递增；当图像从左向右下降时，函数单调递减。如果图像在某些区间上升、某些区间下降，则函数在这些区间上分别单调递增或单调递减。（2）极值判断：函数在图像的「峰顶」处取得极大值，在「谷底」处取得极小值。极大值点的特征：在该点的左侧函数单调递增，右侧单调递减。极小值点的特征：在该点的左侧函数单调递减，右侧单调递增。（3）导数与图像的关系：导数为正时图像上升，导数为负时图像下降，导数为零时可能是极值点。通过观察图像可以快速了解函数的整体性质，但精确判断需要结合导数计算。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          75,
+          88
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p75_c1",
+      "选择性必修第二册_p80_c1"
+    ],
+    "source_pages": [
+      75,
+      80
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用选择性必修第二册75-88页的导数与图像部分"
+  },
+  {
+    "id": "q073",
+    "question": "空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？",
+    "ground_truth_answer": "在空间直角坐标系中，点 P 的位置用有序三元组 (x, y, z) 表示，其中 x 是横坐标（到 yz 平面的有向距离），y 是纵坐标（到 xz 平面的有向距离），z 是竖坐标（到 xy 平面的有向距离）。原点 O 的坐标为 (0, 0, 0)。两点 P₁(x₁, y₁, z₁) 和 P₂(x₂, y₂, z₂) 之间的距离公式为：d = √[(x₂-x₁)² + (y₂-y₁)² + (z₂-z₁)²]。这个公式是平面上两点间距离公式的推广。特殊位置：（1）x 轴上的点：y=0, z=0；（2）y 轴上的点：x=0, z=0；（3）z 轴上的点：x=0, y=0；（4）xy 平面上的点：z=0；（5）yz 平面上的点：x=0；（6）xz 平面上的点：y=0。空间坐标系在立体几何、物理学、工程学等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          1,
+          15
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p1_c1",
+      "选择性必修第二册_p8_c1"
+    ],
+    "source_pages": [
+      1,
+      8
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": "应包含空间两点间距离公式",
+    "citation_accuracy_rule": "应引用选择性必修第二册1-15页的空间坐标系部分"
+  },
+  {
+    "id": "q074",
+    "question": "如何画出函数 y = |x| 的图像？绝对值函数的图像有什么特点？",
+    "ground_truth_answer": "函数 y = |x| 的图像呈 V 形，顶点在原点 (0, 0)。绘制方法：（1）当 x ≥ 0 时，|x| = x，所以 y = x，这是一条通过原点、斜率为 1 的直线；（2）当 x < 0 时，|x| = -x，所以 y = -x，这是一条通过原点、斜率为 -1 的直线；（3）整个图像由两条射线组成，在原点处形成一个尖角。图像特点：（1）关于 y 轴对称，是偶函数；（2）在 (-∞, 0) 上单调递减，在 (0, +∞) 上单调递增；（3）在 x=0 处取得最小值 0；（4）在 x=0 处不可导（因为左右导数不相等）。绝对值函数在数学、物理、工程等领域有广泛应用，如表示距离、误差、能量等。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          58,
+          68
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "easy",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p58_c1",
+      "必修第一册_p62_c1"
+    ],
+    "source_pages": [
+      58,
+      62
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册58-68页的绝对值函数图像部分"
+  },
+  {
+    "id": "q075",
+    "question": "反比例函数 y = k/x（k≠0）的图像有什么特征？k 的正负对图像有什么影响？",
+    "ground_truth_answer": "反比例函数 y = k/x 的图像是双曲线，位于第一、三象限（k>0）或第二、四象限（k<0）。图像特征：（1）图像关于原点对称，是奇函数；（2）有两个分支，分别位于相对的象限中；（3）x 轴和 y 轴是图像的渐近线，函数在 x=0 处无定义；（4）在每个分支上，函数都是单调的：k>0 时单调递减，k<0 时单调递增；（5）图像不过原点，因为 x=0 时函数无定义。k 的正负影响：（1）k>0 时：图像在第一、三象限，在每个象限内 y 随 x 的增大而减小；（2）k<0 时：图像在第二、四象限，在每个象限内 y 随 x 的增大而增大。|k| 越大，双曲线离坐标轴越远。反比例函数在物理、工程、经济学等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          88,
+          98
+        ]
+      }
+    ],
+    "intent": "math_image",
+    "difficulty": "medium",
+    "category": "看图",
+    "relevant_chunk_ids": [
+      "必修第一册_p88_c1",
+      "必修第一册_p93_c1"
+    ],
+    "source_pages": [
+      88,
+      93
+    ],
+    "expected_intent": "math_image",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": "应引用必修第一册88-98页的反比例函数图像部分"
+  },
+  {
+    "id": "q076",
+    "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+    "ground_truth_answer": "数列可以看作是定义域为正整数集 N*（或其有限子集）的函数，即数列 {aₙ} 是函数 n→aₙ。从函数的观点看数列：（1）等差数列：通项 aₙ = a₁ + (n-1)d = dn + (a₁-d)，这是关于 n 的一次函数（定义域为正整数），图像是分布在一条直线上的点。公差 d 就是直线的斜率，d>0 时数列单调递增，d<0 时单调递减，d=0 时为常数列。（2）等比数列：通项 aₙ = a₁·qⁿ⁻¹ = (a₁/q)·qⁿ，这是关于 n 的指数函数（定义域为正整数），图像是分布在指数曲线上的点。公比 q>1 时单调递增，0<q<1 时单调递减，q<0 时摆动。用函数观点研究数列可以借助函数的性质（单调性、极值、周期性）来分析数列的性质，这是高等数学研究数列的基本方法。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          50,
+          60
+        ]
+      },
+      {
+        "book": "必修第二册",
+        "page_range": [
+          120,
+          135
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第一册_p50_c1",
+      "必修第二册_p122_c1",
+      "必修第二册_p125_c2"
+    ],
+    "source_pages": [
+      50,
+      120,
+      130
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含数列通项公式的函数形式",
+    "citation_accuracy_rule": "应引用必修第一册50-60页的函数部分和120-135页的数列部分"
+  },
+  {
+    "id": "q077",
+    "question": "如何用导数解决不等式证明问题？举例说明",
+    "ground_truth_answer": "用导数证明不等式的基本方法：构造辅助函数 f(x)，通过研究 f(x) 的单调性来证明不等式。步骤：（1）将不等式变形为 f(x) > 0 或 f(x) < 0 的形式；（2）构造辅助函数 f(x)；（3）求 f'(x)，分析 f(x) 的单调性；（4）结合端点值，证明不等式成立。例如，证明：当 x > 0 时，lnx < x。构造 f(x) = x - lnx（x > 0），则 f'(x) = 1 - 1/x。当 x > 1 时，f'(x) > 0，f(x) 单调递增；当 0 < x < 1 时，f'(x) < 0，f(x) 单调递减。因此 f(x) 在 x=1 处取得最小值 f(1) = 1。所以对所有 x > 0，f(x) ≥ 1 > 0，即 x > lnx。导数法是证明不等式的有力工具，特别适用于超越不等式的证明。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          110,
+          120
+        ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          95,
+          110
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第一册_p110_c1",
+      "选择性必修第二册_p95_c1",
+      "选择性必修第二册_p105_c1"
+    ],
+    "source_pages": [
+      110,
+      95,
+      105
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确构造辅助函数并使用导数分析单调性",
+    "citation_accuracy_rule": "应引用必修第一册110-120页的对数函数部分和选择性必修第二册95-110页的导数应用部分"
+  },
+  {
+    "id": "q078",
+    "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+    "ground_truth_answer": "三角函数与向量的联系：（1）向量的坐标表示：在平面直角坐标系中，向量可以用坐标表示，向量的长度和方向可以用三角函数表示；（2）向量的数量积：a·b = |a||b|cosθ，其中 cosθ 是向量夹角的余弦值，这直接建立了向量与三角函数的联系；（3）向量的投影：向量 a 在向量 b 上的投影为 |a|cosθ，这是三角函数的应用。用向量证明余弦定理：在△ABC 中，设向量 AB = c，向量 AC = b，向量 BC = a。则 a = BC = AC - AB = b - c。所以 |a|² = |b - c|² = (b - c)·(b - c) = b·b - 2b·c + c·c = |b|² + |c|² - 2|b||c|cosA。即 a² = b² + c² - 2bccosA，这就是余弦定理。向量法证明余弦定理简洁优美，体现了向量的威力。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          160,
+          175
+        ]
+      },
+      {
+        "book": "必修第二册",
+        "page_range": [
+          70,
+          85
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第一册_p160_c1",
+      "必修第二册_p70_c1",
+      "必修第二册_p80_c1"
+    ],
+    "source_pages": [
+      160,
+      70,
+      80
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用向量的数量积公式和坐标运算",
+    "citation_accuracy_rule": "应引用必修第一册160-175页的三角函数部分和必修第二册70-85页的向量部分"
+  },
+  {
+    "id": "q079",
+    "question": "如何用微积分的方法求平面图形的面积？举例说明",
+    "ground_truth_answer": "用定积分求平面图形面积的原理和方法：（1）曲边梯形的面积：由曲线 y=f(x)、x 轴及直线 x=a、x=b 围成的曲边梯形面积为 S = ∫[a,b]f(x)dx（f(x)≥0）。（2）两条曲线之间的面积：由曲线 y=f(x) 和 y=g(x)（f(x)≥g(x)）及直线 x=a、x=b 围成的图形面积为 S = ∫[a,b][f(x)-g(x)]dx。（3）特殊情况：如果图形由 x=φ(y)、x=ψ(y)（φ(y)≥ψ(y)）及直线 y=c、y=d 围成，则面积为 S = ∫[c,d][φ(y)-ψ(y)]dy。例如，求抛物线 y=x² 与直线 y=x 围成的图形面积。先求交点：x²=x，得 x=0 或 x=1。在 [0, 1] 上，x ≥ x²，所以面积 S = ∫[0,1](x-x²)dx = [x²/2 - x³/3]₀¹ = 1/2 - 1/3 = 1/6。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          65,
+          75
+        ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          125,
+          145
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第一册_p65_c1",
+      "选择性必修第二册_p125_c1",
+      "选择性必修第二册_p135_c1"
+    ],
+    "source_pages": [
+      65,
+      125,
+      135
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用定积分计算面积",
+    "citation_accuracy_rule": "应引用必修第一册65-75页的二次函数部分和选择性必修第二册125-145页的定积分应用部分"
+  },
+  {
+    "id": "q080",
+    "question": "概率论中的期望与微积分有什么联系？如何用积分计算连续型随机变量的期望？",
+    "ground_truth_answer": "期望与微积分的联系：（1）离散型随机变量的期望 E(X) = Σxᵢpᵢ 是求和形式；（2）连续型随机变量的期望 E(X) = ∫xf(x)dx 是积分形式，这正是将求和推广到积分的体现；（3）微积分中的极限理论是概率论的理论基础，大数定律、中心极限定理等都用到极限和积分。用积分计算连续型随机变量的期望：设连续型随机变量 X 的概率密度函数为 f(x)，则期望 E(X) = ∫(-∞,+∞)xf(x)dx。这个积分是黎曼积分的推广，称为勒贝格积分。例如，设 X 服从区间 [a, b] 上的均匀分布，其概率密度函数为 f(x) = 1/(b-a)（a≤x≤b），则 E(X) = ∫[a,b]x·[1/(b-a)]dx = [x²/(2(b-a))]ₐᵇ = (b²-a²)/[2(b-a)] = (a+b)/2，这正是区间的中点，符合直观。",
+    "expected_sources": [
+      {
+        "book": "必修第二册",
+        "page_range": [
+          245,
+          260
+        ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          120,
+          140
+        ]
+      }
+    ],
+    "intent": "math_concept",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第二册_p245_c1",
+      "选择性必修第二册_p120_c1",
+      "选择性必修第二册_p130_c1"
+    ],
+    "source_pages": [
+      245,
+      120,
+      130
+    ],
+    "expected_intent": "math_concept",
+    "formula_correctness_rule": "应包含连续型随机变量期望的积分公式",
+    "citation_accuracy_rule": "应引用必修第二册245-260页的期望部分和选择性必修第二册120-140页的定积分部分"
+  },
+  {
+    "id": "q081",
+    "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+    "ground_truth_answer": "向量和坐标结合解决立体几何问题的方法：建立空间直角坐标系，将点、线、面用坐标和向量表示，利用向量运算解决问题。以线面距离为例：求直线 l 外一点 P 到平面 α 的距离。（1）建立空间直角坐标系；（2）写出点 P 的坐标 P(x₀, y₀, z₀)；（3）求平面 α 的法向量 n = (A, B, C)：如果平面方程为 Ax + By + Cz + D = 0，则法向量 n = (A, B, C)；（4）点 P 到平面 α 的距离为 d = |Ax₀ + By₀ + Cz₀ + D|/√(A² + B² + C²)。例如，点 P(1, 2, 3) 到平面 2x - 2y + z + 3 = 0 的距离为 d = |2×1 - 2×2 + 1×3 + 3|/√(4+4+1) = |2 - 4 + 3 + 3|/3 = 4/3。向量坐标法将立体几何问题转化为代数运算，避免了繁琐的几何作图和证明，是解决立体几何问题的有效方法。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第一册",
+        "page_range": [
+          60,
+          80
+        ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          1,
+          20
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "选择性必修第一册_p60_c1",
+      "选择性必修第二册_p1_c1",
+      "选择性必修第二册_p10_c1"
+    ],
+    "source_pages": [
+      60,
+      1,
+      10
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用点到平面距离公式",
+    "citation_accuracy_rule": "应引用选择性必修第一册60-80页的线面垂直部分和选择性必修第二册1-20页的空间向量部分"
+  },
+  {
+    "id": "q082",
+    "question": "如何用参数方程和极坐标解决圆锥曲线问题？举例说明",
+    "ground_truth_answer": "参数方程和极坐标是解决圆锥曲线问题的有力工具：（1）参数方程：将曲线上点的坐标表示为参数的函数。例如，椭圆 x²/a² + y²/b² = 1 的参数方程为 x = acosθ，y = bsinθ（θ 为参数）。利用参数方程可以简化某些积分和计算。（2）极坐标：用极径 ρ 和极角 θ 表示点的位置。例如，抛物线 y² = 2px 的极坐标方程（以焦点为极点）为 ρ = p/(1-cosθ)。极坐标便于处理焦点和准线相关的问题。举例：计算椭圆 x²/4 + y²/3 = 1 的周长。用参数方程 x = 2cosθ，y = √3sinθ，弧长公式 L = ∫√[(dx/dθ)² + (dy/dθ)²]dθ = ∫√[4sin²θ + 3cos²θ]dθ。这个积分无法用初等函数表示，但可以用椭圆积分计算。参数方程和极坐标在物理学（天体运动）、工程学（轨道设计）等领域有重要应用。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第三册",
+        "page_range": [
+          30,
+          50
+        ]
+      },
+      {
+        "book": "必修第二册",
+        "page_range": [
+          10,
+          25
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "选择性必修第三册_p30_c1",
+      "必修第二册_p10_c1",
+      "必修第二册_p20_c1"
+    ],
+    "source_pages": [
+      30,
+      10,
+      20
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用参数方程或极坐标方程",
+    "citation_accuracy_rule": "应引用选择性必修第三册30-50页的椭圆部分和必修第二册10-25页的极坐标部分"
+  },
+  {
+    "id": "q083",
+    "question": "如何用排列组合和概率结合的方法解决计数问题？举例说明",
+    "ground_truth_answer": "排列组合与概率的结合是解决计数和概率问题的基本方法。（1）古典概型：P(A) = m/n，其中 n 是所有可能结果的总数（用排列组合计算），m 是事件 A 包含的结果数（也用排列组合计算）。（2）复杂计数问题：先分类或分步，再对每类或每步用排列组合计算，最后用加法原理或乘法原理汇总。例如，从 5 名男生、4 名女生中选 3 名代表，求至少有 1 名女生的概率。方法：总选法数 n = C(9,3) = 84。有利选法数（至少 1 名女生）：可以用直接法（1 女 2 男 + 2 女 1 男 + 3 女）或间接法（总数减去全是男生）。间接法：全是男生的选法 C(5,3) = 10，所以有利选法数 m = 84 - 10 = 74，概率 P = 74/84 = 37/42。排列组合与概率的结合在质量检测、抽样调查、游戏设计等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          45,
+          70
+        ]
+      },
+      {
+        "book": "必修第二册",
+        "page_range": [
+          185,
+          205
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p45_c1",
+      "必修第二册_p185_c1",
+      "必修第二册_p195_c1"
+    ],
+    "source_pages": [
+      45,
+      185,
+      195
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确使用排列组合公式和概率公式",
+    "citation_accuracy_rule": "应引用选择性必修第二册45-70页的排列组合部分和必修第二册185-205页的概率部分"
+  },
+  {
+    "id": "q084",
+    "question": "如何用导数和不等式结合的方法求最值？举例说明",
+    "ground_truth_answer": "导数和不等式结合是求最值的有效方法。基本思路：（1）建立目标函数；（2）确定约束条件（不等式）；（3）在约束条件下求函数的最值。方法包括：（1）无条件极值：求 f'(x) = 0 的点，比较端点和极值点的函数值。（2）条件极值：用拉格朗日乘数法或将约束条件代入目标函数化为一元函数。例如，求长为 2m 的线段围成的矩形何时面积最大。设矩形长为 x，宽为 y，则约束条件为 2(x+y) = 2，即 x+y=1，y=1-x。目标函数 S = xy = x(1-x) = x-x²（0 < x < 1）。求导：S' = 1-2x，令 S'=0，得 x=0.5，此时 y=0.5，即正方形时面积最大 S=0.25。这个结论具有一般性：周长固定的矩形中，正方形面积最大。导数与不等式结合在最优化问题、经济学、工程学等领域有广泛应用。",
+    "expected_sources": [
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          85,
+          100
+        ]
+      },
+      {
+        "book": "必修第一册",
+        "page_range": [
+          90,
+          100
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "medium",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "选择性必修第二册_p85_c1",
+      "必修第一册_p90_c1"
+    ],
+    "source_pages": [
+      85,
+      90
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确建立目标函数并使用导数求最值",
+    "citation_accuracy_rule": "应引用选择性必修第二册85-100页的导数应用部分和必修第一册90-100页的不等式部分"
+  },
+  {
+    "id": "q085",
+    "question": "如何用函数的单调性和奇偶性解决方程的根的问题？举例说明",
+    "ground_truth_answer": "函数的单调性和奇偶性是分析方程根的个数和位置的重要工具。（1）单调性：如果函数 f(x) 在区间 I 上严格单调，则方程 f(x)=0 在 I 上最多有一个根。结合零点定理（连续函数在区间端点异号则在区间内有根），可以确定根的存在性和唯一性。（2）奇偶性：如果 f(x) 是奇函数且 f(0)=0，则 x=0 是一个根；如果 x₀ 是根，则 -x₀ 也是根。这可以减少求根的工作量。例如，判断方程 x³ - 3x + 1 = 0 有几个实根。设 f(x) = x³ - 3x + 1，则 f'(x) = 3x² - 3 = 3(x+1)(x-1)。f(x) 在 (-∞,-1) 上增，在 (-1,1) 上减，在 (1,+∞) 上增。f(-2)=-1，f(-1)=3，f(0)=1，f(1)=-1，f(2)=3。由零点定理，f(x)=0 在 (-2,-1)、(0,1)、(1,2) 各有一个根，共 3 个实根。函数的单调性和奇偶性为分析方程的根提供了强有力的工具。",
+    "expected_sources": [
+      {
+        "book": "必修第一册",
+        "page_range": [
+          56,
+          68
+        ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          75,
+          92
+        ]
+      }
+    ],
+    "intent": "math_reasoning",
+    "difficulty": "hard",
+    "category": "跨册",
+    "relevant_chunk_ids": [
+      "必修第一册_p56_c1",
+      "选择性必修第二册_p75_c1",
+      "选择性必修第二册_p85_c1"
+    ],
+    "source_pages": [
+      56,
+      75,
+      85
+    ],
+    "expected_intent": "math_reasoning",
+    "formula_correctness_rule": "应正确分析函数的单调性和使用零点定理",
+    "citation_accuracy_rule": "应引用必修第一册56-68页的函数性质部分和选择性必修第二册75-92页的导数应用部分"
+  },
+  {
+    "id": "q086",
+    "question": "牛顿第二定律是什么？",
+    "ground_truth_answer": "这是一个物理问题，不属于高中数学范围。牛顿第二定律是物理学中的基本定律，内容是：物体的加速度与所受的合外力成正比，与物体的质量成反比，加速度的方向与合外力的方向相同，公式为 F = ma。这属于高中物理教材的内容，建议查阅高中物理必修一或相关物理教材。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "easy",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q087",
+    "question": "如何配制浓度为 0.1mol/L 的盐酸溶液？",
+    "ground_truth_answer": "这是一个化学实验问题，不属于高中数学范围。配制一定浓度的溶液是化学实验的基本操作，涉及到溶质的物质的量、溶液的体积等概念，属于高中化学教材的内容。具体操作包括计算、称量、溶解、转移、定容等步骤，建议查阅高中化学必修一或相关化学实验教材。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "medium",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q088",
+    "question": "什么是矩阵的行列式？如何计算 3×3 矩阵的行列式？",
+    "ground_truth_answer": "这是大学线性代数的内容，不属于高中数学范围。行列式是线性代数中的重要概念，用于判断矩阵是否可逆、求解线性方程组等。3×3 矩阵的行列式计算通常使用沙路氏法则或按行（列）展开。这些内容在大学的高等代数或线性代数课程中学习，高中数学教材中不涉及。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q089",
+    "question": "如何计算银行的复利？如果存入10000元，年利率为3%，5年后能取出多少钱？",
+    "ground_truth_answer": "这是一个日常生活问题，虽然有数学计算，但不是纯粹的高中数学问题。复利计算涉及金融知识，公式为 FV = PV×(1+r)ⁿ，其中 FV 是未来值，PV 是现值，r 是利率，n 是期数。如果年利率为3%，存入10000元，5年后可以取出 10000×(1+0.03)⁵ ≈ 11592.74元。这类问题属于金融数学或生活数学，虽然用到了指数运算，但不是高中数学教材的重点内容。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "medium",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q090",
+    "question": "什么是傅里叶级数？如何将一个周期函数展开为傅里叶级数？",
+    "ground_truth_answer": "这是大学高等数学的内容，不属于高中数学范围。傅里叶级数是将周期函数表示为一系列正弦和余弦函数的和，在信号处理、热传导、波动方程等领域有重要应用。傅里叶级数的理论涉及实分析、泛函分析等高等数学知识，在大学的高等数学或数学物理方程课程中学习，远超高中数学的范围。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q091",
+    "question": "如何用Python编写一个程序来求解一元二次方程？",
+    "ground_truth_answer": "这是一个计算机编程问题，不属于高中数学范围。虽然求解一元二次方程是高中数学的内容，但如何用编程语言实现求解属于计算机科学的范畴。Python编程涉及语法、数据类型、控制结构等知识，属于信息技术或计算机课程的内容。如果需要学习编程，建议查阅Python编程教程或信息技术教材。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "medium",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q092",
+    "question": "什么是拉普拉斯变换？它在工程中有什么应用？",
+    "ground_truth_answer": "这是大学工程数学的内容，不属于高中数学范围。拉普拉斯变换是一种积分变换，将微分方程转化为代数方程，在控制理论、电路分析、信号处理等领域有广泛应用。拉普拉斯变换的定义、性质和逆变换都需要微积分和复变函数的知识，在大学的高等数学或工程数学课程中学习，远超高中数学的范围。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q093",
+    "question": "如何计算两地之间的航班飞行时间？",
+    "ground_truth_answer": "这是一个日常生活问题，不是纯粹的数学问题。计算航班飞行时间需要考虑起飞时间、降落时间、时差等因素，涉及地理知识和实际操作。虽然涉及时间计算，但不是高中数学教材的内容。如果需要计算具体的航班时间，建议使用航班查询工具或咨询航空公司。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "easy",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q094",
+    "question": "什么是测度论？勒贝格积分与黎曼积分有什么区别？",
+    "ground_truth_answer": "这是大学实变函数论的内容，不属于高中数学范围。测度论是现代分析学的基础，研究如何给集合赋予「大小」或「测度」，勒贝格积分是黎曼积分的推广，能够处理更广泛的函数类。这些内容涉及严格的实数理论、σ-代数、可测函数等高等数学概念，在大学的实变函数或测度论课程中学习，远超高中数学的范围。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q095",
+    "question": "如何计算汽车贷款的月供？",
+    "ground_truth_answer": "这是一个金融生活问题，虽然有数学计算，但不是高中数学的重点内容。汽车贷款的月供计算涉及等额本息还款法或等额本金还款法，公式较为复杂，属于金融数学的范畴。虽然用到了数列、求和等数学知识，但具体的计算公式和应用不在高中数学教材中。如果需要计算贷款月供，建议使用银行提供的贷款计算器或咨询银行工作人员。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "medium",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q096",
+    "question": "什么是拓扑学？球面和环面为什么不同胚？",
+    "ground_truth_answer": "这是大学拓扑学的内容，不属于高中数学范围。拓扑学是研究几何图形在连续变形下保持不变的性质（如连通性、紧致性）的数学分支。球面和环面不同胚是因为它们具有不同的亏格（genus），球面的亏格为0，环面的亏格为1，在拓扑变换下亏格是不变的。拓扑学需要严格的集合论和拓扑空间理论，在大学的高等几何或拓扑学课程中学习，远超高中数学的范围。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q097",
+    "question": "如何设计一个问卷调查？",
+    "ground_truth_answer": "这是一个社会科学研究方法问题，不属于高中数学范围。问卷调查设计涉及研究目的、问题设计、选项设置、抽样方法、数据分析等多个方面，属于社会统计学或研究方法的范畴。虽然高中数学涉及统计和概率，但如何具体设计一个问卷不是数学教材的内容。如果需要学习问卷设计，建议查阅社会研究方法或统计学教材。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "medium",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q098",
+    "question": "什么是黎曼猜想？它为什么重要？",
+    "ground_truth_answer": "这是高等数论的内容，不属于高中数学范围。黎曼猜想是关于黎曼ζ函数零点分布的猜想，是数学界最重要的未解决问题之一，与素数的分布密切相关。理解黎曼猜想需要复变函数、解析数论等高等数学知识，远超高中数学的范围。黎曼猜想的研究是数学前沿课题，通常在大学的高等数学或数论研究生课程中才会涉及。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q099",
+    "question": "如何计算房屋装修需要的涂料用量？",
+    "ground_truth_answer": "这是一个日常生活问题，虽然有简单的面积计算，但不是高中数学的重点内容。计算涂料用量需要考虑墙面积、涂料的覆盖率、涂刷层数等因素，涉及实际应用中的估算。虽然用到了面积计算，但具体的涂料用量计算方法不在高中数学教材中。实际操作中，涂料的用量通常会由装修公司计算或参考产品说明。这类问题属于生活数学，需要结合实际情况处理。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "easy",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
+  },
+  {
+    "id": "q100",
+    "question": "什么是群论？群的定义和性质是什么？",
+    "ground_truth_answer": "这是大学抽象代数的内容，不属于高中数学范围。群是具有一个运算的集合，满足封闭性、结合律、有单位元、每个元素有逆元四个性质。群论是研究对称性的数学工具，在物理学、化学、密码学等领域有重要应用。群论需要严格的代数结构和抽象思维能力，在大学的抽象代数或近世代数课程中学习，远超高中数学的范围。高中数学中虽然涉及对称性，但不涉及群论的抽象理论。",
+    "expected_sources": [],
+    "intent": "out_of_scope",
+    "difficulty": "hard",
+    "category": "边界",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "out_of_scope",
+    "formula_correctness_rule": null,
+    "citation_accuracy_rule": null
   }
 ]
