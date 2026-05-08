@@ -48,7 +48,7 @@ echo "==> 等待 backend 健康检查通过..."
 max_wait=120
 elapsed=0
 API_PORT="${API_PORT:-8000}"
-FRONTEND_PORT="${FRONTEND_PORT:-80}"
+FRONTEND_PORT="${FRONTEND_PORT:-3000}"
 
 while [[ $elapsed -lt $max_wait ]]; do
     if curl -sf "http://localhost:${API_PORT}/api/health" 2>/dev/null | grep -q '"status"'; then
