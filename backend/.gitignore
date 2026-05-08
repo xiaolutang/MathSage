@@ -31,3 +31,4 @@ data/conversations.db
 # OS
 .DS_Store
 Thumbs.db
+.venv/

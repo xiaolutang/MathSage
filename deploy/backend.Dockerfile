@@ -1,30 +1,41 @@
-# RAG Demo Backend - Multi-stage build
-# Stage 1: Builder - install deps into venv
+# RAG Demo Backend - Multi-stage build with uv
+# Stage 1: Builder
 FROM python:3.13-slim AS builder
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+
+WORKDIR /app
+
+# Install system deps for compiling native extensions
 RUN apt-get update && \
     apt-get install -y --no-install-recommends build-essential && \
     rm -rf /var/lib/apt/lists/*
 
-COPY backend/requirements-lock.txt /tmp/requirements-lock.txt
-RUN pip install --no-cache-dir --prefix=/install -r /tmp/requirements-lock.txt
+# Copy project definition and lock file
+COPY backend/pyproject.toml backend/uv.lock ./
+
+# Install dependencies (no project itself, no dev)
+RUN uv sync --frozen --no-install-project --no-dev
+
+# Copy application code
+COPY backend/ .
 
 # Stage 2: Runtime
 FROM python:3.13-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PATH="/app/.venv/bin:$PATH"
 
 WORKDIR /app
 
-# Copy installed packages from builder
-COPY --from=builder /install /usr/local
-
-# Copy application code
-COPY backend/ .
+# Copy app + venv from builder
+COPY --from=builder /app /app
 
 # Create data directories
 RUN mkdir -p data/chroma_db data/raw data/parsed data/images
