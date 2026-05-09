@@ -14,7 +14,7 @@ services:
     env_file:
       - ../backend/.env
     environment:
-      - NEWAPI_BASE_URL=${NEWAPI_BASE_URL:-http://host.docker.internal:3000/v1}
+      - NEWAPI_BASE_URL=${NEWAPI_BASE_URL:-http://host.docker.internal:13000/v1}
       - LOG_SERVICE_URL=http://log-service:8001
     ports:
       # 本地调试用：允许直连后端（绕过 Traefik TLS）

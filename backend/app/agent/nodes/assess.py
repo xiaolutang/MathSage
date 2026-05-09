@@ -16,7 +16,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.agent.state import AgentState
+from app.agent.state import AgentState, IntentEnum
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -105,7 +105,7 @@ def assess_node(state: dict[str, Any]) -> dict[str, Any]:
         "should_retry": False,
         "retry_count": retry_count,
         "answer": _FAIL_ANSWER,
-        "intent": "retrieve_failed",
+        "intent": IntentEnum.RETRIEVE_FAILED,
     }
 
 
@@ -127,7 +127,7 @@ def route_after_assess(state: dict[str, Any]) -> str:
 
     # 检查是否是失败状态
     intent = state.get("intent")
-    if intent == "retrieve_failed":
+    if intent == IntentEnum.RETRIEVE_FAILED:
         return "fail"
 
     return "proceed"

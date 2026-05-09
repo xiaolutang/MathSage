@@ -1,7 +1,7 @@
 // API service layer
 import type { SSEEvent } from '../types'
 
-const API_BASE = import.meta.env.PROD ? '/rag/api' : '/api'
+export const API_BASE = import.meta.env.PROD ? '/rag/api' : '/api'
 
 export async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {

@@ -14,18 +14,15 @@ import logging
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from ragas import evaluate as ragas_evaluate
 from ragas.dataset_schema import EvaluationDataset, SingleTurnSample
-from ragas.metrics import AnswerRelevancy, ContextPrecision, ContextRecall, Faithfulness
+from ragas.metrics import ContextRecall, Faithfulness
 
 logger = logging.getLogger(__name__)
 
-# Level 2 - Ragas 指标
-METRICS = [AnswerRelevancy(), Faithfulness(), ContextPrecision(), ContextRecall()]
-METRIC_NAMES = ["answer_relevancy", "faithfulness", "context_precision", "context_recall"]
-
-# 异常阈值：低于此值视为低分
-LOW_SCORE_THRESHOLD = 0.60
+# Level 2 - Ragas 指标（仅保留兼容的）
+RAGAS_METRICS = [Faithfulness(), ContextRecall()]
 
 
 def load_golden_dataset(dataset_path: Path) -> list[dict[str, Any]]:
@@ -91,6 +88,97 @@ def build_evaluation_dataset(
     return EvaluationDataset(samples=samples)
 
 
+def _compute_answer_relevancy(
+    questions: list[str],
+    answers: list[str],
+    embeddings: Any,
+) -> list[float]:
+    """自定义 answer_relevancy：用 embedding 余弦相似度计算问题-回答相关性。
+
+    不依赖 instructor 结构化输出，直接用 embeddings 计算。
+
+    Args:
+        questions: 问题列表
+        answers: 回答列表
+        embeddings: LangChain Embeddings 实例
+
+    Returns:
+        每个样本的 answer_relevancy 分数列表 [0, 1]
+    """
+    scores = []
+    # 批量 embed 所有问题和回答
+    for i, (q, a) in enumerate(zip(questions, answers)):
+        if not a or not a.strip():
+            scores.append(0.0)
+            continue
+        try:
+            q_vec = np.array(embeddings.embed_query(q)).reshape(1, -1)
+            a_vec = np.array(embeddings.embed_query(a)).reshape(1, -1)
+            norm = np.linalg.norm(q_vec) * np.linalg.norm(a_vec)
+            if norm == 0:
+                scores.append(0.0)
+            else:
+                sim = float(np.dot(q_vec, a_vec.T)[0][0] / norm)
+                scores.append(max(0.0, min(1.0, (sim + 1) / 2)))  # cosine [-1,1] → [0,1]
+        except Exception as e:
+            logger.warning("answer_relevancy 计算失败 (sample %d): %s", i, e)
+            scores.append(float("nan"))
+    return scores
+
+
+def _compute_context_precision(
+    questions: list[str],
+    contexts_list: list[list[str]],
+    llm: Any,
+) -> list[float]:
+    """自定义 context_precision：用 LLM 判定每个上下文是否与问题相关。
+
+    不依赖 instructor 结构化输出，直接解析 LLM 响应。
+
+    Args:
+        questions: 问题列表
+        contexts_list: 每个问题对应的上下文列表
+        llm: LangChain ChatLLM 实例
+
+    Returns:
+        每个样本的 context_precision 分数列表 [0, 1]
+    """
+    scores = []
+
+    for i, (question, contexts) in enumerate(zip(questions, contexts_list)):
+        if not contexts:
+            scores.append(0.0)
+            continue
+
+        try:
+            relevant_count = 0
+            valid_count = 0
+            for ctx in contexts:
+                if not ctx or not ctx.strip():
+                    continue
+                valid_count += 1
+                # 截断过长上下文
+                ctx_short = ctx[:500] if len(ctx) > 500 else ctx
+                prompt = (
+                    f"判断以下上下文是否与问题相关。只回答 \"是\" 或 \"否\"。\n\n"
+                    f"问题: {question}\n\n"
+                    f"上下文: {ctx_short}\n\n"
+                    f"是否相关:"
+                )
+                response = llm.invoke(prompt)
+                text = response.content if hasattr(response, "content") else str(response)
+                if "是" in text and "否" not in text:
+                    relevant_count += 1
+
+            precision = relevant_count / valid_count if valid_count > 0 else 0.0
+            scores.append(round(precision, 4))
+        except Exception as e:
+            logger.warning("context_precision 计算失败 (sample %d): %s", i, e)
+            scores.append(float("nan"))
+
+    return scores
+
+
 def evaluate_rag(
     golden_data: list[dict[str, Any]],
     rag_answers: list[str],
@@ -98,9 +186,10 @@ def evaluate_rag(
     llm: Any = None,
     embeddings: Any = None,
 ) -> dict[str, Any]:
-    """运行 Ragas 评估。
+    """运行混合评估：Ragas（faithfulness/context_recall）+ 自定义（answer_relevancy/context_precision）。
 
-    加载 golden_dataset 并运行 Ragas 评估，返回各指标的详细得分和平均分。
+    Ragas 内置的 AnswerRelevancy 和 ContextPrecision 依赖 instructor 结构化输出，
+    glm-5.1 不兼容导致 NaN，因此用自定义实现替换。
 
     Args:
         golden_data: golden_dataset 数据列表
@@ -112,13 +201,14 @@ def evaluate_rag(
     Returns:
         包含 scores、avg_scores、per_sample、summary 的字典
     """
-    # 构建评估数据集
+    questions = [item["question"] for item in golden_data]
+
+    # --- 1. Ragas 评估（faithfulness + context_recall）---
     dataset = build_evaluation_dataset(golden_data, rag_answers, rag_contexts)
 
-    # 运行 Ragas 评估
     eval_kwargs: dict[str, Any] = {
         "dataset": dataset,
-        "metrics": METRICS,
+        "metrics": RAGAS_METRICS,
     }
     if llm is not None:
         eval_kwargs["llm"] = llm
@@ -126,11 +216,23 @@ def evaluate_rag(
         eval_kwargs["embeddings"] = embeddings
 
     ragas_result = ragas_evaluate(**eval_kwargs)
-
-    # 提取原始分数
-    # ragas result.scores 是 List[Dict] 格式（每个样本一个 dict 包含所有指标）
-    # 转换为 Dict[str, List] 格式（每个指标一个 list）
     raw_scores = _convert_scores(ragas_result.scores)
+
+    # --- 2. 自定义 answer_relevancy（embedding 余弦相似度）---
+    if embeddings is not None:
+        logger.info("计算自定义 answer_relevancy...")
+        ar_scores = _compute_answer_relevancy(questions, rag_answers, embeddings)
+        raw_scores["answer_relevancy"] = ar_scores
+    else:
+        logger.warning("未提供 embeddings，跳过 answer_relevancy")
+
+    # --- 3. 自定义 context_precision（LLM 判定）---
+    if llm is not None:
+        logger.info("计算自定义 context_precision...")
+        cp_scores = _compute_context_precision(questions, rag_contexts, llm)
+        raw_scores["context_precision"] = cp_scores
+    else:
+        logger.warning("未提供 llm，跳过 context_precision")
 
     # 格式化结果
     formatted = format_results(raw_scores, golden_data)
@@ -180,11 +282,14 @@ def format_results(
     Returns:
         包含 scores、avg_scores、per_sample、summary 的格式化结果
     """
-    # 计算各指标平均分
+    # 计算各指标平均分（排除 NaN）
     avg_scores = {}
     for metric_name, scores in ragas_scores.items():
-        if scores:
-            avg_scores[metric_name] = round(sum(scores) / len(scores), 4)
+        valid = [s for s in scores if isinstance(s, (int, float)) and not (isinstance(s, float) and s != s)]
+        if valid:
+            avg_scores[metric_name] = round(sum(valid) / len(valid), 4)
+        elif scores:
+            avg_scores[metric_name] = float("nan")
 
     # 每条样本的详细得分（保留 golden_data 中的 metadata 字段）
     per_sample = []

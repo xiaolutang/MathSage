@@ -28,7 +28,7 @@ from app.agent.state import AgentState, default_agent_state
 class TestRewriteNodeNoHistory:
     """无对话历史时的 rewrite_node 行为。"""
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_no_history_returns_original_query(self, mock_llm):
         """无历史消息时，应直接返回原始 query，不调用 LLM。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -40,7 +40,7 @@ class TestRewriteNodeNoHistory:
         # 无历史时不调用 LLM
         mock_llm.assert_not_called()
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_only_current_message_returns_original_query(self, mock_llm):
         """messages 中仅有一条当前用户消息时，视为无历史，直接返回原始 query。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -52,7 +52,7 @@ class TestRewriteNodeNoHistory:
         assert result["rewritten_query"] == "什么是极限？"
         mock_llm.assert_not_called()
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_empty_query_returns_empty(self, mock_llm):
         """原始 query 为空时，返回空字符串。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -67,7 +67,7 @@ class TestRewriteNodeNoHistory:
 class TestRewriteNodeWithHistory:
     """有对话历史时的 rewrite_node 行为。"""
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_pronoun_resolution(self, mock_llm):
         """多轮对话中应消解代词（'它的几何意义' → '导数的几何意义'）。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -86,7 +86,7 @@ class TestRewriteNodeWithHistory:
         assert result["rewritten_query"] == "导数的几何意义"
         mock_llm.assert_called_once()
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_preserves_math_terms(self, mock_llm):
         """重写时应保留数学术语的精确性。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -105,7 +105,7 @@ class TestRewriteNodeWithHistory:
         assert "二次函数" in result["rewritten_query"]
         assert "$f(x) = ax^2 + bx + c$" in result["rewritten_query"]
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_ellipsis_resolution(self, mock_llm):
         """应补充省略信息（'怎么画' → '二次函数的图像怎么画'）。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -123,7 +123,7 @@ class TestRewriteNodeWithHistory:
         assert "二次函数" in result["rewritten_query"]
         mock_llm.assert_called_once()
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_output_is_string(self, mock_llm):
         """输出 rewritten_query 应为字符串类型。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -140,7 +140,7 @@ class TestRewriteNodeWithHistory:
         result = rewrite_node(state)
         assert isinstance(result["rewritten_query"], str)
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_returns_dict_with_rewritten_query_key(self, mock_llm):
         """返回值应是包含 rewritten_query 键的 dict。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -158,7 +158,7 @@ class TestRewriteNodeWithHistory:
         assert isinstance(result, dict)
         assert "rewritten_query" in result
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_multi_turn_complex_history(self, mock_llm):
         """复杂多轮对话历史中的代词消解。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -180,7 +180,7 @@ class TestRewriteNodeWithHistory:
 class TestRewriteNodeHistoryLimit:
     """对话历史提取限制测试。"""
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_extracts_last_10_turns(self, mock_llm):
         """应只提取最近 10 轮对话历史（不含当前 query）。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -227,7 +227,7 @@ class TestRewriteNodeHistoryLimit:
 class TestRewriteNodeLLMFailure:
     """LLM 调用失败时的 fallback 行为。"""
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_llm_exception_fallback_to_original_query(self, mock_llm):
         """LLM 调用抛出异常时，应 fallback 返回原始 query。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -244,7 +244,7 @@ class TestRewriteNodeLLMFailure:
         result = rewrite_node(state)
         assert result["rewritten_query"] == "它的几何意义"
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_llm_timeout_fallback_to_original_query(self, mock_llm):
         """LLM 调用超时时，应 fallback 返回原始 query。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -261,7 +261,7 @@ class TestRewriteNodeLLMFailure:
         result = rewrite_node(state)
         assert result["rewritten_query"] == "怎么画图像"
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_llm_returns_empty_fallback_to_original_query(self, mock_llm):
         """LLM 返回空字符串时，应 fallback 返回原始 query。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -282,7 +282,7 @@ class TestRewriteNodeLLMFailure:
 class TestRewriteNodePromptConstruction:
     """验证 prompt 构建逻辑。"""
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_prompt_contains_history_and_query(self, mock_llm):
         """生成的 prompt 应包含对话历史和当前查询。"""
         from app.agent.nodes.rewrite import rewrite_node
@@ -304,7 +304,7 @@ class TestRewriteNodePromptConstruction:
         assert "导数" in prompt_text
         assert "它的几何意义" in prompt_text
 
-    @patch("app.agent.nodes.rewrite._call_llm")
+    @patch("app.agent.nodes.rewrite.call_llm")
     def test_history_format_includes_role_labels(self, mock_llm):
         """对话历史格式应包含角色标签（用户/助手）。"""
         from app.agent.nodes.rewrite import rewrite_node

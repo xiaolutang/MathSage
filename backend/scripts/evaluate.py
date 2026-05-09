@@ -72,7 +72,7 @@ def get_rag_responses(
     for question in questions:
         try:
             answer_parts: list[str] = []
-            citations: list[str] = []
+            retrieved_contexts: list[str] = []
 
             with httpx.stream(
                 "POST",
@@ -96,15 +96,11 @@ def get_rag_responses(
                                 content = event_data.get("content", "")
                                 if content:
                                     answer_parts.append(content)
-                            elif event_type == "citation":
-                                event_citations = event_data.get("citations", [])
-                                for cit in event_citations:
-                                    if isinstance(cit, dict):
-                                        source = cit.get("source", cit.get("book", ""))
-                                        page = cit.get("page", "")
-                                        citations.append(f"{source} p.{page}" if page else str(source))
-                                    else:
-                                        citations.append(str(cit))
+                            elif event_type == "done":
+                                # 从 done 事件提取检索到的 chunk 文本
+                                ctx = event_data.get("retrieved_contexts", [])
+                                if ctx:
+                                    retrieved_contexts = [c for c in ctx if c]
                             elif event_type == "error":
                                 logging.warning(
                                     "SSE error for question '%s': %s",
@@ -116,7 +112,7 @@ def get_rag_responses(
 
             answer = "".join(answer_parts) if answer_parts else ""
             answers.append(answer)
-            contexts.append(citations)
+            contexts.append(retrieved_contexts if retrieved_contexts else [])
 
         except Exception as e:
             logging.warning("获取问题 %s 的回答失败: %s", question[:30], e)
@@ -199,8 +195,18 @@ def main() -> int:
     # 收集 RAG 系统的意图预测（从 SSE error/done 事件推断）
     predicted_intents = _get_predicted_intents(golden_data, rag_answers)
 
-    # 延迟导入避免循环依赖
-    from evals.rag_evaluator import evaluate_rag
+    # 配置 Ragas 使用的 LLM（通过 NewAPI）
+    from langchain_openai import ChatOpenAI
+    ragas_llm = ChatOpenAI(
+        model="glm-5.1",
+        api_key=settings.NEWAPI_API_KEY,
+        base_url=settings.NEWAPI_BASE_URL,
+    )
+
+    # Embeddings: 复用项目 DashScope embedding（LangChain 接口适配）
+    from app.rag.embeddings import DashScopeLangChainEmb
+
+    ragas_embeddings = DashScopeLangChainEmb()
 
     # 运行三层评估
     # Level 2: Ragas 生成质量
@@ -208,6 +214,8 @@ def main() -> int:
         golden_data=golden_data,
         rag_answers=rag_answers,
         rag_contexts=rag_contexts,
+        llm=ragas_llm,
+        embeddings=ragas_embeddings,
     )
 
     # Level 1: 检索质量

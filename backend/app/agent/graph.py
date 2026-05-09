@@ -4,7 +4,7 @@ LangGraph StateGraph 组装模块。
 将所有 Agent 节点组装为 LangGraph StateGraph，配置条件路由和重试机制。
 
 图结构：
-  START → rewrite → retrieve → assess → (条件路由) → intent → (条件路由) → generate/reject → END
+  START → rewrite → retrieve → assess → (条件路由) → intent → (条件路由) → generate/chitchat/reject → END
 
 条件路由：
   - assess 后：
@@ -13,6 +13,7 @@ LangGraph StateGraph 组装模块。
     - fail → reject（重试次数耗尽）
   - intent 后：
     - generate（math_concept / math_reasoning / math_image）
+    - chitchat（chitchat — 问候/能力询问）
     - reject（out_of_scope）
 
 使用 SqliteSaver 作为 checkpointer 实现对话持久化。
@@ -28,6 +29,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from app.agent.nodes.assess import assess_node, route_after_assess
+from app.agent.nodes.chitchat import chitchat_node
 from app.agent.nodes.generate import generate_node, reject_node
 from app.agent.nodes.intent import intent_node, route_after_intent
 from app.agent.nodes.retrieve import retrieve_node
@@ -59,6 +61,7 @@ def build_graph(
     graph.add_node("assess", assess_node)
     graph.add_node("intent", intent_node)
     graph.add_node("generate", generate_node)
+    graph.add_node("chitchat", chitchat_node)
     graph.add_node("reject", reject_node)
 
     # 添加固定边
@@ -83,12 +86,14 @@ def build_graph(
         route_after_intent,
         {
             "generate": "generate",
+            "chitchat": "chitchat",
             "reject": "reject",
         },
     )
 
-    # generate 和 reject 指向 END
+    # generate、chitchat 和 reject 指向 END
     graph.add_edge("generate", END)
+    graph.add_edge("chitchat", END)
     graph.add_edge("reject", END)
 
     # 配置 checkpointer
@@ -100,6 +105,6 @@ def build_graph(
 
     # 编译图
     compiled = graph.compile(checkpointer=checkpointer)
-    logger.info("StateGraph 编译完成，节点: rewrite→retrieve→assess→intent→generate/reject")
+    logger.info("StateGraph 编译完成，节点: rewrite→retrieve→assess→intent→generate/chitchat/reject")
 
     return compiled

@@ -25,10 +25,11 @@ import logging
 from collections.abc import Generator
 from typing import Any
 
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage
 
+from app.agent.llm import call_llm as _call_llm, call_llm_stream as _call_llm_stream
 from app.agent.prompts.system import system_prompt
-from app.agent.state import Citation, IntentEnum
+from app.agent.state import Citation, extract_history, extract_query, format_chunks, format_history
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -46,171 +47,6 @@ _REJECT_MESSAGE = (
     "如果您有数学方面的问题，欢迎随时提问！"
 )
 
-
-def _call_llm(prompt: str) -> str:
-    """通过 OpenAI 兼容协议调用 LLM（阻塞式）。
-
-    使用 config 中的 NEWAPI_BASE_URL 和 LLM_MODEL。
-
-    Args:
-        prompt: 完整的 prompt 文本。
-
-    Returns:
-        LLM 返回的文本内容。
-    """
-    from openai import OpenAI
-
-    client = OpenAI(
-        api_key=settings.NEWAPI_API_KEY,
-        base_url=settings.NEWAPI_BASE_URL,
-    )
-
-    response = client.chat.completions.create(
-        model=settings.LLM_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=settings.LLM_TEMPERATURE,
-        max_tokens=settings.LLM_MAX_TOKENS,
-    )
-
-    content = response.choices[0].message.content
-    return content.strip() if content else ""
-
-
-def _call_llm_stream(prompt: str) -> Generator[str, None, None]:
-    """通过 OpenAI 兼容协议调用 LLM（流式），逐步 yield token。
-
-    Agent 层以生成器方式输出增量 token，SSE 协议封装由 API 层负责。
-
-    Args:
-        prompt: 完整的 prompt 文本。
-
-    Yields:
-        每次返回一个 token 片段。
-    """
-    from openai import OpenAI
-
-    client = OpenAI(
-        api_key=settings.NEWAPI_API_KEY,
-        base_url=settings.NEWAPI_BASE_URL,
-    )
-
-    stream = client.chat.completions.create(
-        model=settings.LLM_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        temperature=settings.LLM_TEMPERATURE,
-        max_tokens=settings.LLM_MAX_TOKENS,
-        stream=True,
-    )
-
-    for chunk in stream:
-        delta = chunk.choices[0].delta
-        if delta.content:
-            yield delta.content
-
-
-def _extract_query(state: dict[str, Any]) -> str:
-    """从状态中提取用户查询文本。
-
-    优先使用 original_query，回退到 messages 中最后一条 HumanMessage。
-
-    Args:
-        state: AgentState 字典。
-
-    Returns:
-        用户查询文本。
-    """
-    query: str = state.get("original_query", "")
-    if query and query.strip():
-        return query.strip()
-
-    # 回退：从 messages 中提取最后一条 HumanMessage
-    messages: list[BaseMessage] = state.get("messages", [])
-    for msg in reversed(messages):
-        if msg.type == "human" and msg.content and msg.content.strip():
-            return msg.content.strip()
-
-    return ""
-
-
-def _format_history(state: dict[str, Any], max_turns: int = 10) -> str:
-    """从状态中提取对话历史并格式化为文本。
-
-    取最近 max_turns 轮对话（每轮 = HumanMessage + AIMessage），
-    不包含当前用户查询（当前查询单独传递）。
-
-    Args:
-        state: AgentState 字典。
-        max_turns: 最大保留对话轮数。
-
-    Returns:
-        格式化后的对话历史文本。
-    """
-    messages: list[BaseMessage] = state.get("messages", [])
-
-    if not messages:
-        return ""
-
-    # 分离历史消息：取最后 max_turns 轮
-    # 每轮包含 HumanMessage 和 AIMessage，因此 1 轮 = 2 条消息
-    # 当前查询也在 messages 中，需要排除
-    history_pairs = []
-    human_msgs = []
-    ai_msgs = []
-
-    for msg in messages:
-        if msg.type == "human":
-            human_msgs.append(msg.content)
-        elif msg.type == "ai":
-            ai_msgs.append(msg.content)
-
-    # 配对 Human-AI 轮次，取最近 max_turns 轮
-    # human_msgs 最后一条是当前查询，不纳入历史
-    history_human = human_msgs[:-1] if human_msgs else []
-    history_ai = ai_msgs
-
-    # 配对
-    pairs = list(zip(history_human, history_ai))
-
-    # 取最近 max_turns 轮
-    if len(pairs) > max_turns:
-        pairs = pairs[-max_turns:]
-
-    if not pairs:
-        return ""
-
-    lines = []
-    for h, a in pairs:
-        lines.append(f"学生: {h}")
-        lines.append(f"助教: {a}")
-
-    return "\n".join(lines)
-
-
-def _format_chunks(chunks: list) -> str:
-    """将检索到的文档片段格式化为文本。
-
-    支持 dict、RerankResult 对象等多种格式。
-
-    Args:
-        chunks: 检索到的文档片段列表。
-
-    Returns:
-        格式化后的文本，每个片段带编号。
-    """
-    if not chunks:
-        return "（未检索到相关教材内容。）"
-
-    lines = []
-    for i, chunk in enumerate(chunks, 1):
-        if isinstance(chunk, dict):
-            text = chunk.get("text", chunk.get("content", str(chunk)))
-        elif hasattr(chunk, "text"):
-            text = getattr(chunk, "text", str(chunk))
-        else:
-            text = str(chunk)
-        lines.append(f"[{i}] {text}")
-
-    return "\n".join(lines)
 
 
 def _get_chunk_metadata(chunk: Any) -> dict[str, Any] | None:
@@ -319,6 +155,24 @@ def _extract_citations(chunks: list) -> list[Citation]:
     return citations
 
 
+def _build_prompt(state: dict[str, Any]) -> str:
+    """从 AgentState 组装 4 通道 prompt。
+
+    Args:
+        state: AgentState 字典。
+
+    Returns:
+        完整的 prompt 文本。
+    """
+    query = extract_query(state)
+    chunks: list = state.get("retrieved_chunks", [])
+    messages: list = state.get("messages", [])
+    history_messages = extract_history(messages, max_turns=settings.MAX_HISTORY_TURNS)
+    history_text = format_history(history_messages, human_label="学生", ai_label="助教")
+    chunks_text = format_chunks(chunks, "（未检索到相关教材内容。）")
+    return system_prompt(history=history_text, query=query, chunks=chunks_text)
+
+
 def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     """答案生成节点。
 
@@ -331,19 +185,8 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     Returns:
         更新后的状态字典，包含 messages（追加 AI 回复）、answer、citations 字段。
     """
-    query = _extract_query(state)
+    prompt = _build_prompt(state)
     chunks: list = state.get("retrieved_chunks", [])
-    max_turns = settings.MAX_HISTORY_TURNS
-
-    # 组装 4 通道 prompt
-    history_text = _format_history(state, max_turns=max_turns)
-    chunks_text = _format_chunks(chunks)
-
-    prompt = system_prompt(
-        history=history_text,
-        query=query,
-        chunks=chunks_text,
-    )
 
     # 调用 LLM
     try:
@@ -409,25 +252,16 @@ def generate_stream(state: dict[str, Any]) -> Generator[str, None, None]:
     Yields:
         每次返回一个 token 片段。
     """
-    query = _extract_query(state)
+    prompt = _build_prompt(state)
     chunks: list = state.get("retrieved_chunks", [])
-    max_turns = settings.MAX_HISTORY_TURNS
-
-    # 组装 4 通道 prompt
-    history_text = _format_history(state, max_turns=max_turns)
-    chunks_text = _format_chunks(chunks)
-
-    prompt = system_prompt(
-        history=history_text,
-        query=query,
-        chunks=chunks_text,
-    )
 
     try:
-        full_answer = ""
+        tokens: list[str] = []
         for token in _call_llm_stream(prompt):
-            full_answer += token
+            tokens.append(token)
             yield token
+
+        full_answer = "".join(tokens)
 
         if not full_answer:
             full_answer = _EMPTY_RESPONSE_ANSWER

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import type { Citation } from '../../types'
+import { API_BASE } from '../../services/api'
 
 /**
  * Props for the ImageModal component.
@@ -29,7 +30,7 @@ export function ImageModal({ open, citation, onClose }: ImageModalProps) {
     if (!open || !citation) return null
     const { source_book, page } = citation
     if (!source_book || !page) return null
-    return `/api/images/${encodeURIComponent(source_book)}/${page}`
+    return `${API_BASE}/images/${encodeURIComponent(source_book)}/${page}`
   }, [open, citation])
 
   // Whether the citation data is invalid (missing book/page)

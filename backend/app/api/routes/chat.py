@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import uuid
 from typing import Optional
 
@@ -42,7 +43,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from app.agent.graph import build_graph
 from app.agent.nodes.generate import generate_stream
-from app.agent.state import default_agent_state
+from app.agent.state import IntentEnum, default_agent_state
 from app.api.db import ensure_conversations_db, init_conversation, save_message
 from app.config import settings
 
@@ -192,8 +193,17 @@ async def _sse_event_generator(message: str, conversation_id: str):
         rewritten_query = result.get("rewritten_query", "")
         answer = result.get("answer", "")
 
+        # 提取检索到的 chunk 文本（用于评估）
+        retrieved_chunks = result.get("retrieved_chunks", [])
+        chunk_texts = []
+        for chunk in retrieved_chunks:
+            if hasattr(chunk, "text"):
+                chunk_texts.append(chunk.text)
+            elif isinstance(chunk, dict):
+                chunk_texts.append(chunk.get("text", ""))
+
         # 检查是否为 reject / retrieve_failed 路径
-        if not answer or result.get("intent") == "retrieve_failed":
+        if not answer or result.get("intent") == IntentEnum.RETRIEVE_FAILED:
             final_answer = answer or "抱歉，我没能找到相关的教材内容。"
             yield _build_sse_event("token", {
                 "type": "token",
@@ -206,6 +216,7 @@ async def _sse_event_generator(message: str, conversation_id: str):
             yield _build_sse_event("done", {
                 "type": "done",
                 "rewritten_query": rewritten_query,
+                "retrieved_contexts": chunk_texts,
             })
             # 保存 assistant 回答到 messages 表
             save_message(conversation_id, "assistant", final_answer)
@@ -231,6 +242,7 @@ async def _sse_event_generator(message: str, conversation_id: str):
         yield _build_sse_event("done", {
             "type": "done",
             "rewritten_query": rewritten_query,
+            "retrieved_contexts": chunk_texts,
         })
 
         # 保存 assistant 回答到 messages 表（含 citations）

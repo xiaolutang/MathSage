@@ -45,6 +45,7 @@ export interface SSECitationEvent {
 export interface SSEDoneEvent {
   type: 'done'
   rewritten_query: string
+  retrieved_contexts?: string[]
 }
 
 export interface SSEErrorEvent {

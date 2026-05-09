@@ -40,6 +40,7 @@ def mock_all_nodes():
         mock.patch("app.agent.graph.assess_node") as assess,
         mock.patch("app.agent.graph.intent_node") as intent,
         mock.patch("app.agent.graph.generate_node") as generate,
+        mock.patch("app.agent.graph.chitchat_node") as chitchat,
         mock.patch("app.agent.graph.reject_node") as reject,
     ):
         # 默认行为：各节点返回合理的状态更新
@@ -58,6 +59,11 @@ def mock_all_nodes():
             "answer": "mock answer",
             "citations": [],
         }
+        chitchat.return_value = {
+            "messages": [],
+            "answer": "mock chitchat",
+            "citations": [],
+        }
         reject.return_value = {
             "messages": [],
             "answer": "mock reject",
@@ -70,6 +76,7 @@ def mock_all_nodes():
             "assess": assess,
             "intent": intent,
             "generate": generate,
+            "chitchat": chitchat,
             "reject": reject,
         }
 
@@ -114,6 +121,7 @@ class TestGraphStructure:
             "assess",
             "intent",
             "generate",
+            "chitchat",
             "reject",
         }
         assert expected_nodes.issubset(node_names), (

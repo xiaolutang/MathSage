@@ -130,7 +130,7 @@ def mock_reranker():
 @pytest.fixture
 def mock_rewrite_llm():
     """Mock rewrite 节点中的 _call_llm。"""
-    with mock.patch("app.agent.nodes.rewrite._call_llm") as mock_llm:
+    with mock.patch("app.agent.nodes.rewrite.call_llm") as mock_llm:
         mock_llm.return_value = "导数的定义和几何意义"
         yield mock_llm
 

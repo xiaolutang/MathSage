@@ -52,14 +52,14 @@ class Settings(BaseSettings):
     NEWAPI_API_KEY: str
     NEWAPI_BASE_URL: str = "http://localhost:3000/v1"
     LLM_MODEL: str = "glm-5.1"
-    LLM_VISION_MODEL: str = "glm-4v"
     LLM_MAX_TOKENS: int = 4096
     LLM_TEMPERATURE: float = 0.7
 
     # ---- DashScope 配置 ----
     DASHSCOPE_API_KEY: str
-    EMBEDDING_MODEL: str = "text-embedding-v4"
-    EMBEDDING_DIMENSION: int = 1024
+    EMBEDDING_MODEL: str = "tongyi-embedding-vision-flash"
+    EMBEDDING_DIMENSION: int = 768
+    OCR_MODEL: str = "qwen3.5-omni-plus"
 
     # ---- Chroma 配置 ----
     CHROMA_PERSIST_DIR: str = str(_BACKEND_DIR / "data" / "chroma_db")

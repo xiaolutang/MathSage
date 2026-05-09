@@ -285,6 +285,7 @@ def _build_chunks_for_parent(
     parent_chapter_title: str,
     book: str,
     page: int,
+    section_index: int = 0,
     child_target_tokens: int = CHILD_TARGET_TOKENS,
     child_overlap_tokens: int = CHILD_OVERLAP_TOKENS,
 ) -> List[ChunkData]:
@@ -297,6 +298,7 @@ def _build_chunks_for_parent(
         parent_chapter_title: 所属章标题。
         book: 书名。
         page: 页码。
+        section_index: 同页内 section 的递增序号，用于 ID 唯一性。
         child_target_tokens: Child 目标 token 数。
         child_overlap_tokens: Child 之间 overlap token 数。
 
@@ -305,7 +307,7 @@ def _build_chunks_for_parent(
     """
     has_formula = is_formula_heavy_page(parent_text)
     section_id = parent_section_title.split()[0] if parent_section_title else ""
-    parent_chunk_id = f"{book}::{section_id}::parent"
+    parent_chunk_id = f"{book}::{section_id}::p{page}_s{section_index}::parent"
 
     parent_chunk = ChunkData(
         chunk_id=parent_chunk_id,
@@ -326,7 +328,7 @@ def _build_chunks_for_parent(
     children = _generate_child_chunks(
         text=parent_text,
         parent_chunk_id=parent_chunk_id,
-        chunk_id_prefix=f"{book}::{section_id}::child",
+        chunk_id_prefix=f"{book}::{section_id}::p{page}_s{section_index}::child",
         chapter=parent_chapter_title,
         section=parent_section_title,
         book=book,
@@ -359,7 +361,7 @@ def _build_chunks_for_whole_text(
     Returns:
         ChunkData 列表。
     """
-    parent_chunk_id = f"{book}::_root::parent"
+    parent_chunk_id = f"{book}::_root::p{page}::parent"
     has_formula = is_formula_heavy_page(text)
 
     parent_chunk = ChunkData(
@@ -381,7 +383,7 @@ def _build_chunks_for_whole_text(
     children = _generate_child_chunks(
         text=text,
         parent_chunk_id=parent_chunk_id,
-        chunk_id_prefix=f"{book}::_root::child",
+        chunk_id_prefix=f"{book}::_root::p{page}::child",
         chapter="",
         section="",
         book=book,
@@ -453,6 +455,7 @@ def chunk_math_text(
         )
 
     # 3. 遍历每个 Parent 章节
+    section_counter = 0
     for section in parent_sections:
         # 提取该章节的文本
         section_start = section.start_pos
@@ -472,10 +475,12 @@ def chunk_math_text(
             parent_chapter_title=chapter_title,
             book=book,
             page=page,
+            section_index=section_counter,
             child_target_tokens=child_target_tokens,
             child_overlap_tokens=child_overlap_tokens,
         )
         all_chunks.extend(chunks)
+        section_counter += 1
 
     # 处理不在任何 Parent 章节中的文本（章级导引文本等）
     # 这些文本位于章节之间但不在任何 level=2 小节内
@@ -504,7 +509,7 @@ def chunk_math_text(
 
         # 查找所属章
         chapter_title = _find_enclosing_chapter(start, boundaries)
-        chunk_id = f"{book}::_uncovered_{start}::parent"
+        chunk_id = f"{book}::_uncovered_p{page}_{start}::parent"
         has_formula = is_formula_heavy_page(segment_text)
 
         parent_chunk = ChunkData(

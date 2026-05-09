@@ -82,10 +82,10 @@ class TestIntentEnum:
         assert hasattr(IntentEnum, "OUT_OF_SCOPE")
 
     def test_intent_enum_count(self):
-        """IntentEnum 应恰好有 4 个成员。"""
+        """IntentEnum 应恰好有 6 个成员。"""
         from app.agent.state import IntentEnum
 
-        assert len(IntentEnum) == 4
+        assert len(IntentEnum) == 6
 
     def test_intent_enum_string_values(self):
         """IntentEnum 成员应有有意义的字符串值。"""

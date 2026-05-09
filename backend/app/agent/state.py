@@ -29,7 +29,9 @@ class IntentEnum(str, Enum):
     MATH_CONCEPT = "math_concept"  # 数学概念查询（定义、定理、公式）
     MATH_REASONING = "math_reasoning"  # 数学推理/证明（解题步骤、推导）
     MATH_IMAGE = "math_image"  # 数学图像/图形（函数图像、几何图形）
+    CHITCHAT = "chitchat"  # 问候/能力询问/闲聊（非知识性交互）
     OUT_OF_SCOPE = "out_of_scope"  # 超出范围（非数学相关问题）
+    RETRIEVE_FAILED = "retrieve_failed"  # 检索失败（重试耗尽）
 
 
 class Citation(BaseModel):
@@ -105,3 +107,119 @@ def default_agent_state(query: str = "") -> dict[str, Any]:
         "answer": "",
         "citations": [],
     }
+
+
+# ---------------------------------------------------------------------------
+# 共享工具函数（从 AgentState 中提取常用信息的权威来源）
+# ---------------------------------------------------------------------------
+
+
+def extract_query(state: dict[str, Any]) -> str:
+    """从 AgentState 中提取用户当前查询文本。
+
+    优先使用 original_query，回退到 messages 中最后一条 HumanMessage。
+
+    Args:
+        state: AgentState 字典。
+
+    Returns:
+        用户查询文本。
+    """
+    query: str = state.get("original_query", "")
+    if query and query.strip():
+        return query.strip()
+
+    messages: list[BaseMessage] = state.get("messages", [])
+    for msg in reversed(messages):
+        if msg.type == "human" and msg.content and msg.content.strip():
+            return msg.content.strip()
+
+    return ""
+
+
+def format_chunks(chunks: list, empty_fallback: str = "") -> str:
+    """将检索到的文档片段格式化为编号文本。
+
+    支持 dict、RerankResult 对象等多种格式。
+
+    Args:
+        chunks: 检索到的文档片段列表。
+        empty_fallback: 空列表时的返回文本。
+
+    Returns:
+        格式化后的文本，每个片段带编号。
+    """
+    if not chunks:
+        return empty_fallback
+
+    lines = []
+    for i, chunk in enumerate(chunks, 1):
+        if isinstance(chunk, dict):
+            text = chunk.get("text", chunk.get("content", str(chunk)))
+        elif hasattr(chunk, "text"):
+            text = getattr(chunk, "text", str(chunk))
+        else:
+            text = str(chunk)
+        lines.append(f"[{i}] {text}")
+
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# 对话历史工具函数
+# ---------------------------------------------------------------------------
+
+
+def extract_history(
+    messages: list[BaseMessage],
+    max_turns: int = 10,
+) -> list[BaseMessage]:
+    """从消息列表中提取对话历史（排除最后一条当前 query）。
+
+    取 messages[:-1] 中最近的 max_turns 轮（每轮 2 条消息）。
+
+    Args:
+        messages: 完整消息列表，最后一条为当前用户查询。
+        max_turns: 最大保留对话轮数。
+
+    Returns:
+        对话历史消息列表，按时间顺序排列。
+    """
+    if len(messages) <= 1:
+        return []
+
+    history = messages[:-1]
+
+    max_messages = max_turns * 2
+    if len(history) > max_messages:
+        history = history[-max_messages:]
+
+    return history
+
+
+def format_history(
+    messages: list[BaseMessage],
+    human_label: str = "用户",
+    ai_label: str = "助手",
+) -> str:
+    """将消息列表格式化为带标签的对话文本。
+
+    Args:
+        messages: 消息列表。
+        human_label: 人类消息的标签。
+        ai_label: AI 消息的标签。
+
+    Returns:
+        格式化后的对话文本。
+    """
+    if not messages:
+        return ""
+
+    lines = []
+    for msg in messages:
+        if msg.type == "human":
+            lines.append(f"{human_label}：{msg.content}")
+        elif msg.type == "ai":
+            lines.append(f"{ai_label}：{msg.content}")
+
+    return "\n".join(lines)
