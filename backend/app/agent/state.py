@@ -34,6 +34,14 @@ class IntentEnum(str, Enum):
     RETRIEVE_FAILED = "retrieve_failed"  # 检索失败（重试耗尽）
 
 
+# 拒绝回答消息（供 reject_node 和 intent_node 追问检测共享）
+REJECT_MESSAGE = (
+    "抱歉，我是一个高中数学教材 AI 助教，只能回答高中数学相关的问题，"
+    "包括代数、几何、三角函数、概率统计、微积分基础等。\n\n"
+    "如果您有数学方面的问题，欢迎随时提问！"
+)
+
+
 class Citation(BaseModel):
     """引用信息数据模型。
 
@@ -154,15 +162,42 @@ def format_chunks(chunks: list, empty_fallback: str = "") -> str:
 
     lines = []
     for i, chunk in enumerate(chunks, 1):
-        if isinstance(chunk, dict):
-            text = chunk.get("text", chunk.get("content", str(chunk)))
-        elif hasattr(chunk, "text"):
-            text = getattr(chunk, "text", str(chunk))
-        else:
-            text = str(chunk)
+        text = extract_chunk_text(chunk)
         lines.append(f"[{i}] {text}")
 
     return "\n".join(lines)
+
+
+def extract_chunk_text(chunk: Any) -> str:
+    """从单个 chunk 中提取文本内容。
+
+    支持 dict、有 text 属性的对象等多种格式。
+
+    Args:
+        chunk: 单个文档片段。
+
+    Returns:
+        提取到的文本内容。
+    """
+    if isinstance(chunk, dict):
+        return chunk.get("text", chunk.get("content", str(chunk)))
+    if hasattr(chunk, "text"):
+        return getattr(chunk, "text", str(chunk))
+    return str(chunk)
+
+
+def extract_chunk_texts(chunks: list) -> list[str]:
+    """从文档片段列表中提取纯文本列表。
+
+    用于 SSE 推送 retrieved_contexts，不附加编号格式。
+
+    Args:
+        chunks: 检索到的文档片段列表。
+
+    Returns:
+        文本内容列表。
+    """
+    return [extract_chunk_text(chunk) for chunk in chunks]
 
 
 # ---------------------------------------------------------------------------
@@ -195,6 +230,27 @@ def extract_history(
         history = history[-max_messages:]
 
     return history
+
+
+def extract_and_format_history(
+    messages: list[BaseMessage],
+    max_turns: int = 10,
+    human_label: str = "用户",
+    ai_label: str = "助手",
+) -> str:
+    """提取对话历史并格式化为带标签的文本（组合 extract_history + format_history）。
+
+    Args:
+        messages: 完整消息列表，最后一条为当前用户查询。
+        max_turns: 最大保留对话轮数。
+        human_label: 人类消息的标签。
+        ai_label: AI 消息的标签。
+
+    Returns:
+        格式化后的对话文本。
+    """
+    history = extract_history(messages, max_turns=max_turns)
+    return format_history(history, human_label=human_label, ai_label=ai_label)
 
 
 def format_history(

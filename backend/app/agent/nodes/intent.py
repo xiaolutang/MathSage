@@ -26,16 +26,86 @@ from typing import Any
 
 from langchain_core.messages import BaseMessage
 
-from app.agent.llm import call_llm as _call_llm
-from app.agent.nodes.chitchat import is_chitchat
+from app.agent.llm import call_llm
+from app.agent.nodes.chitchat import (
+    get_preset_responses,
+    is_chitchat,
+)
 from app.agent.prompts.intent import intent_prompt
-from app.agent.state import IntentEnum, extract_query, format_chunks
+from app.agent.state import IntentEnum, REJECT_MESSAGE, extract_and_format_history, extract_query, format_chunks
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 # 默认降级意图
 _FALLBACK_INTENT = IntentEnum.OUT_OF_SCOPE
+
+# ---------------------------------------------------------------------------
+# Layer 1: 基于规则的追问检测（硬保证，不依赖 LLM）
+# ---------------------------------------------------------------------------
+
+# 预设回复完整文本（通过公共接口获取，不依赖私有常量）
+_PRESET_RESPONSES = tuple(get_preset_responses()) + (REJECT_MESSAGE,)
+
+# 追问指示词正则（匹配对前文对话的引用、确认、延续）
+_FOLLOW_UP_RE = re.compile(
+    r"(?:"
+    r"确认|确定|对吗|对不对|正确吗|真的吗|没错吧"
+    r"|你(的答案|说的|前面|之前|刚才|上次|给|上面|刚刚)"
+    r"|我问了|我前面|我之前|我刚才"
+    r"|继续|再说|展开|详细|再解释|举个?例子?|补充|更多"
+    r"|还有(没有|别的|其他)"
+    r"|它(是|有|叫什么)|这(个|些)(是|有|叫什么|指)|那(个|些)(是|有|叫什么|指)"
+    r")",
+)
+
+
+def _is_preset_ai_response(content: str) -> bool:
+    """判断 AI 消息是否为预设回复（chitchat / reject）。
+
+    检查 content 是否包含预设文本，或 content 是否为预设文本的前缀子串。
+    双向匹配确保生产场景（完整预设文本）和测试场景（缩短版文本）都能正确识别。
+    """
+    return any(
+        preset in content or content in preset
+        for preset in _PRESET_RESPONSES
+    )
+
+
+def _has_recent_math_discussion(messages: list[BaseMessage]) -> bool:
+    """检查消息历史中是否存在最近的数学讨论。
+
+    条件：最近一条 AI 消息不是预设回复（即来自 generate 节点）。
+    """
+    for msg in reversed(messages):
+        if msg.type == "ai":
+            content = getattr(msg, "content", "")
+            if content and not _is_preset_ai_response(content):
+                return True
+            break  # 只看最近一条 AI 消息
+    return False
+
+
+def is_follow_up(query: str, messages: list[BaseMessage]) -> bool:
+    """基于规则的追问检测（Layer 1）。
+
+    同时满足三个条件才判定为追问：
+    1. 有对话历史（至少 2 条消息 = 1 轮对话）
+    2. 最近一轮 AI 回复是数学内容（非 chitchat / reject 预设回复）
+    3. 当前查询包含追问指示词（引用前文、确认、延续等）
+
+    Args:
+        query: 当前用户查询。
+        messages: 累积的对话消息列表。
+
+    Returns:
+        True 表示当前查询是对数学讨论的追问。
+    """
+    if len(messages) < 2:
+        return False
+    if not _has_recent_math_discussion(messages):
+        return False
+    return bool(_FOLLOW_UP_RE.search(query))
 
 # 正则模式：从 LLM 响应中提取 intent 值（JSON 格式）
 _INTENT_JSON_PATTERN = re.compile(
@@ -197,24 +267,30 @@ def intent_node(state: dict[str, Any]) -> dict[str, Any]:
             "intent_confidence": 0.0,
         }
 
-    # 预检：问候/能力询问直接归为 chitchat，不调用 LLM
-    if is_chitchat(query):
-        logger.info("预检命中 chitchat: query='%s'", query[:50])
+    # Layer 1: 基于规则的追问检测已在 route_after_start 执行过
+    # is_chitchat 也已在 route_after_start 预检过，此处不需要重复检查
+    # 直接进入 Layer 2: LLM 意图分类
+    messages: list[BaseMessage] = state.get("messages", [])
+    if is_follow_up(query, messages):
+        logger.info("追问检测命中: query='%s'，直接归为 math_concept", query[:50])
         return {
-            "intent": IntentEnum.CHITCHAT,
-            "intent_confidence": 0.95,
+            "intent": IntentEnum.MATH_CONCEPT,
+            "intent_confidence": 0.9,
         }
 
-    # 从 state 中提取检索结果作为辅助信息
+    # Layer 2: 从 state 中提取检索结果和对话历史，传给 LLM
     chunks: list = state.get("retrieved_chunks", [])
     chunks_text = format_chunks(chunks)
+    history_text = extract_and_format_history(
+        messages, max_turns=settings.MAX_HISTORY_TURNS, human_label="学生", ai_label="助教",
+    )
 
     # 构建 prompt
-    prompt = intent_prompt(query=query, chunks=chunks_text)
+    prompt = intent_prompt(query=query, chunks=chunks_text, history=history_text)
 
     # 调用 LLM
     try:
-        raw_response = _call_llm(prompt, temperature=0.1, max_tokens=256)
+        raw_response = call_llm(prompt, temperature=0.1, max_tokens=256)
         if not raw_response:
             logger.warning("LLM 返回空响应，降级为 OUT_OF_SCOPE")
             return {

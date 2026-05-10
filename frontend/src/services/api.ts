@@ -1,7 +1,7 @@
 // API service layer
 import type { SSEEvent } from '../types'
 
-export const API_BASE = import.meta.env.PROD ? '/rag/api' : '/api'
+export const API_BASE = import.meta.env.BASE_URL.replace(/\/$/, '') + '/api'
 
 export async function fetchJSON<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
@@ -78,7 +78,6 @@ export function sendChatMessage(
   const body = JSON.stringify({
     message,
     conversation_id: conversationId,
-    stream: true,
   })
 
   fetch(`${API_BASE}/chat`, {
@@ -118,6 +117,14 @@ export function sendChatMessage(
         buffer = remaining
 
         for (const event of events) {
+          onEvent(event)
+        }
+      }
+
+      // Flush remaining buffer after stream ends (last SSE event may not end with \n)
+      if (buffer.trim()) {
+        const { events: finalEvents } = parseSSELines(buffer + '\n')
+        for (const event of finalEvents) {
           onEvent(event)
         }
       }

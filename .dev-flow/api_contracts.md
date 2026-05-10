@@ -4,10 +4,12 @@
 
 | CONTRACT-ID | 行号 | 相关任务 |
 |-------------|------|---------|
-| CONTRACT-001 | L14-L60 | B025, F002, F005 |
-| CONTRACT-002 | L62-L100 | B026, F006 |
-| CONTRACT-003 | L102-L125 | B027 |
-| CONTRACT-004 | L127-L155 | B032, F007 |
+| CONTRACT-001 | L16-L68 | B025, F002, F005, B037, B040 |
+| CONTRACT-002 | L70-L140 | B026, F006 |
+| CONTRACT-003 | L142-L165 | B027 |
+| CONTRACT-004 | L167-L190 | B032, F007 |
+
+> **R002 架构优化说明**：B037（DTO 解耦）、B038（lifespan 注入）、B040（SSE 真流式）均为内部重构，不改变外部 API 契约。CONTRACT-001 的 SSE 协议格式（token/citation/done/error 事件）不变，仅后端推送方式从伪流式改为真流式。
 
 ---
 
@@ -21,7 +23,7 @@
 | Method | POST |
 | Path | /api/chat |
 | Auth | None |
-| Related Tasks | B025, F002, F005 |
+| Related Tasks | B025, F002, F005, B037, B040 |
 
 #### Request
 
@@ -128,6 +130,28 @@ data: {"type": "error", "message": "Agent 处理失败，请重试", "code": "AG
   ]
 }
 ```
+
+### 删除会话
+
+| Method | DELETE |
+| Path | /api/conversations/{id} |
+| Related Tasks | B026 |
+
+> 删除会话元数据、所有消息，并清理 LangGraph checkpoint（SqliteSaver 中的状态记录）。
+
+#### Response 200
+
+```json
+{
+  "status": "deleted"
+}
+```
+
+#### Errors
+
+| Code | Meaning |
+|------|---------|
+| 404 | 会话不存在 |
 
 ---
 

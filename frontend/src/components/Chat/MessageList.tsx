@@ -17,10 +17,15 @@ export function MessageList({
   onViewImage?: (citation: Citation) => void
 }) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const prevMessageCountRef = useRef(messages.length)
 
-  // Auto-scroll to bottom when messages change or content updates
+  // Auto-scroll: smooth when new messages arrive, instant during streaming
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const isNewMessage = messages.length !== prevMessageCountRef.current
+    prevMessageCountRef.current = messages.length
+    messagesEndRef.current?.scrollIntoView({
+      behavior: isNewMessage ? 'smooth' : 'instant',
+    })
   }, [messages])
 
   const showTyping =

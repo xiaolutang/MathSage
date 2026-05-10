@@ -1,7 +1,4 @@
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
 import type { Citation, Message } from '../../types'
-import { CodeBlock } from './CodeBlock'
 import { CitationList } from './CitationCard'
 import MathRenderer from '../Math/MathRenderer'
 
@@ -21,7 +18,7 @@ interface MessageItemProps {
  *
  * User messages appear right-aligned with blue background.
  * Assistant messages appear left-aligned with white background, supporting
- * Markdown rendering, LaTeX math formulas via MathJax, and citation cards.
+ * Markdown rendering and LaTeX math via KaTeX (remark-math + rehype-katex).
  */
 export function MessageItem({ message, onViewImage }: MessageItemProps) {
   const isUser = message.role === 'user'
@@ -42,36 +39,7 @@ export function MessageItem({ message, onViewImage }: MessageItemProps) {
           </p>
         ) : (
           <div className="prose prose-sm max-w-none prose-headings:mt-3 prose-headings:mb-1.5 prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-0">
-            <MathRenderer>
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  code({ className, children, ...props }) {
-                    const match = /language-(\w+)/.exec(className || '')
-                    const isInline = !match && !className
-                    if (isInline) {
-                      return (
-                        <code
-                          className={`px-1.5 py-0.5 rounded text-xs font-mono ${
-                            isUser ? 'bg-blue-500' : 'bg-gray-100 text-gray-800'
-                          }`}
-                          {...props}
-                        >
-                          {children}
-                        </code>
-                      )
-                    }
-                    return (
-                      <CodeBlock language={match?.[1]}>
-                        {String(children).replace(/\n$/, '')}
-                      </CodeBlock>
-                    )
-                  },
-                }}
-              >
-                {message.content}
-              </ReactMarkdown>
-            </MathRenderer>
+            <MathRenderer raw={message.content} />
           </div>
         )}
 

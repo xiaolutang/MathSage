@@ -592,3 +592,145 @@ def evaluate_decisions(
             "formulas_detected": formula_found,
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# Level 4: 多轮对话 / 追问检测评估
+# ---------------------------------------------------------------------------
+
+
+def load_followup_dataset(dataset_path: Path) -> list[dict[str, Any]]:
+    """加载 followup_dataset.json 多轮对话评估数据集。
+
+    Args:
+        dataset_path: followup_dataset.json 文件路径
+
+    Returns:
+        多轮对话测试用例列表
+    """
+    dataset_path = Path(dataset_path)
+    if not dataset_path.exists():
+        raise FileNotFoundError(f"追问数据集文件不存在: {dataset_path}")
+
+    with open(dataset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    logger.info("加载追问数据集 %s，共 %d 条", dataset_path, len(data))
+    return data
+
+
+def evaluate_followup(
+    followup_data: list[dict[str, Any]],
+    graph: Any,
+) -> dict[str, Any]:
+    """Level 4 多轮对话 / 追问检测评估。
+
+    对每个测试用例：
+    1. 先将 conversation 中的历史消息依次输入图，建立对话上下文
+    2. 再输入 follow_up_query，检查意图分类和路由是否正确
+
+    评估指标：
+    - follow_up_detection_accuracy: 追问被正确识别为数学意图的比例
+    - routing_accuracy: 追问被正确路由到 generate 的比例
+    - layer1_hit_rate: Layer1 规则检测命中的比例（仅 should_bypass_llm=true 的用例）
+
+    Args:
+        followup_data: followup_dataset 数据列表
+        graph: 编译后的 LangGraph 图实例
+
+    Returns:
+        包含 accuracy、per_case 详情的字典
+    """
+    from langchain_core.messages import AIMessage, HumanMessage
+
+    total = len(followup_data)
+    intent_correct = 0
+    routing_correct = 0
+    layer1_hit = 0
+    layer1_eligible = 0
+    per_case = []
+
+    for case in followup_data:
+        case_id = case["id"]
+        conversation = case["conversation"]
+        follow_up = case["follow_up_query"]
+        expected_intent = case["expected_intent"]
+        expected_routing = case["expected_routing"]
+        should_bypass = case.get("should_bypass_llm", False)
+
+        # 为每个用例生成唯一 thread_id
+        thread_id = f"eval_followup_{case_id}"
+        config = {"configurable": {"thread_id": thread_id}}
+
+        # Step 1: 回放历史对话，建立上下文
+        for i in range(0, len(conversation), 2):
+            if i + 1 < len(conversation):
+                user_msg = conversation[i]["content"]
+                ai_msg = conversation[i + 1]["content"]
+
+                # 输入用户消息
+                state_input = {"messages": [HumanMessage(content=user_msg)]}
+                try:
+                    graph.invoke(state_input, config)
+                except Exception as e:
+                    logger.warning("回放历史失败 %s turn %d: %s", case_id, i // 2, e)
+
+        # Step 2: 输入追问，检查结果
+        follow_up_state = {"messages": [HumanMessage(content=follow_up)]}
+        try:
+            result = graph.invoke(follow_up_state, config)
+            predicted_intent = result.get("intent")
+            predicted_intent_value = predicted_intent.value if hasattr(predicted_intent, "value") else str(predicted_intent)
+            answer = result.get("answer", "")
+
+            # 判断实际路由
+            if predicted_intent_value in ("math_concept", "math_reasoning", "math_image"):
+                actual_routing = "generate"
+            elif predicted_intent_value == "chitchat":
+                actual_routing = "chitchat"
+            elif predicted_intent_value in ("out_of_scope", "retrieve_failed"):
+                actual_routing = "reject"
+            else:
+                actual_routing = "unknown"
+
+        except Exception as e:
+            logger.error("追问评估失败 %s: %s", case_id, e)
+            predicted_intent_value = "error"
+            actual_routing = "error"
+            answer = ""
+
+        intent_ok = predicted_intent_value == expected_intent
+        routing_ok = actual_routing == expected_routing
+
+        if intent_ok:
+            intent_correct += 1
+        if routing_ok:
+            routing_correct += 1
+        if should_bypass:
+            layer1_eligible += 1
+
+        per_case.append({
+            "id": case_id,
+            "category": case["category"],
+            "follow_up_query": follow_up,
+            "expected_intent": expected_intent,
+            "predicted_intent": predicted_intent_value,
+            "intent_correct": intent_ok,
+            "expected_routing": expected_routing,
+            "actual_routing": actual_routing,
+            "routing_correct": routing_ok,
+            "should_bypass_llm": should_bypass,
+            "answer_preview": answer[:100] if answer else "",
+        })
+
+    return {
+        "total_cases": total,
+        "intent_accuracy": round(intent_correct / total, 4) if total > 0 else 0.0,
+        "routing_accuracy": round(routing_correct / total, 4) if total > 0 else 0.0,
+        "layer1_eligible_count": layer1_eligible,
+        "per_case": per_case,
+        "summary": {
+            "follow_up_positive_cases": sum(1 for c in followup_data if not c["category"].startswith("negative")),
+            "negative_cases": sum(1 for c in followup_data if c["category"].startswith("negative")),
+        },
+    }

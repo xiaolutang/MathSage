@@ -14,14 +14,15 @@ INTENT_CATEGORIES = {
 }
 
 
-def intent_prompt(query: str, chunks: str) -> str:
+def intent_prompt(query: str, chunks: str, history: str = "") -> str:
     """生成 Intent Prompt。
 
-    根据用户查询和检索到的内容，判断查询的意图类别。
+    根据用户查询、对话历史和检索到的内容，判断查询的意图类别。
 
     Args:
         query: 用户查询文本。
         chunks: 检索到的文档片段（可选，用于辅助判断）。
+        history: 对话历史文本（可选，用于理解追问语境）。
 
     Returns:
         格式化后的 Intent Prompt 字符串。
@@ -38,7 +39,16 @@ def intent_prompt(query: str, chunks: str) -> str:
 
 {chunks}"""
 
-    prompt = f"""你是一个意图分类器。请根据用户查询判断其意图类别。
+    history_section = ""
+    if history.strip():
+        history_section = f"""
+## 对话历史（重要上下文）
+
+{history}
+
+**注意**：如果对话历史中包含数学讨论，用户当前查询是对之前回答的追问、质疑、补充说明或要求展开（如"确认一下""再详细说说""你确定吗""举个例子"等），应归为 math_concept 或 math_reasoning，而不是 chitchat 或 out_of_scope。"""
+
+    prompt = f"""你是一个意图分类器。请根据用户查询和上下文判断其意图类别。
 
 ## 意图类别
 
@@ -47,7 +57,14 @@ def intent_prompt(query: str, chunks: str) -> str:
 ## 用户查询
 
 {query}
-{chunks_section}
+{chunks_section}{history_section}
+
+## 分类规则（优先级从高到低）
+
+1. **追问识别**：如果对话历史中有数学讨论，且当前查询是对之前回答的追问、确认、补充要求，应归为对应的数学意图（math_concept / math_reasoning / math_image）。
+2. **独立判断**：如果没有对话历史，或当前查询与历史讨论无关，则仅根据查询本身判断。
+3. **chitchat 仅限问候**：只有问候语（你好、hi 等）和能力/身份询问（你是谁、你能做什么等）才归为 chitchat。
+4. **out_of_scope 仅限无关话题**：只有明确与高中数学无关的话题才归为 out_of_scope。
 
 ## 输出要求
 

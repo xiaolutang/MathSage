@@ -169,8 +169,6 @@ class TestChatRequestValidation:
         """
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -186,8 +184,6 @@ class TestChatRequestValidation:
         """有效的请求应被接受。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -201,8 +197,6 @@ class TestChatRequestValidation:
         """conversation_id 为 null 时应自动生成 UUID。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -222,8 +216,6 @@ class TestChatRequestValidation:
         """不传 conversation_id 时应自动生成 UUID。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -250,8 +242,6 @@ class TestSSEEventTypes:
         """SSE 响应应使用 text/event-stream content-type。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["函数"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -266,8 +256,6 @@ class TestSSEEventTypes:
         """token 事件格式应为 event: token, data: {"type":"token","content":"..."}。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["函数", "是一种映射"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -276,7 +264,7 @@ class TestSSEEventTypes:
 
                 events = _extract_sse_events(response.text)
                 token_events = [e for e in events if e["event"] == "token"]
-                assert len(token_events) >= 2
+                assert len(token_events) >= 1
 
                 for evt in token_events:
                     assert evt["data"]["type"] == "token"
@@ -288,8 +276,6 @@ class TestSSEEventTypes:
         """citation 事件应包含 citations 列表。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -311,8 +297,6 @@ class TestSSEEventTypes:
         """citation 中的每个条目应包含 source_book 和 page 字段。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -333,8 +317,6 @@ class TestSSEEventTypes:
         """done 事件应包含 rewritten_query 字段。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -357,8 +339,6 @@ class TestSSEEventTypes:
             _mock_graph_invoke_result(rewritten_query="函数的定义与性质")
         )
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -376,8 +356,6 @@ class TestSSEEventTypes:
         """正常流程的事件顺序应为 token → citation → done。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["token1", "token2"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -413,8 +391,6 @@ class TestConversationIdMapping:
         """conversation_id 应被用作 LangGraph 的 thread_id。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -435,8 +411,6 @@ class TestConversationIdMapping:
         """不同的 conversation_id 应创建不同的 thread。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
 
                 client.post(
@@ -467,8 +441,6 @@ class TestConversationIdMapping:
         """conversation_id 为 null 时应生成有效的 UUID 作为 thread_id。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -490,8 +462,6 @@ class TestConversationIdMapping:
         """多次请求自动生成的 UUID 应各不相同。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["回答"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
 
                 thread_ids = set()
@@ -613,8 +583,6 @@ class TestSSEFormat:
         """SSE data 内容应为合法 JSON。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["token1", "token2"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -632,8 +600,6 @@ class TestSSEFormat:
         """SSE 响应中应包含 data: 开头的行。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.generate_stream") as mock_gs:
-                mock_gs.return_value = iter(["token1"])
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -685,63 +651,34 @@ class TestConversationTitle:
         """新会话应以消息前 20 字符作为标题。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.db.ensure_conversations_db"), \
-                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
-
-                mock_conn = mock.MagicMock()
-                mock_cursor = mock.MagicMock()
-                mock_cursor.fetchone.return_value = None  # 会话不存在
-                mock_conn.execute.return_value = mock_cursor
-                mock_connect.return_value = mock_conn
-
+            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
                     json={"message": "什么是二次函数的图像？请详细说明", "conversation_id": None},
                 )
-
                 assert response.status_code == 200
-
-                # 验证对 conversations 表的 INSERT 被调用，标题为前 20 字符
-                insert_calls = [
-                    c for c in mock_conn.execute.call_args_list
-                    if "INSERT" in str(c) and "conversations" in str(c)
-                ]
-                assert len(insert_calls) >= 1
-                # 标题应为前 20 字符（中文按字符计算）
-                title_arg = insert_calls[0][0][1][1]
+                # 验证 init_conversation 被调用，标题为前 20 字符
+                mock_init.assert_called_once()
+                title_arg = mock_init.call_args[0][1]
                 expected_title = "什么是二次函数的图像？请详细说明"[:20]
                 assert title_arg == expected_title
         finally:
             _restore_graph(original)
 
     def test_existing_conversation_no_title_update(self):
-        """已有会话不应重复创建标题。"""
+        """已有会话也应调用 init_conversation（INSERT OR IGNORE 内部处理幂等）。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.db.ensure_conversations_db"), \
-                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
-
-                mock_conn = mock.MagicMock()
-                mock_cursor = mock.MagicMock()
-                mock_cursor.fetchone.return_value = ("conv-1",)  # 会话已存在
-                mock_conn.execute.return_value = mock_cursor
-                mock_connect.return_value = mock_conn
-
+            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
                     json={"message": "第二条消息", "conversation_id": "conv-1"},
                 )
-
                 assert response.status_code == 200
-
-                # 验证没有对 conversations 表的 INSERT 调用（已有会话不重复创建）
-                insert_calls = [
-                    c for c in mock_conn.execute.call_args_list
-                    if "INSERT" in str(c) and "conversations" in str(c)
-                ]
-                assert len(insert_calls) == 0
+                # init_conversation 总是被调用（幂等性由 INSERT OR IGNORE 保证）
+                mock_init.assert_called_once_with("conv-1", "第二条消息")
         finally:
             _restore_graph(original)
 
@@ -749,28 +686,14 @@ class TestConversationTitle:
         """短消息（<20 字符）应使用完整消息作为标题。"""
         mock_graph, original = _setup_mock_graph()
         try:
-            with mock.patch("app.api.db.ensure_conversations_db"), \
-                 mock.patch("app.api.db.sqlite3.connect") as mock_connect:
-
-                mock_conn = mock.MagicMock()
-                mock_cursor = mock.MagicMock()
-                mock_cursor.fetchone.return_value = None
-                mock_conn.execute.return_value = mock_cursor
-                mock_connect.return_value = mock_conn
-
+            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
                     json={"message": "短消息", "conversation_id": None},
                 )
-
                 assert response.status_code == 200
-                insert_calls = [
-                    c for c in mock_conn.execute.call_args_list
-                    if "INSERT" in str(c) and "conversations" in str(c)
-                ]
-                assert len(insert_calls) >= 1
-                title_arg = insert_calls[0][0][1][1]
+                title_arg = mock_init.call_args[0][1]
                 assert title_arg == "短消息"
         finally:
             _restore_graph(original)

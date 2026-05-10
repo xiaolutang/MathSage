@@ -1,5 +1,5 @@
 """
-generate_node, generate_stream 和 reject_node 单元测试。
+generate_node 和 reject_node 单元测试。
 
 测试覆盖：
 1. 正常 4 通道 prompt 组装（system / context / history / query）
@@ -9,7 +9,6 @@ generate_node, generate_stream 和 reject_node 单元测试。
 5. reject_node 输出固定拒绝消息
 6. 输出更新 AgentState（messages、answer、citations）
 7. RerankResult 真实数据格式（metadata dict 嵌套结构）
-8. 流式生成 generate_stream
 """
 
 import sys
@@ -68,7 +67,7 @@ def _make_state_with_chunks(
 class TestGenerateNodePromptAssembly:
     """4 通道 prompt 组装测试。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_contains_system_content(self, mock_llm):
         """prompt 应包含系统角色定义内容。"""
         from app.agent.nodes.generate import generate_node
@@ -83,7 +82,7 @@ class TestGenerateNodePromptAssembly:
         prompt_text = call_args[0][0]
         assert "高中数学教材 AI 助教" in prompt_text
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_contains_retrieved_context(self, mock_llm):
         """prompt 应包含检索到的教材内容。"""
         from app.agent.nodes.generate import generate_node
@@ -98,7 +97,7 @@ class TestGenerateNodePromptAssembly:
         assert "导数是函数在某一点处的瞬时变化率" in prompt_text
         assert "$(x^n)' = nx^{n-1}$" in prompt_text
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_contains_current_query(self, mock_llm):
         """prompt 应包含当前用户查询。"""
         from app.agent.nodes.generate import generate_node
@@ -112,7 +111,7 @@ class TestGenerateNodePromptAssembly:
         prompt_text = call_args[0][0]
         assert "什么是导数？" in prompt_text
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_contains_conversation_history(self, mock_llm):
         """prompt 应包含对话历史（最近 10 轮）。"""
         from app.agent.nodes.generate import generate_node
@@ -131,7 +130,7 @@ class TestGenerateNodePromptAssembly:
         assert "什么是函数？" in prompt_text
         assert "函数是一种映射关系。" in prompt_text
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_history_truncated_to_last_10_turns(self, mock_llm):
         """对话历史应截断为最近 10 轮。"""
         from app.agent.nodes.generate import generate_node
@@ -155,7 +154,7 @@ class TestGenerateNodePromptAssembly:
         # 早期历史应被截断（第 0-4 轮不应该全部存在）
         assert "问题0" not in prompt_text
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_prompt_no_history_section(self, mock_llm):
         """无对话历史时，prompt 中应显示"暂无历史记录"。"""
         from app.agent.nodes.generate import generate_node
@@ -173,7 +172,7 @@ class TestGenerateNodePromptAssembly:
 class TestGenerateNodeCitationExtraction:
     """引用信息提取测试。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_citations_extracted_from_chunks(self, mock_llm):
         """应从 retrieved_chunks 提取 citation 信息。"""
         from app.agent.nodes.generate import generate_node
@@ -195,7 +194,7 @@ class TestGenerateNodeCitationExtraction:
         assert citations[0].page == 45
         assert citations[0].chunk_type == "text"
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_citations_empty_when_no_chunks(self, mock_llm):
         """无检索结果时 citations 应为空列表。"""
         from app.agent.nodes.generate import generate_node
@@ -207,7 +206,7 @@ class TestGenerateNodeCitationExtraction:
 
         assert result["citations"] == []
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_citation_preview_field(self, mock_llm):
         """citation 的 preview 字段应包含 chunk 的文本预览。"""
         from app.agent.nodes.generate import generate_node
@@ -223,7 +222,7 @@ class TestGenerateNodeCitationExtraction:
 class TestGenerateNodeLLMFailure:
     """LLM 调用异常时的降级策略。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_llm_exception_returns_friendly_error(self, mock_llm):
         """LLM 调用异常时应返回友好的错误消息。"""
         from app.agent.nodes.generate import generate_node
@@ -236,7 +235,7 @@ class TestGenerateNodeLLMFailure:
         assert "answer" in result
         assert "抱歉" in result["answer"] or "错误" in result["answer"] or "无法" in result["answer"]
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_llm_timeout_returns_friendly_error(self, mock_llm):
         """LLM 超时时应返回友好的错误消息。"""
         from app.agent.nodes.generate import generate_node
@@ -249,7 +248,7 @@ class TestGenerateNodeLLMFailure:
         assert "answer" in result
         assert len(result["answer"]) > 0
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_llm_connection_error_returns_friendly_error(self, mock_llm):
         """LLM 连接错误时应返回友好的错误消息。"""
         from app.agent.nodes.generate import generate_node
@@ -266,7 +265,7 @@ class TestGenerateNodeLLMFailure:
 class TestGenerateNodeEmptyContext:
     """空检索结果时的回答测试。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_empty_chunks_still_calls_llm(self, mock_llm):
         """空检索结果时仍应调用 LLM 生成回答（由 LLM 自行判断内容不足）。"""
         from app.agent.nodes.generate import generate_node
@@ -279,7 +278,7 @@ class TestGenerateNodeEmptyContext:
         mock_llm.assert_called_once()
         assert "answer" in result
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_empty_chunks_no_citations(self, mock_llm):
         """空检索结果时不应有引用。"""
         from app.agent.nodes.generate import generate_node
@@ -295,7 +294,7 @@ class TestGenerateNodeEmptyContext:
 class TestGenerateNodeOutputFormat:
     """输出格式验证。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_output_is_dict(self, mock_llm):
         """输出应为 dict 类型。"""
         from app.agent.nodes.generate import generate_node
@@ -307,7 +306,7 @@ class TestGenerateNodeOutputFormat:
 
         assert isinstance(result, dict)
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_output_has_required_fields(self, mock_llm):
         """输出应包含 messages、answer、citations 字段。"""
         from app.agent.nodes.generate import generate_node
@@ -321,7 +320,7 @@ class TestGenerateNodeOutputFormat:
         assert "answer" in result
         assert "citations" in result
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_messages_contains_ai_reply(self, mock_llm):
         """messages 字段应追加 AI 回复。"""
         from app.agent.nodes.generate import generate_node
@@ -335,7 +334,7 @@ class TestGenerateNodeOutputFormat:
         assert isinstance(result["messages"][0], AIMessage)
         assert result["messages"][0].content == "导数是瞬时变化率。"
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_answer_matches_llm_response(self, mock_llm):
         """answer 字段应等于 LLM 返回的文本。"""
         from app.agent.nodes.generate import generate_node
@@ -348,7 +347,7 @@ class TestGenerateNodeOutputFormat:
 
         assert result["answer"] == expected_answer
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_markdown_latex_in_response(self, mock_llm):
         """LLM 响应中的 Markdown 和 LaTeX 格式应原样保留。"""
         from app.agent.nodes.generate import generate_node
@@ -367,7 +366,7 @@ class TestGenerateNodeOutputFormat:
 class TestGenerateNodeChunkFormats:
     """不同 chunk 格式的处理测试。"""
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_dict_chunks_with_metadata(self, mock_llm):
         """dict 格式的 chunk 包含完整元数据时，应正确提取 citation。"""
         from app.agent.nodes.generate import generate_node
@@ -391,7 +390,7 @@ class TestGenerateNodeChunkFormats:
         assert result["citations"][0].source_book == "高中数学（必修二）"
         assert result["citations"][0].page == 12
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_chunk_missing_fields_handled_gracefully(self, mock_llm):
         """chunk 缺少部分元数据字段时，应使用默认值而不崩溃。"""
         from app.agent.nodes.generate import generate_node
@@ -412,7 +411,7 @@ class TestGenerateNodeChunkFormats:
         # 缺失字段应有默认值
         assert isinstance(result["citations"][0].source_book, str)
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_rerank_result_flat_object_chunks(self, mock_llm):
         """带扁平属性的 RerankResult 对象应能正常处理。"""
         from app.agent.nodes.generate import generate_node
@@ -449,7 +448,7 @@ class TestGenerateNodeChunkFormats:
         assert len(result["citations"]) == 1
         assert result["citations"][0].source_book == "高中数学（必修一）"
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_real_rerank_result_with_metadata_dict(self, mock_llm):
         """真实 RerankResult 格式（metadata 为 dict，字段名为 book）应正确提取 citation。"""
         from app.agent.nodes.generate import generate_node
@@ -504,7 +503,7 @@ class TestGenerateNodeChunkFormats:
         assert result["citations"][1].page == 52
         assert result["citations"][1].chunk_type == "formula"
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_rerank_result_with_empty_metadata(self, mock_llm):
         """RerankResult 的 metadata 为空 dict 时，应使用默认值。"""
         from app.agent.nodes.generate import generate_node
@@ -535,7 +534,7 @@ class TestGenerateNodeChunkFormats:
         assert len(result["citations"]) == 1
         assert result["citations"][0].source_book == "未知来源"
 
-    @patch("app.agent.nodes.generate._call_llm")
+    @patch("app.agent.nodes.generate.call_llm")
     def test_dict_chunk_with_book_field(self, mock_llm):
         """dict 格式 chunk 使用 book 字段名（真实 chunker 输出格式）应能正确映射为 source_book。"""
         from app.agent.nodes.generate import generate_node
@@ -557,79 +556,6 @@ class TestGenerateNodeChunkFormats:
 
         assert len(result["citations"]) == 1
         assert result["citations"][0].source_book == "高中数学（必修一）"
-
-
-# ---------------------------------------------------------------------------
-# generate_stream 测试
-# ---------------------------------------------------------------------------
-
-
-class TestGenerateStream:
-    """流式生成测试。"""
-
-    @patch("app.agent.nodes.generate._call_llm_stream")
-    def test_stream_yields_tokens(self, mock_stream):
-        """generate_stream 应逐步 yield token。"""
-        from app.agent.nodes.generate import generate_stream
-
-        mock_stream.return_value = iter(["导", "数", "是", "变化率"])
-
-        state = _make_state_with_chunks()
-        tokens = list(generate_stream(state))
-
-        assert tokens == ["导", "数", "是", "变化率"]
-
-    @patch("app.agent.nodes.generate._call_llm_stream")
-    def test_stream_updates_state(self, mock_stream):
-        """流式生成完成后应更新 state 的 answer 和 messages。"""
-        from app.agent.nodes.generate import generate_stream
-
-        mock_stream.return_value = iter(["导数", "是变化率"])
-
-        state = _make_state_with_chunks()
-        list(generate_stream(state))
-
-        assert state["answer"] == "导数是变化率"
-        assert len(state["messages"]) > 0
-        assert isinstance(state["messages"][-1], AIMessage)
-
-    @patch("app.agent.nodes.generate._call_llm_stream")
-    def test_stream_extracts_citations(self, mock_stream):
-        """流式生成完成后应提取 citations。"""
-        from app.agent.nodes.generate import generate_stream
-
-        mock_stream.return_value = iter(["回答"])
-
-        state = _make_state_with_chunks()
-        list(generate_stream(state))
-
-        assert len(state["citations"]) == 2
-
-    @patch("app.agent.nodes.generate._call_llm_stream")
-    def test_stream_error_yields_fallback(self, mock_stream):
-        """流式生成 LLM 异常时应 yield 友好错误消息。"""
-        from app.agent.nodes.generate import generate_stream
-
-        mock_stream.side_effect = Exception("LLM error")
-
-        state = _make_state_with_chunks()
-        tokens = list(generate_stream(state))
-
-        assert len(tokens) == 1
-        assert "抱歉" in tokens[0]
-
-    @patch("app.agent.nodes.generate._call_llm_stream")
-    def test_stream_is_generator(self, mock_stream):
-        """generate_stream 返回值应为生成器。"""
-        from collections.abc import Generator
-        from app.agent.nodes.generate import generate_stream
-
-        mock_stream.return_value = iter(["token"])
-
-        state = _make_state_with_chunks()
-        result = generate_stream(state)
-
-        assert isinstance(result, Generator)
 
 
 # ---------------------------------------------------------------------------
@@ -683,7 +609,7 @@ class TestRejectNode:
         state = default_agent_state(query="翻译英文")
         state["intent"] = IntentEnum.OUT_OF_SCOPE
 
-        with patch("app.agent.nodes.generate._call_llm") as mock_llm:
+        with patch("app.agent.nodes.generate.call_llm") as mock_llm:
             result = reject_node(state)
             mock_llm.assert_not_called()
 

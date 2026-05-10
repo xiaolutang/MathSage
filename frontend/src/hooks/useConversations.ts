@@ -5,16 +5,17 @@ import {
   fetchConversationMessages,
   deleteConversation as apiDeleteConversation,
 } from '../services/api'
+import { generateId } from '../utils/id'
 
 /** Convert API response message to local Message type. */
-function toMessage(msg: {
+export function toMessage(msg: {
   role: string
   content: string
   created_at: string
   citations?: Array<Record<string, unknown>>
 }): Message {
   return {
-    id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    id: generateId(),
     role: msg.role as 'user' | 'assistant',
     content: msg.content,
     citations: (msg.citations as unknown as Citation[]) ?? [],
@@ -39,26 +40,31 @@ function toConversation(conv: {
   }
 }
 
-export function useConversations() {
+export function useConversations(urlConversationId?: string | null) {
   const [conversations, setConversations] = useState<Conversation[]>([])
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeId, setActiveId] = useState<string | null>(urlConversationId ?? null)
   const [loading, setLoading] = useState(false)
+
+  /** Fetch and sort conversations from backend. Shared by refresh and mount effect. */
+  const fetchAndSetConversations = useCallback(async (): Promise<Conversation[]> => {
+    const response = await fetchConversations()
+    const list = response.conversations.map(toConversation)
+    list.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+    setConversations(list)
+    return list
+  }, [])
 
   /** Load the conversation list from the backend. */
   const refresh = useCallback(async () => {
     setLoading(true)
     try {
-      const response = await fetchConversations()
-      const list = response.conversations.map(toConversation)
-      // Sort by updatedAt descending (backend already does this, but ensure client-side too)
-      list.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-      setConversations(list)
+      await fetchAndSetConversations()
     } catch (err) {
       console.error('Failed to load conversations:', err)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [fetchAndSetConversations])
 
   /** Load messages for a specific conversation. */
   const loadMessages = useCallback(async (conversationId: string): Promise<Message[]> => {
@@ -81,6 +87,11 @@ export function useConversations() {
     setActiveId(null)
   }, [])
 
+  /** Sync activeId when URL params change. */
+  useEffect(() => {
+    setActiveId(urlConversationId ?? null)
+  }, [urlConversationId])
+
   /** Delete a conversation. Returns true on success, false on failure. */
   const remove = useCallback(async (id: string): Promise<boolean> => {
     try {
@@ -97,18 +108,21 @@ export function useConversations() {
     }
   }, [activeId])
 
-  // Load conversations on mount — fetch directly to avoid lint rule
-  // (refresh callback calls setState which cannot be invoked synchronously in effect body)
+  // Load conversations on mount
   useEffect(() => {
     let cancelled = false
     const load = async () => {
       setLoading(true)
       try {
-        const response = await fetchConversations()
+        const list = await fetchAndSetConversations()
         if (cancelled) return
-        const list = response.conversations.map(toConversation)
-        list.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
-        setConversations(list)
+        // Validate URL conversation ID against loaded list
+        if (urlConversationId) {
+          const exists = list.some(c => c.id === urlConversationId)
+          if (!exists) {
+            setActiveId(null)
+          }
+        }
       } catch (err) {
         if (!cancelled) console.error('Failed to load conversations:', err)
       } finally {
@@ -117,7 +131,7 @@ export function useConversations() {
     }
     load()
     return () => { cancelled = true }
-  }, [])
+  }, [])  // eslint-disable-line react-hooks/exhaustive-deps -- mount-only, fetchAndSetConversations is stable
 
   return {
     conversations,

@@ -254,16 +254,13 @@ class TestCheckLLM:
 
     def test_check_llm_success(self):
         """check_llm 在 LLM API 可达时返回 True。"""
+        import app.api.routes.health as health_mod
         from app.api.routes.health import check_llm
 
-        with mock.patch("openai.OpenAI") as MockOpenAI:
-            mock_client = mock.MagicMock()
-            mock_response = mock.MagicMock()
-            mock_response.choices = [mock.MagicMock()]
-            mock_response.choices[0].message.content = "ok"
-            mock_client.chat.completions.create.return_value = mock_response
-            MockOpenAI.return_value = mock_client
+        # 重置缓存确保测试独立
+        health_mod._llm_cache = (False, 0.0)
 
+        with mock.patch("app.agent.llm.check_llm_reachable", return_value=True):
             result = check_llm()
             assert result is True
 
@@ -275,8 +272,7 @@ class TestCheckLLM:
         # 重置缓存确保测试独立
         health_mod._llm_cache = (False, 0.0)
 
-        with mock.patch("openai.OpenAI") as MockOpenAI:
-            MockOpenAI.side_effect = Exception("Connection refused")
+        with mock.patch("app.agent.llm.check_llm_reachable", return_value=False):
             result = check_llm()
             assert result is False
 
@@ -288,10 +284,6 @@ class TestCheckLLM:
         # 重置缓存确保测试独立
         health_mod._llm_cache = (False, 0.0)
 
-        with mock.patch("openai.OpenAI") as MockOpenAI:
-            mock_client = mock.MagicMock()
-            mock_client.chat.completions.create.side_effect = TimeoutError("timeout")
-            MockOpenAI.return_value = mock_client
-
+        with mock.patch("app.agent.llm.check_llm_reachable", side_effect=TimeoutError("timeout")):
             result = check_llm()
             assert result is False

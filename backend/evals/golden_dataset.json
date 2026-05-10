@@ -2746,5 +2746,101 @@
     "expected_intent": "out_of_scope",
     "formula_correctness_rule": null,
     "citation_accuracy_rule": null
+  },
+  {
+    "id": "q101",
+    "question": "你好",
+    "ground_truth_answer": "你好！我是你的高中数学教材 AI 助教\n\n我可以帮你解答以下类型的问题：\n- 数学概念：定义、定理、公式的解释\n- 解题推理：解题步骤、证明过程、公式推导\n- 图像理解：函数图像、几何图形相关的问题\n\n有什么数学问题想问我吗？",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q102",
+    "question": "你好你是谁？",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q103",
+    "question": "你能做什么",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q104",
+    "question": "介绍你自己",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q105",
+    "question": "嗨，你好呀",
+    "ground_truth_answer": "你好！我是你的高中数学教材 AI 助教\n\n我可以帮你解答以下类型的问题：\n- 数学概念：定义、定理、公式的解释\n- 解题推理：解题步骤、证明过程、公式推导\n- 图像理解：函数图像、几何图形相关的问题\n\n有什么数学问题想问我吗？",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q106",
+    "question": "你好你有什么功能？",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q107",
+    "question": "你叫什么？",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
+  },
+  {
+    "id": "q108",
+    "question": "hello你能帮我做什么",
+    "ground_truth_answer": "我是一个高中数学教材 AI 助教，专门基于人教版 A 版高中数学教材回答问题。我能帮你：\n\n1. 解释概念：如函数的定义、三角函数的诱导公式等\n2. 解题步骤：展示详细的解题或推导过程\n3. 知识关联：把不同章节的相关知识点串联起来\n4. 查证教材：所有回答都标注引用来源（书名、章节、页码）",
+    "expected_sources": [],
+    "intent": "chitchat",
+    "difficulty": "easy",
+    "category": "chitchat",
+    "relevant_chunk_ids": [],
+    "source_pages": [],
+    "expected_intent": "chitchat"
   }
 ]

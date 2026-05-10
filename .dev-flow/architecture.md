@@ -21,7 +21,7 @@ React+Vite+MathJax (前端)
 
 - **LlamaIndex** 拥有数据入库和检索的唯一职责，Agent 不直接操作 Chroma
 - **LangGraph** 拥有对话状态和决策流的唯一职责，API 层不管理状态
-- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。Agent 层以生成器方式输出增量 token，SSE 协议封装（event/data framing、流控制）由 API 层负责
+- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。流式场景下，API 层通过 `graph.astream_events()` 消费 LangGraph 事件流，将 `on_chat_model_stream` 映射为 SSE token 事件、`on_chain_end` 映射为 citation/done 事件；非流式终止节点（chitchat/reject）通过 `on_chain_end` 一次性返回完整消息 + done 事件。SSE 协议封装（event/data framing、断连清理）由 API 层负责
 - **config.py** 拥有所有外部配置（API key、模型名、路径）的唯一职责，其他模块通过它读取
 
 ## 不变量

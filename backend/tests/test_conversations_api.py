@@ -116,7 +116,7 @@ class TestListConversations:
         """没有会话时应返回 {"conversations": []} 格式。"""
         db_path = _create_test_db(tmp_path)
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations")
@@ -134,7 +134,7 @@ class TestListConversations:
         _insert_conversation(db_path, "conv-2", "会话二", "2024-01-01T00:00:00", "2024-01-02T10:00:00")
         _insert_conversation(db_path, "conv-3", "会话三", "2024-01-01T00:00:00", "2024-01-01T15:00:00")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations")
@@ -153,7 +153,7 @@ class TestListConversations:
         db_path = _create_test_db(tmp_path)
         _insert_conversation(db_path, "conv-1", "测试标题", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 5)
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations")
@@ -174,7 +174,7 @@ class TestListConversations:
         db_path = _create_test_db(tmp_path)
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations")
@@ -199,7 +199,7 @@ class TestGetConversationMessages:
         _insert_message(db_path, "conv-1", "user", "什么是函数？", "2024-01-01T10:01:00")
         _insert_message(db_path, "conv-1", "assistant", "函数是一种映射关系。", "2024-01-01T10:01:05")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -214,7 +214,7 @@ class TestGetConversationMessages:
         """查询不存在的会话消息应返回 404。"""
         db_path = _create_test_db(tmp_path)
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/nonexistent-id/messages")
@@ -228,7 +228,7 @@ class TestGetConversationMessages:
         _insert_message(db_path, "conv-1", "user", "什么是函数？", "2024-01-01T10:01:00")
         _insert_message(db_path, "conv-1", "assistant", "函数是一种映射关系。", "2024-01-01T10:01:05")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -247,7 +247,7 @@ class TestGetConversationMessages:
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 1)
         _insert_message(db_path, "conv-1", "user", "问题", "2024-01-01T10:01:00")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -278,7 +278,7 @@ class TestGetConversationMessages:
             citations=citations,
         )
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -299,7 +299,7 @@ class TestGetConversationMessages:
         db_path = _create_test_db(tmp_path)
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 0)
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -314,7 +314,7 @@ class TestGetConversationMessages:
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 1)
         _insert_message(db_path, "conv-1", "user", "问题", "2024-01-01T10:01:00")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.get("/api/conversations/conv-1/messages")
@@ -338,7 +338,7 @@ class TestDeleteConversation:
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00")
         _insert_message(db_path, "conv-1", "user", "问题", "2024-01-01T10:01:00")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.delete("/api/conversations/conv-1")
@@ -360,7 +360,7 @@ class TestDeleteConversation:
         """删除不存在的会话应返回 404。"""
         db_path = _create_test_db(tmp_path)
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.delete("/api/conversations/nonexistent-id")
@@ -374,7 +374,7 @@ class TestDeleteConversation:
         _insert_message(db_path, "conv-1", "user", "问题1", "2024-01-01T10:01:00")
         _insert_message(db_path, "conv-1", "assistant", "回答1", "2024-01-01T10:01:05")
 
-        with mock.patch("app.api.routes.conversations._get_conversations_db_path", return_value=db_path):
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
 
             client = TestClient(_create_test_app(), raise_server_exceptions=False)
             response = client.delete("/api/conversations/conv-1")
@@ -399,7 +399,7 @@ class TestDatabaseFailure:
     def test_list_conversations_returns_500_on_db_error(self, tmp_path):
         """数据库不可用时列表查询应返回 500。"""
         with mock.patch(
-            "app.api.routes.conversations._get_conversations_db_path",
+            "app.api.db.get_db_path",
             side_effect=RuntimeError("DB connection failed"),
         ):
 
@@ -411,7 +411,7 @@ class TestDatabaseFailure:
     def test_get_messages_returns_500_on_db_error(self, tmp_path):
         """数据库不可用时消息查询应返回 500。"""
         with mock.patch(
-            "app.api.routes.conversations._get_conversations_db_path",
+            "app.api.db.get_db_path",
             side_effect=RuntimeError("DB connection failed"),
         ):
 

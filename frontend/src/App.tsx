@@ -8,6 +8,7 @@ function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<ChatPage />} />
+          <Route path="/:conversationId" element={<ChatPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

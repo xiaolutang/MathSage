@@ -10,17 +10,17 @@
     "stop_hook_enabled": false
   },
   "active_requirement_cycle": {
-    "id": "R001",
-    "topic": "高中数学 RAG 系统",
-    "branch": "feat/R001-math-rag",
+    "id": "R002",
+    "topic": "架构优化（R5-R9 代码审查收敛）",
+    "branch": "feat/R002-arch-optimization",
     "status": "active"
   },
   "archived_phases": [],
   "summary": {
-    "total_tasks": 44,
+    "total_tasks": 55,
     "completed": 44,
     "in_progress": 0,
-    "pending": 0,
+    "pending": 11,
     "phases": {
       "P1-foundation": {
         "total": 12,
@@ -45,6 +45,10 @@
       "P6-eval-deploy": {
         "total": 6,
         "completed": 6
+      },
+      "P7-arch-optimization": {
+        "total": 8,
+        "completed": 0
       }
     }
   },
@@ -1341,6 +1345,530 @@
       ],
       "completed_at": "2026-05-08T03:00:15+0800",
       "evidence_file": ".dev-flow/evidence/S004.md"
+    },
+    {
+      "id": "B035",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "is_follow_up 结果缓存到 state",
+      "description": "同一请求中 is_follow_up(query, messages) 被调用 3 次（route_after_start / route_after_retrieve / intent_node），输入完全相同，重复计算。首次调用时将结果写入 state['is_follow_up']，后续调用直接读取。改动文件：state.py（新增字段）、graph.py（写入缓存）、intent.py（读取缓存）。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "AgentState 新增 is_follow_up: Annotated[Optional[bool], 'transient'] 字段，默认 None（瞬态，不写入 Checkpointer）",
+        "default_agent_state 初始值 'is_follow_up': None",
+        "graph.py route_after_start 首次计算后写入 state['is_follow_up']",
+        "graph.py route_after_retrieve 优先读取缓存，非 None 直接用",
+        "intent_node 优先读取 state.get('is_follow_up')，非 None 直接用",
+        "已有单元测试全部通过（graph/test_intent_node/test_route_*）"
+      ],
+      "test_tasks": [
+        "正常：首次调用写入 is_follow_up，后续调用读取缓存",
+        "正常：已有单元测试全部通过",
+        "验证：is_follow_up 不出现在 SqliteSaver 持久化状态中（transient 标记验证）",
+        "边界：旧会话恢复时 is_follow_up 为 None（不残留旧值）"
+      ],
+      "files": [
+        "backend/app/agent/state.py",
+        "backend/app/agent/graph.py",
+        "backend/app/agent/nodes/intent.py"
+      ],
+      "planning_notes": "A1 优化项。纯缓存改动，无架构影响，风险低。需验证 transient 不会持久化。"
+    },
+    {
+      "id": "B036",
+      "phase": "P7-arch-optimization",
+      "module": "api",
+      "name": "SQLite 连接池化优化",
+      "description": "get_connection() 每次调用新建 sqlite3.connect()，单次 chat 请求触发 4 次新建+关闭。改为线程安全的连接方案：使用 threading.local() 实现每线程一个持久连接，WAL 模式支持并发读，写操作通过全局 threading.Lock 串行化。asyncio 场景下（B040），所有 SQLite 写操作通过 asyncio.to_thread() 统一卸载到同步线程池执行，由 threading.Lock 串行化，不使用 asyncio.Lock。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "使用 threading.local() 实现线程级持久连接，每个线程复用同一连接",
+        "ensure_conversations_db() 时设置 WAL 模式",
+        "get_connection() 优先返回线程本地连接，不存在时创建新连接",
+        "写操作通过 threading.Lock 串行化，避免并发写冲突",
+        "asyncio 场景安全约束：同一 event-loop 线程内，SQLite 写操作通过 asyncio.to_thread() 调用，在独立线程池中执行，避免 sqlite3 驱动在 async 上下文中的线程安全限制",
+        "atexit.register(_close_all_conns) 注册清理函数",
+        "已有 db.py 相关测试全部通过"
+      ],
+      "files": [
+        "backend/app/api/db.py"
+      ],
+      "risk_tags": ["startup", "config"],
+      "test_tasks": [
+        "正常：同一线程多次 get_connection() 返回同一连接实例",
+        "正常：多线程并发读不报错",
+        "正常：WAL 模式设置生效",
+        "正常：并发写操作通过锁串行化，无 database is locked 错误",
+        "边界：ensure_conversations_db() 只执行一次（幂等）",
+        "边界：冷启动后首个数据库请求正常",
+        "异常：连接损坏时能自动重建",
+        "async：同一 event-loop 内两个并发协程分别读写，通过 asyncio.to_thread 隔离后无 sqlite3 驱动错误",
+        "async：并发 SSE 场景下，所有写操作（create_pending/save_message/finalize_assistant_message/update_message_count）均通过统一 offload 路径（asyncio.to_thread）执行，无混用同步/异步访问",
+        "smoke：应用冷启动后发送首个消息，验证完整数据库写入链路（save_message + create_pending + finalize）"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A2 优化项。使用 threading.local() 替代模块级单例，解决 FastAPI 多线程场景下 sqlite3 连接的线程安全问题。权威 async 写模型：asyncio 调用方通过 asyncio.to_thread() 卸载所有写操作到同步线程，由全局 threading.Lock 串行化，不使用 asyncio.Lock。"
+    },
+    {
+      "id": "B037",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "chat.py AgentState DTO 解耦",
+      "description": "chat.py 直接读取 AgentState 内部字段并用 IntentEnum 做业务判断。在 state.py 新增 AgentOutput TypedDict 封装 API 层需要的字段，assess/reject 节点写入显式标志位，chat.py 只读 DTO。",
+      "verification": "L2",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "state.py 新增 AgentOutput TypedDict: answer, citations, rewritten_query, is_retrieve_failed, retrieved_contexts, intent",
+        "state.py 新增 extract_agent_output(state) -> AgentOutput 函数",
+        "AgentState 新增 is_retrieve_failed: Annotated[bool, 'transient'] 字段（瞬态，不写入 Checkpointer，默认 False）",
+        "default_agent_state 初始值 'is_retrieve_failed': False（仅存于运行时 state，不随 checkpoint 持久化）",
+        "assess_node 在 RETRIEVE_FAILED 时设置 'is_retrieve_failed': True，正常通过时设置为 False",
+        "reject_node 不设置 is_retrieve_failed 字段（保持 assess_node 写入的值；out_of_scope 路径绕过 assess，默认 False）",
+        "generate_node 正常生成后不设置该字段（保持 assess_node 写入的值）",
+        "chat.py 删除 from app.agent.state import IntentEnum，改用 extract_agent_output()",
+        "chat.py 用 output['is_retrieve_failed'] 替代 IntentEnum.RETRIEVE_FAILED 判断",
+        "已有 chat API 测试全部通过"
+      ],
+      "test_tasks": [
+        "正常：extract_agent_output 从正常 AgentState 提取完整 DTO",
+        "正常：默认状态 is_retrieve_failed=False",
+        "正常分支：检索成功→意图通过→generate 生成回答时 is_retrieve_failed=False",
+        "正常分支：chitchat（问候/闲聊）跳过检索管道时 is_retrieve_failed=False（不设置，保持默认）",
+        "失败分支：assess 检索失败（RETRIEVE_FAILED）时 is_retrieve_failed=True，answer 为检索失败提示",
+        "失败分支：reject（out_of_scope 拒答）时 is_retrieve_failed 保持默认 False（reject_node 不触碰该字段，out_of_scope 路径绕过 assess）",
+        "失败分支：reject（assess 检索失败路由到 reject）时 is_retrieve_failed=True 保持不变（reject_node 不重置 assess_node 的写入）",
+        "边界：空 citations 列表正确映射",
+        "验证：is_retrieve_failed 不出现在 SqliteSaver 持久化状态中（transient 标记验证）",
+        "已有 chat API 测试全部通过"
+      ],
+      "files": [
+        "backend/app/agent/state.py",
+        "backend/app/agent/nodes/assess.py",
+        "backend/app/agent/nodes/generate.py",
+        "backend/app/api/routes/chat.py"
+      ],
+      "planning_notes": "A4 优化项。解耦 API 层与 Agent 内部状态，为 A5 SSE 真流式铺路。is_retrieve_failed 为 transient 字段，仅运行时使用，不随 Checkpointer 持久化。"
+    },
+    {
+      "id": "B039",
+      "phase": "P7-arch-optimization",
+      "module": "rag",
+      "name": "get_hybrid_retriever 移入 rag/registry.py",
+      "description": "retrieve.py 既是 LangGraph 节点又是 RAG 管线组装工厂，违反单一职责。将 RAG 管线组装逻辑先移入 app/rag/registry.py，retrieve.py 只做调用。为后续 lifespan 注入提供独立工厂函数。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P2",
+      "acceptance_criteria": [
+        "新建 backend/app/rag/registry.py，包含 build_hybrid_retriever / build_reranker / build_embedder 公共接口",
+        "retrieve.py 删除 get_hybrid_retriever / get_reranker / _get_query_embedding 定义",
+        "retrieve.py 改为 from app.rag.registry import build_hybrid_retriever, build_reranker",
+        "retrieve_node 使用注入组件或调用 registry 工厂函数",
+        "已有 retrieve 测试全部通过"
+      ],
+      "files": [
+        "backend/app/rag/registry.py",
+        "backend/app/agent/nodes/retrieve.py"
+      ],
+      "planning_notes": "A8 优化项。先于 A3 执行：提取 registry 工厂函数，为 lifespan 注入提供基础。"
+    },
+    {
+      "id": "B038",
+      "phase": "P7-arch-optimization",
+      "module": "rag",
+      "name": "retrieve.py 资源统一到 lifespan 注入",
+      "description": "retrieve.py 通过 registry.py 工厂函数创建组件，与 lifespan 创建的实例重复。改为 lifespan 使用 registry.py 工厂创建实例，通过 graph config 传入 retrieve_node，retrieve.py 不再自行创建。",
+      "verification": "L2",
+      "depends_on": ["B039"],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "main.py lifespan 中通过 registry.py 工厂构建 retriever/reranker/embedder 并挂到 app.state",
+        "chat.py _sse_event_generator 在调用 graph 前注入 RAG 组件到 config",
+        "retrieve_node 从 state 或 graph config 读取已注入的组件",
+        "保留延迟创建作为 fallback（测试场景）",
+        "已有 retrieve 测试全部通过"
+      ],
+      "files": [
+        "backend/app/main.py",
+        "backend/app/agent/nodes/retrieve.py",
+        "backend/app/api/routes/chat.py"
+      ],
+      "risk_tags": ["startup"],
+      "test_tasks": [
+        "正常：lifespan 注入的组件被 retrieve_node 使用",
+        "正常：未注入时 fallback 延迟创建（通过 registry.py 工厂）",
+        "边界：组件注入失败时不崩溃",
+        "边界：冷启动后首个检索请求正常",
+        "异常：app.state 无 vector_store 时 graceful fallback",
+        "smoke：应用启动后发送首个查询，检索结果正常返回"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A3 优化项。依赖 B039（registry 提取）完成后执行。lifespan 使用 registry 工厂创建组件。"
+    },
+    {
+      "id": "B040",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "SSE 伪流式 → 真流式（graph.astream_events）",
+      "description": "后端 graph.invoke() 同步阻塞等待完整结果，然后将 answer 切成 20 字符块逐个 yield。改为 graph.astream_events() 异步流式，generate_node 的 LLM 输出 token 实时推送到 SSE。本任务聚焦核心链路改造：llm.py 异步流式、generate.py 异步节点、chat.py threading→asyncio 迁移、三分支 SSE 事件映射。",
+      "verification": "L2",
+      "depends_on": ["B036", "B038"],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "llm.py 新增 async_call_llm_stream(prompt) 异步流式调用，使用 OpenAI SDK stream=True",
+        "generate.py 新增 generate_node_stream() 异步版本",
+        "chat.py _sse_event_generator 从 threading.Thread 迁移到 asyncio，使用 graph.astream_events()",
+        "SSE 事件映射（遵循 CONTRACT-001 协议）：generate 分支 → on_chat_model_stream 映射为 token 事件 → on_chain_end 映射为 citation + done 事件",
+        "非流式终止分支事件序列：chitchat/reject 分支 → on_chain_end 映射为单个 token 事件（完整消息）+ done 事件（无 citation）",
+        "前端无需改动（SSE 解析已支持实时流式，事件格式不变）",
+        "跨层回归守卫（B025/F005/S004 不变量）：done 事件 payload 格式不变（type+rewritten_query）、前端 SSE 解析兼容所有事件类型、首 token 延迟 < 500ms",
+        "端到端测试：发送数学问题，首 token 延迟 < 500ms（匹配 S004 基线）"
+      ],
+      "files": [
+        "backend/app/agent/llm.py",
+        "backend/app/agent/nodes/generate.py",
+        "backend/app/api/routes/chat.py"
+      ],
+      "risk_tags": ["network", "concurrency", "async"],
+      "test_tasks": [
+        "正常：发送数学问题 → generate 分支 → token 事件逐个到达 → citation 事件 → done 事件（遵循 CONTRACT-001）",
+        "正常：chitchat 分支 → 单个 token 事件（完整预设回复）+ done 事件（无 citation）",
+        "正常：reject(out_of_scope) 分支 → 单个 token 事件（拒答消息）+ done 事件（无 citation）",
+        "正常：reject(assess 检索失败) 分支 → 单个 token 事件（检索失败提示）+ done 事件（无 citation）",
+        "正常：LLM API 异常时 SSE 推送 error 事件",
+        "边界：空 query 的处理",
+        "异常：LLM 调用中途超时 → 已推送的 token 不丢失 → error 事件或降级完成",
+        "smoke：Docker 部署后验证 generate/chitchat/reject 三分支 SSE 事件序列正确",
+        "回归：已有 conversation_id 的第二轮追问 → 上下文复用 → done.rewritten_query 兼容 → citation 正常返回"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A5 核心链路改造。拆分为 B040（链路改造）+ B041（断连持久化与跨层回归）。本任务聚焦 async 流式迁移和事件映射，不含断连生存机制。"
+    },
+    {
+      "id": "B041",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "SSE 断连生存与首条消息守卫",
+      "description": "B040 完成核心 async 流式迁移后，聚焦断连生存机制和首条消息路径守卫。确保 SSE 客户端断连后 graph 继续执行、新会话正确创建。",
+      "verification": "L2",
+      "depends_on": ["B040"],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "断连生存机制：SSE 客户端断连时，graph 执行在独立 asyncio.Task 中继续运行至完成；通过 try/except 捕获 CancelledError 或 ClientDisconnect，图执行不被取消；完成后调用 finalize_assistant_message 持久化结果",
+        "首条消息路径守卫：conversation_id 为 null 或不传时，async SSE 仍满足 UUID 自动创建、标题按首条消息前 20 字符生成"
+      ],
+      "files": [
+        "backend/app/api/routes/chat.py"
+      ],
+      "risk_tags": ["network", "async"],
+      "test_tasks": [
+        "异常：SSE 客户端中途断开 → graph 继续执行至完成 → finalize_assistant_message 持久化消息到数据库",
+        "回归：conversation_id 为 null 或不传 → 首条消息 → UUID 自动创建 → 标题按前 20 字符生成 → done.rewritten_query 兼容",
+        "回归：首条消息中途断连后，会话仍存在、标题正确、assistant 消息持久化完成、message_count 一致",
+        "smoke：应用启动后发送消息 → 中途关闭连接 → 重新查询 → 会话消息完整可查"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A5 断连生存。聚焦断连不取消 graph + 首条消息 UUID/标题。依赖 B040 完成后执行。"
+    },
+    {
+      "id": "B043",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "SSE 并发持久化一致性",
+      "description": "B041 完成断连生存后，聚焦并发 SSE 场景下的写路径一致性。确保多个并发 chat 流的写操作通过统一 asyncio.to_thread 路径串行化，持久化结果完整。",
+      "verification": "L3",
+      "depends_on": ["B041"],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "并发 SSE 安全：两个并发 SSE chat 流，其中一个中途断连，断连流消息持久化、会话计数更新均正确；所有写操作通过统一 asyncio.to_thread 路径",
+        "持久化完整性：断连后 finalize_assistant_message 写入的 assistant 消息包含完整 content 和 citations JSON，可被 GET /api/conversations/{id}/messages 正确取回"
+      ],
+      "files": [
+        "backend/app/api/routes/chat.py",
+        "backend/app/api/db.py"
+      ],
+      "risk_tags": ["concurrency", "async"],
+      "test_tasks": [
+        "并发：同一服务实例内两个并发 SSE chat 流，其中一个中途断连，验证断连流的消息持久化（finalize_assistant_message）、会话计数更新（update_message_count）和正常流的完成路径均正确；所有写操作通过统一 asyncio.to_thread 路径",
+        "异常：并发写操作全部通过 asyncio.to_thread → threading.Lock 串行化 → 无 database is locked 错误",
+        "smoke：两个浏览器标签同时发送消息 → 两个会话消息均完整持久化"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A5 并发写路径。聚焦并发 SSE 写一致性和 asyncio.to_thread 统一卸载。依赖 B041 完成后执行。"
+    },
+    {
+      "id": "B042",
+      "phase": "P7-arch-optimization",
+      "module": "agent",
+      "name": "SSE 跨层回归验证（citation + 历史回放）",
+      "description": "B043 完成并发持久化、F009 完成前端拆分后的端到端回归验证。覆盖 citation 实时事件→前端渲染→原文图片弹窗、持久化后历史消息回放→引用卡片→图片弹窗两条完整链路。作为本轮最后一个跨层回归门禁。",
+      "verification": "L4",
+      "depends_on": ["B043", "F009"],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "citation 实时链路回归：citation 事件结构兼容 → 前端引用卡片正常渲染 → 原文图片弹窗仍可打开（B032/F007 不变量）",
+        "citation 历史回放回归：正常完成路径 → GET /api/conversations/{id}/messages 返回 assistant citations → 前端历史引用卡片渲染 → 原文图片弹窗打开",
+        "断连后 citation 历史回放：断连后台完成路径 → finalize 写入 citations → GET messages API 取回 → 前端历史引用卡片渲染 → 原文图片弹窗打开",
+        "追问路径回归：已有 conversation_id 第二轮追问 → 上下文复用 → citation 包含新检索结果 → 历史消息包含全部轮次的 citations",
+        "异常降级：assistant.citations 为空或结构异常时，前端历史回放不崩溃（引用卡片不渲染或显示降级提示）",
+        "异常降级：/api/images/{book}/{page} 接口失败时，前端图片弹窗显示错误提示而非白屏"
+      ],
+      "files": [
+        "backend/app/api/routes/chat.py",
+        "frontend/src/components/Chat/MessageItem.tsx",
+        "frontend/src/components/Chat/ImageModal.tsx",
+        "frontend/src/components/Chat/CitationCard.tsx",
+        "frontend/src/hooks/useConversations.ts",
+        "frontend/src/hooks/useChat.ts",
+        "frontend/src/hooks/useUrlConversationLoader.ts",
+        "frontend/src/services/api.ts"
+      ],
+      "test_tasks": [
+        "回归：数学问答 → 实时 citation 事件 → 前端引用卡片渲染 → 原文图片弹窗打开（B032/F007 实时链路）",
+        "回归：正常完成的消息 → GET /api/conversations/{id}/messages → assistant.citations 非空 → 前端历史引用卡片渲染 → 图片弹窗打开",
+        "回归：断连后台完成的消息 → GET /api/conversations/{id}/messages → assistant.citations 非空 → 前端历史引用卡片渲染 → 图片弹窗打开",
+        "回归：已有 conversation_id 第二轮追问 → citation 包含新检索结果 → 历史消息 API 返回全部轮次 citations",
+        "异常：assistant.citations 为空或结构异常时，前端历史回放不崩溃（引用卡片不渲染或显示降级提示）",
+        "异常：/api/images/{book}/{page} 接口失败时，前端图片弹窗显示错误提示而非白屏",
+        "smoke：Docker 部署后完整回归验证（数学问答 citation 实时+历史、断连恢复、追问上下文、异常降级）"
+      ],
+      "smoke_required": true,
+      "planning_notes": "A5 跨层回归门禁。依赖 B043（并发持久化）和 F009（前端拆分）完成后执行。定位为 P7 最后一个任务，覆盖 citation 实时+历史+异常降级完整链路。"
+    },
+    {
+      "id": "F009",
+      "phase": "P7-arch-optimization",
+      "module": "frontend",
+      "name": "ChatWindow 组件拆分",
+      "description": "ChatWindow.tsx 335 行，包含 URL 加载恢复轮询、ImageModal 状态、CustomEvent 等多个职责。抽取自定义 hook 和独立组件。",
+      "verification": "F1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P2",
+      "acceptance_criteria": [
+        "新建 frontend/src/hooks/useUrlConversationLoader.ts，封装 URL 驱动的会话加载 + 恢复轮询逻辑",
+        "ChatWindow.tsx 改用 useUrlConversationLoader，删除内联的 URL 加载逻辑",
+        "ChatWindow.tsx 行数从 ~335 缩减到 ~180 行",
+        "功能不退化：URL 驱动会话切换、恢复轮询、新对话创建正常",
+        "功能不退化：引用卡片点击查看原文图片弹窗正常工作",
+        "npm run build 无报错"
+      ],
+      "files": [
+        "frontend/src/hooks/useUrlConversationLoader.ts",
+        "frontend/src/components/Chat/ChatWindow.tsx"
+      ],
+      "test_tasks": [
+        "正常：URL 从 /a-uuid 切换到 /b-uuid，对话内容和引用正确加载",
+        "正常：URL 驱动的恢复轮询逻辑正确启动和停止",
+        "正常：新建对话后 URL 更新为新 conversation_id",
+        "回归：引用卡片点击 → 原文图片弹窗正常打开和关闭",
+        "边界：首次进入 / 无 conversation_id 时显示空状态",
+        "异常：URL 中的 conversation_id 不存在时 graceful 处理",
+        "构建：npm run build 无报错"
+      ],
+      "planning_notes": "A6 优化项。纯前端重构，不影响后端。"
+    },
+    {
+      "id": "F010",
+      "phase": "P7-arch-optimization",
+      "module": "frontend",
+      "name": "CustomEvent → useOutletContext",
+      "description": "ChatWindow 通过 window.dispatchEvent(new CustomEvent('conversation:created')) 通知 AppLayout 刷新侧边栏。改为使用 React Router 的 useOutletContext 传递回调。",
+      "verification": "F1",
+      "depends_on": ["F009"],
+      "status": "pending",
+      "priority": "P2",
+      "acceptance_criteria": [
+        "AppLayout.tsx Outlet 改为 Outlet context={{ onConversationCreated: refresh }}",
+        "ChatWindow.tsx 新增 useOutletContext<{ onConversationCreated: () => void }>()",
+        "删除 window.dispatchEvent(new CustomEvent('conversation:created', ...))",
+        "改为 onConversationCreated?.() 调用",
+        "功能不退化：新建对话后侧边栏正常刷新",
+        "npm run build 无报错"
+      ],
+      "files": [
+        "frontend/src/components/Layout/AppLayout.tsx",
+        "frontend/src/components/Chat/ChatWindow.tsx"
+      ],
+      "test_tasks": [
+        "正常：新建对话后 onConversationCreated 回调触发侧栏刷新",
+        "正常：切换会话后侧栏高亮正确更新",
+        "正常：useOutletContext 正确传递 refresh 函数",
+        "边界：AppLayout 首次渲染时 Outlet context 可用",
+        "异常：onConversationCreated 未传递时（?.() 安全调用）不崩溃",
+        "构建：npm run build 无报错"
+      ],
+      "planning_notes": "A7 优化项。消除全局 DOM 事件耦合，使用 React 标准模式。"
     }
-  ]
+  ],
+  "r002_plan_review": {
+    "round1": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T00:18:37+0800",
+      "findings_count": 7,
+      "required_changes_count": 7,
+      "fixes_applied": [
+        "R1: B036 重写为 threading.local() 线程安全方案",
+        "R2: B035 补充 transient 持久化验证测试",
+        "R3: B040 补充 concurrency/async 风险标签和断连测试",
+        "R4: B037 depends_on 从 [B036] 改为 []（无依赖）",
+        "R5: B037 补充 RETRIEVE_FAILED 和 reject 失败分支测试",
+        "R6: B038 补充 smoke_required: true 和冷启动 smoke",
+        "R7: F009 补充原文图片弹窗回归验收",
+        "R8: api_contracts.md 补充 DELETE 契约和 R002 追踪说明"
+      ]
+    },
+    "round2": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T00:29:12+0800",
+      "findings_count": 5,
+      "required_changes_count": 5,
+      "fixes_applied": [
+        "F1: 修复 feature_list.json JSON 语法错误",
+        "F2: B040 首 token 验收从 <2s 恢复到 <500ms（匹配 S004 基线）",
+        "F3: B039 depends_on 从 [B037] 改为 []（无真实代码依赖）",
+        "F4: B036 补充显式 smoke 用例（冷启动首个数据库请求）",
+        "F5: B037 补充 is_retrieve_failed 生命周期（默认值、正常分支复位、非 transient）"
+      ]
+    },
+    "round3": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T00:38:02+0800",
+      "findings_count": 3,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B040 统一终止分支口径：明确 generate（流式）、chitchat（非流式预设回复）、reject（非流式拒答+检索失败）三个终止节点",
+        "F2: B040 测试按真实节点分列：chitchat、reject(out_of_scope)、reject(assess检索失败) 三个非流式分支",
+        "F3: B037 测试补齐 chitchat 分支的 is_retrieve_failed 行为（不设置，保持默认 False）"
+      ]
+    },
+    "round4": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T00:45:00+0800",
+      "findings_count": 4,
+      "required_changes_count": 4,
+      "fixes_applied": [
+        "F1: B040 补充非流式终止分支的显式 SSE 事件序列（chitchat/reject → 单 token + done）",
+        "F2: architecture.md 更新 FastAPI 权威边界，接受 API 层消费 graph.astream_events()",
+        "F3: B040 补充断连生存机制设计（asyncio.Task 隔离 + CancelledError 处理 + finalize）",
+        "F4: F009 补充 7 条 test_tasks，F010 补充 6 条 test_tasks"
+      ]
+    },
+    "round5": {
+      "provider": "codex_plugin",
+      "status": "conditional_pass",
+      "reviewed_at": "2026-05-11T00:52:06+0800",
+      "findings_count": 3,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B037 is_retrieve_failed 改为 transient 字段（Annotated[bool, 'transient']），补充 transient 持久化验证测试",
+        "F2: B036 补充 asyncio 场景安全约束（asyncio.to_thread 隔离写操作），补充 async 并发协程测试",
+        "F3: B040 补充并发 SSE chat 测试（两个并发流 + 一个断连）"
+      ]
+    },
+    "round6": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T01:00:00+0800",
+      "findings_count": 3,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B037 reject_node 不再设置 is_retrieve_failed（保持 assess 写入值；out_of_scope 路径默认 False），补齐两个 reject 分支的测试",
+        "F2: B040 depends_on 加入 B036（async SSE 依赖 SQLite 并发模型）",
+        "F3: B036/B040 测试补充完整并发 SSE 持久化链（create_pending/save_message/finalize/message_count 统一 offload 路径）"
+      ]
+    },
+    "round7": {
+      "provider": "codex_plugin",
+      "status": "conditional_pass",
+      "reviewed_at": "2026-05-11T01:08:00+0800",
+      "findings_count": 2,
+      "required_changes_count": 2,
+      "fixes_applied": [
+        "F1: B036 统一 async 写模型为 asyncio.to_thread + threading.Lock，删除冲突的 asyncio.Lock 描述",
+        "F2: B040 补充跨层回归守卫（B025/F005/S004 行为不变：done payload 兼容、断连持久化、会话引导）"
+      ]
+    },
+    "round8": {
+      "provider": "codex_plugin",
+      "status": "conditional_pass",
+      "reviewed_at": "2026-05-11T01:09:41+0800",
+      "findings_count": 3,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B040 跨层回归守卫从 planning_notes 提升到 acceptance_criteria（done payload 兼容、前端解析不变、首 token 基线）",
+        "F2: B040 新增首条消息路径守卫 acceptance_criteria（conversation_id=null → UUID 创建 → 标题生成）",
+        "F3: B040 新增 2 条回归测试（首条消息 async SSE 完整路径、断连后历史一致性验证）"
+      ]
+    },
+    "round9": {
+      "provider": "codex_plugin",
+      "status": "conditional_pass",
+      "reviewed_at": "2026-05-11T01:14:35+0800",
+      "findings_count": 4,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B040 拆分为 B040（核心 async 流式链路改造，L2）+ B041（断连持久化与跨层回归验证，L4），符合 30 分钟架构约束",
+        "F2: B041 首条消息守卫扩展为 conversation_id 为 null 或不传，补齐契约完整覆盖",
+        "F3: B041 新增 citation 跨层回归（citation 事件 → 前端引用卡片 → 原文图片弹窗）",
+        "F4: summary 更新为 53 个任务，9 个 pending"
+      ]
+    },
+    "round10": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T01:20:40+0800",
+      "findings_count": 4,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B040 补充追问路径回归（已有 conversation_id 第二轮追问 → 上下文复用 → citation 返回）",
+        "F2: B041 进一步拆分为 B041（断连持久化+并发安全，L3）+ B042（跨层回归验证，L4），满足 30 分钟约束",
+        "F3: B042 补齐 citation 持久化→历史回放完整链路（正常完成+断连后台完成两种路径 → GET messages API → 前端历史引用卡片 → 图片弹窗）",
+        "F4: summary 更新为 54 个任务，10 个 pending"
+      ]
+    },
+    "round11": {
+      "provider": "codex_plugin",
+      "status": "fail",
+      "reviewed_at": "2026-05-11T01:27:41+0800",
+      "findings_count": 4,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B041 继续拆分为 B041（断连生存+首条消息守卫，L2）+ B043（并发持久化一致性，L3），满足 30 分钟约束",
+        "F2: B042 depends_on 改为 [B043, F009]，确保在并发持久化和前端拆分之后再回归",
+        "F3: B042 补充 2 条异常回归（citations 为空/异常不崩溃、图片接口失败有降级）",
+        "F4: B042 files 补充 useConversations.ts 和 ChatWindow.tsx",
+        "F5: summary 更新为 55 个任务，11 个 pending"
+      ]
+    },
+    "round12": {
+      "provider": "codex_plugin",
+      "status": "conditional_pass",
+      "reviewed_at": "2026-05-11T01:35:00+0800",
+      "findings_count": 3,
+      "required_changes_count": 3,
+      "fixes_applied": [
+        "F1: B042 files 扩充为 8 个文件（含 useChat.ts/api.ts/ImageModal.tsx/CitationCard.tsx/useUrlConversationLoader.ts）",
+        "F2: B042 异常降级场景从 test_tasks 提升到 acceptance_criteria（citations 异常不崩溃、图片失败有提示）",
+        "F3: B043 收窄为纯并发写路径（移除追问/citations 下沉到 B042 验证），满足 30 分钟约束"
+      ]
+    }
+  }
 }

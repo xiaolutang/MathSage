@@ -138,7 +138,7 @@ def mock_rewrite_llm():
 @pytest.fixture
 def mock_intent_llm():
     """Mock intent 节点中的 _call_llm。"""
-    with mock.patch("app.agent.nodes.intent._call_llm") as mock_llm:
+    with mock.patch("app.agent.nodes.intent.call_llm") as mock_llm:
         mock_llm.return_value = json.dumps({
             "intent": "math_concept",
             "confidence": 0.95,
@@ -150,7 +150,7 @@ def mock_intent_llm():
 @pytest.fixture
 def mock_generate_llm():
     """Mock generate 节点中的 _call_llm。"""
-    with mock.patch("app.agent.nodes.generate._call_llm") as mock_llm:
+    with mock.patch("app.agent.nodes.generate.call_llm") as mock_llm:
         mock_llm.return_value = "导数是函数在某一点处的瞬时变化率，记作 $f'(x)$。"
         yield mock_llm
 

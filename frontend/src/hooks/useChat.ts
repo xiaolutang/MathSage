@@ -1,10 +1,7 @@
 import { useState, useCallback, useRef } from 'react'
 import type { Message, Citation, SSEEvent } from '../types'
 import { sendChatMessage } from '../services/api'
-
-function generateId(): string {
-  return crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-}
+import { generateId } from '../utils/id'
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
@@ -14,6 +11,13 @@ export function useChat() {
   const [rewrittenQuery, setRewrittenQuery] = useState<string | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
+  // Ref to always read the latest conversationId without closure staleness
+  const conversationIdRef = useRef<string | null>(null)
+  const syncConversationId = (id: string | null) => {
+    conversationIdRef.current = id
+    setConversationId(id)
+  }
+
   const sendMessage = useCallback((content: string) => {
     if (!content.trim() || isLoading) return
 
@@ -21,9 +25,9 @@ export function useChat() {
     setError(null)
 
     // Generate a stable conversation_id client-side on first send
-    const activeConversationId = conversationId ?? generateId()
-    if (!conversationId) {
-      setConversationId(activeConversationId)
+    const activeConversationId = conversationIdRef.current ?? generateId()
+    if (!conversationIdRef.current) {
+      syncConversationId(activeConversationId)
     }
 
     // Create user message
@@ -51,6 +55,18 @@ export function useChat() {
     let accumulatedContent = ''
     let accumulatedCitations: Citation[] = []
     let hasCompleted = false
+    let pendingRender = false
+
+    const flushContent = () => {
+      pendingRender = false
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === assistantId
+            ? { ...msg, content: accumulatedContent }
+            : msg,
+        ),
+      )
+    }
 
     const handleEvent = (event: SSEEvent) => {
       if (hasCompleted) return
@@ -58,13 +74,11 @@ export function useChat() {
       if (event.type === 'token') {
         accumulatedContent += event.content
         setError(null)
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId
-              ? { ...msg, content: accumulatedContent }
-              : msg,
-          ),
-        )
+        // Batch renders via requestAnimationFrame (~60fps max)
+        if (!pendingRender) {
+          pendingRender = true
+          requestAnimationFrame(flushContent)
+        }
       } else if (event.type === 'citation') {
         accumulatedCitations = event.citations
         setMessages((prev) =>
@@ -122,56 +136,49 @@ export function useChat() {
     abortControllerRef.current = controller
   }, [isLoading, conversationId])
 
-  const stopGeneration = useCallback(() => {
+  const abortAndClear = useCallback(() => {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort()
       abortControllerRef.current = null
-      setIsLoading(false)
     }
   }, [])
 
-  const clearMessages = useCallback(() => {
-    // Abort any in-flight SSE request before clearing state
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-      abortControllerRef.current = null
-    }
+  const resetChatState = useCallback(() => {
     setMessages([])
-    setConversationId(null)
+    syncConversationId(null)
     setIsLoading(false)
     setError(null)
     setRewrittenQuery(null)
   }, [])
+
+  const stopGeneration = useCallback(() => {
+    abortAndClear()
+    setIsLoading(false)
+  }, [abortAndClear])
+
+  const clearMessages = useCallback(() => {
+    abortAndClear()
+    resetChatState()
+  }, [abortAndClear, resetChatState])
 
   /** Load messages from an existing conversation (used when switching conversations). */
   const loadConversation = useCallback((
     id: string,
     loadedMessages: Message[],
   ) => {
-    // Abort any in-flight request
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-      abortControllerRef.current = null
-    }
-    setConversationId(id)
+    abortAndClear()
+    syncConversationId(id)
     setMessages(loadedMessages)
     setIsLoading(false)
     setError(null)
     setRewrittenQuery(null)
-  }, [])
+  }, [abortAndClear])
 
   /** Clear and prepare for a new conversation. */
   const newConversation = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-      abortControllerRef.current = null
-    }
-    setMessages([])
-    setConversationId(null)
-    setIsLoading(false)
-    setError(null)
-    setRewrittenQuery(null)
-  }, [])
+    abortAndClear()
+    resetChatState()
+  }, [abortAndClear, resetChatState])
 
   return {
     messages,

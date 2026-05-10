@@ -14,7 +14,8 @@ from langchain_core.messages import BaseMessage
 
 from app.agent.llm import call_llm
 from app.agent.prompts.rewrite import rewrite_prompt
-from app.agent.state import extract_history, format_history
+from app.agent.state import extract_and_format_history
+from app.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -43,16 +44,15 @@ def rewrite_node(state: dict[str, Any]) -> dict[str, str]:
             )
             return {"rewritten_query": existing_rewritten}
 
-    # 提取历史消息（排除最后一条当前 query）
-    history_messages = extract_history(messages)
+    # 提取并格式化历史消息（排除最后一条当前 query）
+    history_text = extract_and_format_history(
+        messages, max_turns=settings.MAX_HISTORY_TURNS, human_label="学生", ai_label="助教",
+    )
 
     # 无历史时直接返回原始 query
-    if not history_messages:
+    if not history_text:
         logger.debug("无对话历史，直接返回原始 query: %s", original_query)
         return {"rewritten_query": original_query}
-
-    # 格式化历史文本
-    history_text = format_history(history_messages, human_label="用户", ai_label="助手")
 
     # 使用 rewrite_prompt 生成 prompt
     prompt = rewrite_prompt(history=history_text, query=original_query)

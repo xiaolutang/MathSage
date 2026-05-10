@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     DATA_PARSED_DIR: str = str(_BACKEND_DIR / "data" / "parsed")
     DATA_IMAGES_DIR: str = str(_BACKEND_DIR / "data" / "images")
     CONVERSATIONS_DB: str = str(_BACKEND_DIR / "data" / "conversations.db")
+    CHECKPOINT_DB: str = str(_BACKEND_DIR / "data" / "checkpoints.db")
 
     # ---- Agent 配置 ----
     MAX_HISTORY_TURNS: int = 10
@@ -93,6 +94,7 @@ class Settings(BaseSettings):
         "DATA_PARSED_DIR",
         "DATA_IMAGES_DIR",
         "CONVERSATIONS_DB",
+        "CHECKPOINT_DB",
     )
     @classmethod
     def resolve_to_absolute(cls, v: str) -> str:

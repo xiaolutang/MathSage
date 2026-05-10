@@ -1,8 +1,16 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useChat } from '../../hooks/useChat'
 import { MessageList } from './MessageList'
 import { ImageModal } from './ImageModal'
-import type { Citation, Message } from '../../types'
+import { fetchConversationMessages } from '../../services/api'
+import { toMessage } from '../../hooks/useConversations'
+import type { Citation } from '../../types'
+import {
+  needsAssistantRestore,
+  RESTORE_POLL_INTERVAL_MS,
+  RESTORE_POLL_TIMEOUT_MS,
+} from './conversationRestore'
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -32,14 +40,18 @@ function EmptyState() {
 
 function ChatInput({
   isLoading,
+  disabled,
   error,
+  helperText,
   onSend,
   onStop,
   onClear,
   hasMessages,
 }: {
   isLoading: boolean
+  disabled?: boolean
   error: string | null
+  helperText?: string | null
   onSend: (content: string) => void
   onStop: () => void
   onClear: () => void
@@ -47,6 +59,7 @@ function ChatInput({
 }) {
   const [input, setInput] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const isInputDisabled = isLoading || disabled
 
   // Auto-resize textarea
   useEffect(() => {
@@ -58,13 +71,13 @@ function ChatInput({
   }, [input])
 
   const handleSend = useCallback(() => {
-    if (!input.trim() || isLoading) return
+    if (!input.trim() || isInputDisabled) return
     onSend(input)
     setInput('')
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto'
     }
-  }, [input, isLoading, onSend])
+  }, [input, isInputDisabled, onSend])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -114,7 +127,7 @@ function ChatInput({
               placeholder="输入您的问题..."
               rows={1}
               className="w-full resize-none rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
-              disabled={isLoading}
+              disabled={isInputDisabled}
             />
           </div>
 
@@ -134,7 +147,7 @@ function ChatInput({
             <button
               type="button"
               onClick={handleSend}
-              disabled={!input.trim()}
+              disabled={!input.trim() || isInputDisabled}
               className="flex-shrink-0 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
               title="发送消息"
             >
@@ -145,7 +158,7 @@ function ChatInput({
           )}
         </div>
         <p className="text-xs text-gray-400 mt-1.5 text-center">
-          按 Enter 发送，Shift+Enter 换行
+          {helperText ?? '按 Enter 发送，Shift+Enter 换行'}
         </p>
       </div>
     </div>
@@ -168,7 +181,11 @@ export default function ChatWindow() {
     loadConversation,
     newConversation,
   } = useChat()
+
+  const { conversationId: urlConversationId } = useParams()
+  const navigate = useNavigate()
   const isEmpty = messages.length === 0
+  const [isRestoringReply, setIsRestoringReply] = useState(false)
 
   // ImageModal state
   const [imageModalOpen, setImageModalOpen] = useState(false)
@@ -184,33 +201,94 @@ export default function ChatWindow() {
     setImageModalCitation(null)
   }, [])
 
-  // Listen for conversation switch events from AppLayout
+  // URL-driven conversation loading: only triggers on urlConversationId change
+  // Uses refs for state reads to avoid re-triggering (which would cancel polling)
+  const prevUrlIdRef = useRef<string | undefined>(undefined)
+  const conversationIdRef = useRef(conversationId)
+  conversationIdRef.current = conversationId
+  const messagesLenRef = useRef(messages.length)
+  messagesLenRef.current = messages.length
+
   useEffect(() => {
-    const handleSwitch = (e: Event) => {
-      const { conversationId: id, messages: loadedMessages } = (
-        e as CustomEvent<{ conversationId: string; messages: Message[] }>
-      ).detail
-      loadConversation(id, loadedMessages)
-      // Close image modal when switching conversations
-      handleCloseImageModal()
-    }
+    if (prevUrlIdRef.current === urlConversationId) return
+    prevUrlIdRef.current = urlConversationId
 
-    const handleNew = () => {
+    if (urlConversationId) {
+      // Skip if useChat already has this conversation loaded (e.g. after first message sent)
+      if (conversationIdRef.current === urlConversationId && messagesLenRef.current > 0) return
+
+      let cancelled = false
+
+      const loadWithRetry = async () => {
+        try {
+          const response = await fetchConversationMessages(urlConversationId!)
+          let loadedMessages = response.messages.map(toMessage)
+          if (cancelled) return
+
+          loadConversation(urlConversationId!, loadedMessages)
+
+          if (!needsAssistantRestore(loadedMessages)) {
+            setIsRestoringReply(false)
+            return
+          }
+
+          setIsRestoringReply(true)
+          const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
+
+          while (!cancelled && Date.now() < deadline) {
+            await new Promise((resolve) => window.setTimeout(resolve, RESTORE_POLL_INTERVAL_MS))
+            if (cancelled) return
+
+            const retryResp = await fetchConversationMessages(urlConversationId!)
+            const newMessages = retryResp.messages.map(toMessage)
+            if (cancelled) return
+
+            // 只在消息数量或最后一条消息内容变化时更新，避免无效重渲染
+            const lastOld = loadedMessages[loadedMessages.length - 1]
+            const lastNew = newMessages[newMessages.length - 1]
+            const changed = newMessages.length !== loadedMessages.length
+              || (lastNew && lastOld && (lastNew.content !== lastOld.content || lastNew.role !== lastOld.role))
+
+            if (changed) {
+              loadedMessages = newMessages
+              loadConversation(urlConversationId!, loadedMessages)
+            }
+
+            if (!needsAssistantRestore(loadedMessages)) {
+              setIsRestoringReply(false)
+              return
+            }
+          }
+
+          if (!cancelled) setIsRestoringReply(false)
+        } catch (err) {
+          if (!cancelled) setIsRestoringReply(false)
+          console.error('Failed to restore conversation:', err)
+          navigate('/', { replace: true })
+        }
+      }
+
+      loadWithRetry()
+      return () => { cancelled = true }
+    } else {
+      setIsRestoringReply(false)
       newConversation()
-      // Close image modal when starting a new conversation
-      handleCloseImageModal()
     }
+  }, [urlConversationId, loadConversation, newConversation, navigate])
 
-    window.addEventListener('conversation:switch', handleSwitch)
-    window.addEventListener('conversation:new', handleNew)
-    return () => {
-      window.removeEventListener('conversation:switch', handleSwitch)
-      window.removeEventListener('conversation:new', handleNew)
+  // Update URL when conversationId transitions from null to a value (first message sent)
+  // Uses a ref to distinguish "newly assigned" from "urlConversationId was cleared"
+  const prevConvIdRef = useRef<string | null>(null)
+  useEffect(() => {
+    const isNewConvId = conversationId && !prevConvIdRef.current
+    prevConvIdRef.current = conversationId
+
+    if (isNewConvId && !urlConversationId) {
+      navigate(`/${conversationId}`, { replace: true })
     }
-  }, [loadConversation, newConversation, handleCloseImageModal])
+  }, [conversationId, urlConversationId, navigate])
 
-  // Notify sidebar when a new conversation gets its first response (loading finishes)
-  // This triggers sidebar refresh so the new conversation appears in the list
+  // Notify sidebar to refresh list after response completes
   const prevLoadingRef = useRef(isLoading)
   useEffect(() => {
     if (prevLoadingRef.current && !isLoading && conversationId && messages.length > 0) {
@@ -229,12 +307,18 @@ export default function ChatWindow() {
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto px-4 py-6">
-          <MessageList messages={messages} isLoading={isLoading} onViewImage={handleViewImage} />
+          <MessageList
+            messages={messages}
+            isLoading={isLoading || isRestoringReply}
+            onViewImage={handleViewImage}
+          />
         </div>
       )}
       <ChatInput
         isLoading={isLoading}
+        disabled={isRestoringReply}
         error={error}
+        helperText={isRestoringReply ? '正在恢复上一条 AI 回复，完成后可继续提问' : null}
         onSend={sendMessage}
         onStop={stopGeneration}
         onClear={clearMessages}

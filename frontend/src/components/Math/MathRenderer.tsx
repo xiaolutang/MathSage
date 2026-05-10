@@ -1,36 +1,36 @@
-import { MathJax } from 'better-react-mathjax'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
 import type { ReactNode } from 'react'
+import 'katex/dist/katex.min.css'
 
 /**
  * Props for the MathRenderer component.
  *
- * @param children - The rendered React node tree (e.g. output of ReactMarkdown)
- *                   whose text may contain `$...$` (inline) or `$$...$$` (block)
- *                   LaTeX delimiters.
+ * @param children - Alternatively, raw markdown string via `raw` prop.
+ * @param raw - Raw markdown string to render (preferred).
  */
 interface MathRendererProps {
-  children: ReactNode
+  children?: ReactNode
+  raw?: string
 }
 
 /**
- * MathRenderer wraps rendered content and applies MathJax typesetting to any
- * LaTeX formulas found in the DOM output.
+ * MathRenderer renders markdown with LaTeX math support via KaTeX.
  *
- * It uses `dynamic` mode so that MathJax scans the wrapped DOM for `$...$`
- * (inline) and `$$...$$` (block) delimiters and replaces them with rendered
- * formulas. The MathJax configuration in `main.tsx` enables these delimiters.
- *
- * Usage:
- * ```tsx
- * <MathRenderer>
- *   <ReactMarkdown>{content}</ReactMarkdown>
- * </MathRenderer>
- * ```
+ * Uses remark-math to parse `$...$` (inline) and `$$...$$` (display) math,
+ * then rehype-katex to render them. This avoids the ReactMarkdown vs MathJax
+ * conflict where ReactMarkdown breaks apart LaTeX delimiters containing
+ * Markdown special characters like `{}`, `_`, `*`.
  */
-export default function MathRenderer({ children }: MathRendererProps) {
+export default function MathRenderer({ children, raw }: MathRendererProps) {
   return (
-    <MathJax dynamic>
-      {children}
-    </MathJax>
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm, remarkMath]}
+      rehypePlugins={[rehypeKatex]}
+    >
+      {raw ?? (typeof children === 'string' ? children : '')}
+    </ReactMarkdown>
   )
 }

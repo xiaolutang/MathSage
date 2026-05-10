@@ -17,40 +17,45 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from app.config import settings
+
 logger = logging.getLogger(__name__)
-
-# 混合检索返回数量
-_RETRIEVE_TOP_K = 20
-
-# Reranker 重排返回数量
-_RERANK_TOP_N = 5
 
 # retrieval_score 计算使用的 top-N 均值
 _SCORE_TOP_N = 3
 
+# 模块级单例缓存，避免每次请求重建 retriever/reranker/embedder
+_cached_retriever: Any | None = None
+_cached_reranker: Any | None = None
+_cached_embedder: Any | None = None
+
 
 def _get_query_embedding(query: str) -> list[float]:
-    """生成 query 的嵌入向量。独立函数方便测试 mock。"""
+    """生成 query 的嵌入向量。缓存 embedder 实例。"""
+    global _cached_embedder
     from app.rag.embeddings import DashScopeEmbeddingWrapper
-    from app.config import settings as _settings
 
-    embedder = DashScopeEmbeddingWrapper(api_key=_settings.DASHSCOPE_API_KEY)
-    return embedder.get_text_embedding(query)
+    if _cached_embedder is None:
+        _cached_embedder = DashScopeEmbeddingWrapper()
+    return _cached_embedder.get_text_embedding(query)
 
 
-def get_hybrid_retriever(query_embedding: list[float] | None = None) -> Any:
+def get_hybrid_retriever() -> Any:
     """获取 HybridRetriever 单例。
 
+    首次调用时构建（含 BM25 索引），后续复用。
     延迟导入以避免循环依赖，同时方便测试 mock。
-    生产环境中需要传入 query_embedding 用于 Dense 检索。
 
     Returns:
         HybridRetriever 实例。
     """
+    global _cached_retriever
+    if _cached_retriever is not None:
+        return _cached_retriever
+
     from app.rag.retrievers.hybrid import HybridRetriever
     from app.rag.vector_store import ChromaVectorStore
     from app.rag.retrievers.bm25 import BM25Retriever
-    from app.config import settings
 
     dense = ChromaVectorStore(
         collection_name=settings.CHROMA_COLLECTION_NAME,
@@ -61,21 +66,20 @@ def get_hybrid_retriever(query_embedding: list[float] | None = None) -> Any:
     bm25_docs = [{"chunk_id": d["id"], "text": d["text"], "metadata": d["metadata"]} for d in all_docs]
     bm25 = BM25Retriever(documents=bm25_docs)
 
-    return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
+    _cached_retriever = HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
+    return _cached_retriever
 
 
 def get_reranker() -> Any:
-    """获取 DashScopeReranker 单例。
+    """获取 DashScopeReranker 单例。缓存实例。"""
+    global _cached_reranker
+    if _cached_reranker is not None:
+        return _cached_reranker
 
-    延迟导入以避免循环依赖，同时方便测试 mock。
-
-    Returns:
-        DashScopeReranker 实例。
-    """
     from app.rag.retrievers.reranker import DashScopeReranker
-    from app.config import settings
 
-    return DashScopeReranker(api_key=settings.DASHSCOPE_API_KEY)
+    _cached_reranker = DashScopeReranker(api_key=settings.DASHSCOPE_API_KEY)
+    return _cached_reranker
 
 
 def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
@@ -95,19 +99,19 @@ def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
         query_embedding = _get_query_embedding(query)
 
         # 2. 获取检索器和重排器
-        retriever = get_hybrid_retriever(query_embedding=query_embedding)
+        retriever = get_hybrid_retriever()
         reranker = get_reranker()
 
-        # 3. 混合检索 top-20
+        # 3. 混合检索
         hybrid_results = retriever.retrieve(
-            query=query, top_k=_RETRIEVE_TOP_K, query_embedding=query_embedding,
+            query=query, top_k=settings.RETRIEVAL_TOP_K, query_embedding=query_embedding,
         )
 
-        # 3. Reranker 重排 top-5
+        # 4. Reranker 重排
         reranked = reranker.rerank(
             query=query,
             documents=hybrid_results,
-            top_n=_RERANK_TOP_N,
+            top_n=settings.RERANK_TOP_K,
         )
 
         # 4. 计算 retrieval_score（top-3 reranker score 均值）

@@ -83,21 +83,9 @@ def check_llm() -> bool:
         return cached_result
 
     try:
-        from openai import OpenAI
+        from app.agent.llm import check_llm_reachable
 
-        client = OpenAI(
-            api_key=settings.NEWAPI_API_KEY,
-            base_url=settings.NEWAPI_BASE_URL,
-            timeout=5.0,
-        )
-
-        response = client.chat.completions.create(
-            model=settings.LLM_MODEL,
-            messages=[{"role": "user", "content": "hi"}],
-            max_tokens=1,
-        )
-
-        result = bool(response.choices)
+        result = check_llm_reachable()
     except Exception as exc:
         logger.warning("LLM health check failed: %s", exc)
         result = False

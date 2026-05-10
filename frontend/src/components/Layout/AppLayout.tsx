@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useNavigate, useParams } from 'react-router-dom'
 import { useState, useCallback, useEffect } from 'react'
 import Header from './Header'
 import Sidebar from './Sidebar'
@@ -6,17 +6,16 @@ import { useConversations } from '../../hooks'
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
+  const navigate = useNavigate()
+  const { conversationId: urlConversationId } = useParams()
 
   const {
     conversations,
     activeId,
     loading,
     refresh,
-    loadMessages,
-    switchConversation,
-    createNew,
     remove,
-  } = useConversations()
+  } = useConversations(urlConversationId)
 
   // Helper: close sidebar only on mobile (viewport < md breakpoint)
   const closeSidebarOnMobile = useCallback(() => {
@@ -25,34 +24,25 @@ export default function AppLayout() {
     }
   }, [])
 
-  const handleSelectConversation = useCallback(async (id: string) => {
-    const messages = await loadMessages(id)
-    switchConversation(id)
-    // Close sidebar on mobile after selection
+  const handleSelectConversation = useCallback((id: string) => {
     closeSidebarOnMobile()
-    window.dispatchEvent(
-      new CustomEvent('conversation:switch', {
-        detail: { conversationId: id, messages },
-      }),
-    )
-  }, [loadMessages, switchConversation, closeSidebarOnMobile])
+    navigate(`/${id}`)
+  }, [closeSidebarOnMobile, navigate])
 
   const handleNewConversation = useCallback(() => {
-    createNew()
     closeSidebarOnMobile()
-    window.dispatchEvent(new CustomEvent('conversation:new'))
-  }, [createNew, closeSidebarOnMobile])
+    navigate('/')
+  }, [closeSidebarOnMobile, navigate])
 
   const handleDeleteConversation = useCallback(async (id: string) => {
     const wasActive = activeId === id
     const success = await remove(id)
     if (!success) return
-    refresh()
-    // If the deleted conversation was active, notify ChatWindow to reset
+    // remove() already does optimistic update on the local list
     if (wasActive) {
-      window.dispatchEvent(new CustomEvent('conversation:new'))
+      navigate('/')
     }
-  }, [remove, refresh, activeId])
+  }, [remove, activeId, navigate])
 
   // Listen for conversation:created events from ChatWindow to refresh sidebar
   useEffect(() => {

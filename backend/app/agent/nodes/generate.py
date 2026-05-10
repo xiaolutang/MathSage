@@ -5,7 +5,6 @@ generate_node:
   使用 LLM 基于检索到的上下文和对话历史生成回答。
   4 通道 prompt: System Prompt / Retrieved Context / Conversation History / Current Query
   输出更新 AgentState 的 messages（追加 AI 回复）、answer、citations 字段。
-  支持流式输出：generate_stream() 返回生成器，逐步 yield token。
 
 reject_node:
   处理 out_of_scope 意图，返回固定的拒绝消息，不调用 LLM。
@@ -22,14 +21,13 @@ reject_node:
 from __future__ import annotations
 
 import logging
-from collections.abc import Generator
 from typing import Any
 
 from langchain_core.messages import AIMessage
 
-from app.agent.llm import call_llm as _call_llm, call_llm_stream as _call_llm_stream
+from app.agent.llm import call_llm
 from app.agent.prompts.system import system_prompt
-from app.agent.state import Citation, extract_history, extract_query, format_chunks, format_history
+from app.agent.state import Citation, extract_and_format_history, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -40,82 +38,49 @@ _ERROR_FALLBACK_ANSWER = "抱歉，生成回答时遇到了问题，请稍后再
 # LLM 返回空内容时的提示
 _EMPTY_RESPONSE_ANSWER = "抱歉，未能生成有效回答，请尝试换个方式提问。"
 
-# reject_node 的固定拒绝消息
-_REJECT_MESSAGE = (
-    "抱歉，我是一个高中数学教材 AI 助教，只能回答高中数学相关的问题，"
-    "包括代数、几何、三角函数、概率统计、微积分基础等。\n\n"
-    "如果您有数学方面的问题，欢迎随时提问！"
-)
-
 
 
 def _get_chunk_metadata(chunk: Any) -> dict[str, Any] | None:
     """从 chunk 对象中提取元数据字典。
 
-    支持多种 chunk 格式：
-    1. dict 格式（测试用）：直接从 dict 顶层读取字段
-    2. RerankResult / HybridResult 对象：从 metadata 属性读取
-
-    真实数据链路中，chunk 为 RerankResult，元数据存储在 chunk.metadata 中，
-    字段名为 book（非 source_book）、chapter、section、page、chunk_type。
+    统一解析 dict / RerankResult / HybridResult 等格式，
+    输出标准化的 source_book/chapter/section/page/chunk_type/text 字典。
+    文本提取复用 state.extract_chunk_text。
 
     Args:
         chunk: 文档片段对象。
 
     Returns:
-        包含 source_book/chapter/section/page/chunk_type/text 的元数据字典，
-        或 None（无法提取时）。
+        标准化元数据字典，或 None（无法提取时）。
     """
+    # 统一解析为 meta_dict
+    meta: dict[str, Any]
+
     if isinstance(chunk, dict):
-        # 测试用的 dict 格式：字段可能直接在顶层
-        return {
-            "source_book": chunk.get("source_book", chunk.get("book", "未知来源")),
-            "chapter": chunk.get("chapter", "未知章节"),
-            "section": chunk.get("section", "未知小节"),
-            "page": chunk.get("page", 0),
-            "chunk_type": chunk.get("chunk_type", "text"),
-            "text": chunk.get("text", chunk.get("content", "")),
-        }
-
-    # RerankResult / HybridResult 对象：metadata 属性中存储元数据
-    metadata = {}
-    if hasattr(chunk, "metadata") and isinstance(chunk.metadata, dict):
-        metadata = chunk.metadata
-
-    if metadata:
-        # 真实数据链路：metadata 中的字段名是 book
-        return {
-            "source_book": metadata.get("book", metadata.get("source_book", "未知来源")),
-            "chapter": metadata.get("chapter", "未知章节"),
-            "section": metadata.get("section", "未知小节"),
-            "page": metadata.get("page", 0),
-            "chunk_type": metadata.get("chunk_type", "text"),
-            "text": getattr(chunk, "text", ""),
-        }
-
-    # 回退：尝试直接从对象属性读取（测试用 FakeRerankResult）
-    if hasattr(chunk, "source_book") or hasattr(chunk, "book"):
-        return {
-            "source_book": getattr(chunk, "source_book", getattr(chunk, "book", "未知来源")),
+        meta = chunk
+    elif hasattr(chunk, "metadata") and isinstance(chunk.metadata, dict):
+        meta = chunk.metadata
+    elif hasattr(chunk, "source_book") or hasattr(chunk, "book"):
+        meta = {
+            "book": getattr(chunk, "source_book", getattr(chunk, "book", "未知来源")),
             "chapter": getattr(chunk, "chapter", "未知章节"),
             "section": getattr(chunk, "section", "未知小节"),
             "page": getattr(chunk, "page", 0),
             "chunk_type": getattr(chunk, "chunk_type", "text"),
-            "text": getattr(chunk, "text", ""),
         }
+    elif hasattr(chunk, "text"):
+        meta = {}
+    else:
+        return None
 
-    # 最后回退：有 text 属性的对象（如 RerankResult metadata 为空），使用默认值
-    if hasattr(chunk, "text"):
-        return {
-            "source_book": metadata.get("book", "未知来源") if metadata else "未知来源",
-            "chapter": metadata.get("chapter", "未知章节") if metadata else "未知章节",
-            "section": metadata.get("section", "未知小节") if metadata else "未知小节",
-            "page": metadata.get("page", 0) if metadata else 0,
-            "chunk_type": metadata.get("chunk_type", "text") if metadata else "text",
-            "text": getattr(chunk, "text", ""),
-        }
-
-    return None
+    return {
+        "source_book": meta.get("source_book", meta.get("book", "未知来源")),
+        "chapter": meta.get("chapter", "未知章节"),
+        "section": meta.get("section", "未知小节"),
+        "page": meta.get("page", 0),
+        "chunk_type": meta.get("chunk_type", "text"),
+        "text": extract_chunk_text(chunk),
+    }
 
 
 def _extract_citations(chunks: list) -> list[Citation]:
@@ -155,22 +120,29 @@ def _extract_citations(chunks: list) -> list[Citation]:
     return citations
 
 
-def _build_prompt(state: dict[str, Any]) -> str:
+def _build_prompt(state: dict[str, Any]) -> tuple[str, list]:
     """从 AgentState 组装 4 通道 prompt。
 
     Args:
         state: AgentState 字典。
 
     Returns:
-        完整的 prompt 文本。
+        (prompt 文本, retrieved_chunks 列表) 元组。
     """
     query = extract_query(state)
     chunks: list = state.get("retrieved_chunks", [])
     messages: list = state.get("messages", [])
-    history_messages = extract_history(messages, max_turns=settings.MAX_HISTORY_TURNS)
-    history_text = format_history(history_messages, human_label="学生", ai_label="助教")
+    history_text = extract_and_format_history(
+        messages, max_turns=settings.MAX_HISTORY_TURNS, human_label="学生", ai_label="助教",
+    )
     chunks_text = format_chunks(chunks, "（未检索到相关教材内容。）")
-    return system_prompt(history=history_text, query=query, chunks=chunks_text)
+    prompt = system_prompt(
+        history=history_text,
+        query=query,
+        chunks=chunks_text,
+        has_retrieved_context=bool(chunks),
+    )
+    return prompt, chunks
 
 
 def generate_node(state: dict[str, Any]) -> dict[str, Any]:
@@ -185,12 +157,11 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     Returns:
         更新后的状态字典，包含 messages（追加 AI 回复）、answer、citations 字段。
     """
-    prompt = _build_prompt(state)
-    chunks: list = state.get("retrieved_chunks", [])
+    prompt, chunks = _build_prompt(state)
 
     # 调用 LLM
     try:
-        llm_response = _call_llm(prompt)
+        llm_response = call_llm(prompt)
 
         if not llm_response:
             logger.warning("LLM 返回空响应")
@@ -228,54 +199,10 @@ def reject_node(state: dict[str, Any]) -> dict[str, Any]:
     """
     logger.info("拒绝回答: intent=%s", state.get("intent"))
 
-    ai_message = AIMessage(content=_REJECT_MESSAGE)
+    ai_message = AIMessage(content=REJECT_MESSAGE)
 
     return {
         "messages": [ai_message],
-        "answer": _REJECT_MESSAGE,
+        "answer": REJECT_MESSAGE,
         "citations": [],
     }
-
-
-def generate_stream(state: dict[str, Any]) -> Generator[str, None, None]:
-    """流式答案生成函数。
-
-    接收 AgentState，使用 4 通道 prompt 调用 LLM 流式生成回答。
-    逐步 yield token，供 API 层 SSE 封装。
-    流结束后将完整回答写入 AgentState。
-
-    Agent 层以生成器方式输出增量 token，SSE 协议封装由 API 层负责。
-
-    Args:
-        state: AgentState 字典。
-
-    Yields:
-        每次返回一个 token 片段。
-    """
-    prompt = _build_prompt(state)
-    chunks: list = state.get("retrieved_chunks", [])
-
-    try:
-        tokens: list[str] = []
-        for token in _call_llm_stream(prompt):
-            tokens.append(token)
-            yield token
-
-        full_answer = "".join(tokens)
-
-        if not full_answer:
-            full_answer = _EMPTY_RESPONSE_ANSWER
-            yield full_answer
-
-        # 更新状态
-        state["answer"] = full_answer
-        state["messages"] = state.get("messages", []) + [AIMessage(content=full_answer)]
-        state["citations"] = _extract_citations(chunks)
-
-    except Exception as e:
-        logger.error("流式 LLM 调用失败: %s", e)
-        error_msg = _ERROR_FALLBACK_ANSWER
-        state["answer"] = error_msg
-        state["messages"] = state.get("messages", []) + [AIMessage(content=error_msg)]
-        state["citations"] = []
-        yield error_msg

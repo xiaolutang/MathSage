@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Generator
-from typing import Any
 
 from openai import APIConnectionError, APIError, APIStatusError, OpenAI
 
@@ -100,48 +98,25 @@ def call_llm(
     raise last_exc  # type: ignore[misc]
 
 
-def call_llm_stream(
-    prompt: str,
-    *,
-    temperature: float = 0.7,
-    max_tokens: int = 4096,
-) -> Generator[str, None, None]:
-    """带重试的流式 LLM 调用。
+def check_llm_reachable(*, timeout: float = 5.0) -> bool:
+    """检测 LLM API 可达性（公共接口，供 health check 调用）。
 
-    对连接阶段的错误自动重试。流开始后的中断不重试（部分 token 已发送）。
+    发送一个最小请求（max_tokens=1）验证 API 连通性。
 
     Args:
-        prompt: 完整 prompt 文本。
-        temperature: 采样温度。
-        max_tokens: 最大输出 token 数。
+        timeout: 请求超时秒数。
 
-    Yields:
-        逐步返回的 token 片段。
+    Returns:
+        True 表示可达，False 表示不可达。
     """
-    client = _get_client()
-
-    for attempt in range(_MAX_RETRIES):
-        try:
-            stream = client.chat.completions.create(
-                model=settings.LLM_MODEL,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True,
-            )
-            for chunk in stream:
-                delta = chunk.choices[0].delta
-                if delta.content:
-                    yield delta.content
-            return
-
-        except Exception as exc:
-            if _is_retryable(exc) and attempt < _MAX_RETRIES - 1:
-                backoff = _BASE_BACKOFF * (2 ** attempt)
-                logger.warning(
-                    "LLM 流式调用失败 (attempt %d/%d): %s, %.1fs 后重试",
-                    attempt + 1, _MAX_RETRIES, exc, backoff,
-                )
-                time.sleep(backoff)
-            else:
-                raise
+    try:
+        client = _get_client()
+        client_with_timeout = client.with_options(timeout=timeout)
+        response = client_with_timeout.chat.completions.create(
+            model=settings.LLM_MODEL,
+            messages=[{"role": "user", "content": "hi"}],
+            max_tokens=1,
+        )
+        return bool(response.choices)
+    except Exception:
+        return False

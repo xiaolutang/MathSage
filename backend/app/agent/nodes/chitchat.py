@@ -26,20 +26,26 @@ logger = logging.getLogger(__name__)
 # 正则模式：问候语和能力询问（单一来源，其他模块从这里引用）
 # ---------------------------------------------------------------------------
 
+# 问候语：允许后面跟其他内容（如"你好你是谁？"）
 _GREETING_RE = re.compile(
-    r"^[\s]*(你好|嗨|hi|hello|hey|您?好呀?|早上好|下午好|晚上好|早安|晚安"
-    r"|在吗|在不在|在呢|哈喽|哈罗|咯喽)[\s.!！？?。]*$",
+    r"^[\s]*(你好呀|你好|嗨|hi|hello|hey|您好呀|您好|早上好|下午好|晚上好|早安|晚安"
+    r"|在吗|在不在|在呢|哈喽|哈罗|咯喽)"
+    r"([\s,，、.!！？?。]|你好呀|你好|您好)*$",
     re.IGNORECASE,
 )
 
+# 能力询问：允许前面有问候语（如"你好你是谁？"）
 _CAPABILITY_RE = re.compile(
-    r"^[\s]*(你(能|会|可以|擅长|是).{0,6}(什么|哪些|嘛|吗|呢|呀)"
-    r"|你(是|叫)什么"
-    r"|介绍(一下|下)?(自己|你)"
+    r"^[\s]*"
+    r"(?:你好呀|你好|嗨|hi|hello|hey|您好呀|您好|哈喽|哈罗)?[\s，,、]*"  # 可选问候前缀
+    r"(你(能|会|可以|擅长|是).{0,6}(什么|哪些|嘛|吗|呢|呀|谁)"
+    r"|你(是|叫)(什么|谁)"
+    r"|介绍(一下|下)?(自己|你自己|你)"
     r"|你能帮我(做|干|解决)什么"
     r"|你有什么(功能|能力|本事)"
     r"|帮我一下"
-    r"|你能做什么)[\s.?？。！!]*$",
+    r"|你能做什么)"
+    r"[\s.?？。！!]*$",
     re.IGNORECASE,
 )
 
@@ -83,6 +89,11 @@ _DEFAULT_CHITCHAT_RESPONSE = (
 def is_chitchat(query: str) -> bool:
     """判断 query 是否为问候/能力询问等非知识性交互。"""
     return bool(_GREETING_RE.match(query) or _CAPABILITY_RE.match(query))
+
+
+def get_preset_responses() -> list[str]:
+    """返回所有预设回复文本列表（供 intent_node 追问检测使用）。"""
+    return [_GREETING_RESPONSE, _CAPABILITY_RESPONSE, _DEFAULT_CHITCHAT_RESPONSE]
 
 
 def _get_preset_response(query: str) -> str | None:
