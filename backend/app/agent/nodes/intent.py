@@ -267,11 +267,16 @@ def intent_node(state: dict[str, Any]) -> dict[str, Any]:
             "intent_confidence": 0.0,
         }
 
-    # Layer 1: 基于规则的追问检测已在 route_after_start 执行过
+    # Layer 1: 基于规则的追问检测（优先读取缓存）
     # is_chitchat 也已在 route_after_start 预检过，此处不需要重复检查
     # 直接进入 Layer 2: LLM 意图分类
     messages: list[BaseMessage] = state.get("messages", [])
-    if is_follow_up(query, messages):
+    follow_up = state.get("is_follow_up")
+    if follow_up is None:
+        # 缓存未命中，兜底计算
+        follow_up = is_follow_up(query, messages)
+
+    if follow_up:
         logger.info("追问检测命中: query='%s'，直接归为 math_concept", query[:50])
         return {
             "intent": IntentEnum.MATH_CONCEPT,

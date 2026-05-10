@@ -108,10 +108,17 @@ def route_after_start(state: dict) -> str:
 
 
 def route_after_retrieve(state: dict) -> str:
-    """retrieve 后路由：追问直接到 intent，其他走 assess。"""
-    query = extract_query(state)
-    messages = state.get("messages", [])
-    if is_follow_up(query, messages):
+    """retrieve 后路由：追问直接到 intent，其他走 assess。
+
+    优先读取 state['is_follow_up'] 缓存，避免重复计算。
+    """
+    follow_up = state.get("is_follow_up")
+    if follow_up is None:
+        # 缓存未命中（理论上不应发生），兜底计算
+        query = extract_query(state)
+        messages = state.get("messages", [])
+        follow_up = is_follow_up(query, messages)
+    if follow_up:
         return "intent"
     return "assess"
 

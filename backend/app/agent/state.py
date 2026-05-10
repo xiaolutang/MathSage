@@ -68,6 +68,7 @@ class AgentState(TypedDict):
         rewritten_query: 经改写优化后的查询
         retrieved_chunks: 检索到的文档片段（瞬态，不持久化）
         retrieval_score: 检索相关度得分
+        is_follow_up: 追问检测结果缓存（瞬态，不持久化，首次计算后复用）
         intent: 意图分类结果
         intent_confidence: 意图识别置信度
         should_retry: 是否需要重试检索
@@ -81,6 +82,7 @@ class AgentState(TypedDict):
     rewritten_query: str
     retrieved_chunks: Annotated[list, "transient"]
     retrieval_score: float
+    is_follow_up: Annotated[Optional[bool], "transient"]
     intent: Optional[IntentEnum]
     intent_confidence: float
     should_retry: bool
@@ -108,6 +110,7 @@ def default_agent_state(query: str = "") -> dict[str, Any]:
         "rewritten_query": "",
         "retrieved_chunks": [],
         "retrieval_score": 0.0,
+        "is_follow_up": None,
         "intent": None,
         "intent_confidence": 0.0,
         "should_retry": False,
