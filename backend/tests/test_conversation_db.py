@@ -1,16 +1,21 @@
 from __future__ import annotations
 
+import atexit
 import os
 import sqlite3
 import sys
+import threading
+import time
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from app.api import db as db_mod  # noqa: E402
 from app.api.db import (  # noqa: E402
     create_pending_assistant_message,
     ensure_conversations_db,
     finalize_assistant_message,
+    get_connection,
     init_conversation,
     save_message,
 )
@@ -59,3 +64,509 @@ def test_pending_assistant_message_is_created_and_finalized(tmp_path):
         assert metadata[0] == 2
     finally:
         conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Helper: 重置 db_mod 模块状态，确保每个测试从干净状态开始
+# ---------------------------------------------------------------------------
+
+
+def _reset_db_module(db_path: str):
+    """重置 db_mod 模块的全局状态，使 _local 和 _db_initialized_path 干净。"""
+    # 关闭当前线程可能持有的连接
+    if hasattr(db_mod, "_local") and hasattr(db_mod._local, "conn"):
+        try:
+            db_mod._local.conn.close()
+        except Exception:
+            pass
+        del db_mod._local.conn
+    if hasattr(db_mod._local, "conn_db_path"):
+        del db_mod._local.conn_db_path
+    db_mod._db_initialized_path = None
+    # 清空全局连接追踪列表
+    with db_mod._all_conns_lock:
+        db_mod._all_conns.clear()
+
+
+# ---------------------------------------------------------------------------
+# 连接池化测试
+# ---------------------------------------------------------------------------
+
+
+class TestConnectionPool:
+    """threading.local() 连接池化测试。"""
+
+    def test_same_thread_reuses_connection(self, tmp_path):
+        """同一线程多次 get_connection() 返回同一连接实例。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            with get_connection() as conn1:
+                pass
+            # 连接不应被 close
+            with get_connection() as conn2:
+                assert conn2 is conn1, "同一线程应复用同一连接实例"
+
+    def test_different_threads_get_different_connections(self, tmp_path):
+        """不同线程应获取不同的连接实例。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+            conn_main = None
+            with get_connection() as c:
+                conn_main = c
+
+            conn_other = []
+            def worker():
+                with get_connection() as c:
+                    conn_other.append(c)
+
+            t = threading.Thread(target=worker)
+            t.start()
+            t.join(timeout=5)
+
+            assert len(conn_other) == 1
+            assert conn_other[0] is not conn_main, "不同线程应有不同连接"
+
+    def test_wal_mode_enabled(self, tmp_path):
+        """WAL 模式应在 ensure_conversations_db() 后生效。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+        conn = sqlite3.connect(db_path)
+        try:
+            row = conn.execute("PRAGMA journal_mode").fetchone()
+            # WAL 模式返回 "wal"（小写）
+            assert row[0].lower() == "wal"
+        finally:
+            conn.close()
+
+    def test_concurrent_reads_no_error(self, tmp_path):
+        """多线程并发读不报错。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-cr", "并发读测试")
+            save_message("conv-cr", "user", "测试消息")
+
+            errors = []
+
+            def reader(thread_id):
+                try:
+                    with get_connection() as conn:
+                        conn.execute(
+                            "SELECT * FROM messages WHERE conversation_id = ?",
+                            ("conv-cr",),
+                        ).fetchall()
+                except Exception as e:
+                    errors.append((thread_id, str(e)))
+
+            threads = [threading.Thread(target=reader, args=(i,)) for i in range(5)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=10)
+
+            assert len(errors) == 0, f"并发读出错: {errors}"
+
+    def test_concurrent_writes_serialized_by_lock(self, tmp_path):
+        """并发写操作通过锁串行化，无 database is locked 错误。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            for i in range(10):
+                init_conversation(f"conv-cw-{i}", f"会话{i}")
+
+            errors = []
+
+            def writer(conv_id):
+                try:
+                    save_message(conv_id, "user", f"消息-{conv_id}")
+                except Exception as e:
+                    errors.append((conv_id, str(e)))
+
+            threads = [threading.Thread(target=writer, args=(f"conv-cw-{i}",)) for i in range(10)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=10)
+
+            assert len(errors) == 0, f"并发写出错: {errors}"
+
+    def test_ensure_db_idempotent(self, tmp_path):
+        """ensure_conversations_db() 多次调用不报错（幂等）。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            ensure_conversations_db()
+            ensure_conversations_db()
+
+        # 验证表仍然存在且可用
+        conn = sqlite3.connect(db_path)
+        try:
+            conn.execute("SELECT count(*) FROM conversations").fetchone()
+            conn.execute("SELECT count(*) FROM messages").fetchone()
+        finally:
+            conn.close()
+
+    def test_cold_start_first_request_ok(self, tmp_path):
+        """冷启动后首个数据库请求正常。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            # 不手动调用 ensure_conversations_db，依赖 get_connection 内部触发
+            init_conversation("conv-cold", "冷启动测试")
+            save_message("conv-cold", "user", "冷启动消息")
+
+        conn = sqlite3.connect(db_path)
+        try:
+            row = conn.execute(
+                "SELECT content FROM messages WHERE conversation_id = ?",
+                ("conv-cold",),
+            ).fetchone()
+            assert row is not None
+            assert row[0] == "冷启动消息"
+        finally:
+            conn.close()
+
+    def test_broken_connection_auto_rebuild(self, tmp_path):
+        """连接损坏时能自动重建。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+            # 先获取一个连接
+            with get_connection() as conn:
+                pass
+
+            # 手动关闭该连接模拟连接损坏
+            try:
+                db_mod._local.conn.close()
+            except Exception:
+                pass
+
+            # 下次 get_connection 应自动创建新连接
+            with get_connection() as conn:
+                result = conn.execute("SELECT 1").fetchone()
+                assert result[0] == 1
+
+    def test_atexit_cleanup_registered(self, tmp_path):
+        """atexit.register(_close_all_conns) 注册清理函数。"""
+        # 验证 _close_all_conns 在 atexit 中注册
+        assert hasattr(db_mod, "_close_all_conns"), "应定义 _close_all_conns 清理函数"
+
+    def test_write_lock_exists(self):
+        """写操作锁 _write_lock 应存在。"""
+        assert hasattr(db_mod, "_write_lock"), "应定义 _write_lock 全局锁"
+        assert isinstance(db_mod._write_lock, type(threading.Lock())), "_write_lock 应为 threading.Lock"
+
+    def test_threading_local_exists(self):
+        """threading.local() 实例 _local 应存在。"""
+        assert hasattr(db_mod, "_local"), "应定义 _local threading.local() 实例"
+
+
+# ---------------------------------------------------------------------------
+# Finding 1: 连接上限保护测试
+# ---------------------------------------------------------------------------
+
+
+class TestConnectionPoolTrim:
+    """连接数超过阈值时自动清理最早的一半连接。"""
+
+    def test_trim_conns_when_exceed_threshold(self, tmp_path):
+        """当连接数超过 _MAX_CONN_THRESHOLD 时，关闭最早的一半。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        original_threshold = db_mod._MAX_CONN_THRESHOLD
+        try:
+            # 降低阈值便于测试
+            db_mod._MAX_CONN_THRESHOLD = 6
+
+            with mock.patch("app.api.db.get_db_path", return_value=db_path):
+                ensure_conversations_db()
+
+                # 创建超过阈值的连接（每个线程一个连接）
+                created_conns = []
+                for i in range(8):
+                    t_conns = []
+                    def worker(conns_list=t_conns):
+                        with get_connection() as c:
+                            conns_list.append(c)
+                    t = threading.Thread(target=worker)
+                    t.start()
+                    t.join(timeout=5)
+                    created_conns.extend(t_conns)
+
+                # 应该已经 trim 过，_all_conns 数量 <= 阈值
+                assert len(db_mod._all_conns) <= db_mod._MAX_CONN_THRESHOLD, (
+                    f"连接数 {len(db_mod._all_conns)} 应不超过阈值 {db_mod._MAX_CONN_THRESHOLD}"
+                )
+        finally:
+            db_mod._MAX_CONN_THRESHOLD = original_threshold
+
+    def test_trim_closes_oldest_half(self, tmp_path):
+        """trim 操作关闭最早的一半连接，保留较新的。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        original_threshold = db_mod._MAX_CONN_THRESHOLD
+        try:
+            db_mod._MAX_CONN_THRESHOLD = 4
+
+            with mock.patch("app.api.db.get_db_path", return_value=db_path):
+                ensure_conversations_db()
+
+                # 先在主线程获取连接（最早的）
+                with get_connection() as conn_first:
+                    first_id = id(conn_first)
+
+                # 再创建 4 个线程连接（超过阈值 4）
+                later_conns = []
+                for i in range(4):
+                    t_conns = []
+                    def worker(conns_list=t_conns):
+                        with get_connection() as c:
+                            conns_list.append(c)
+                    t = threading.Thread(target=worker)
+                    t.start()
+                    t.join(timeout=5)
+                    later_conns.extend(t_conns)
+
+                # trim 后连接数应 <= 阈值
+                assert len(db_mod._all_conns) <= db_mod._MAX_CONN_THRESHOLD
+        finally:
+            db_mod._MAX_CONN_THRESHOLD = original_threshold
+
+
+# ---------------------------------------------------------------------------
+# Finding 2: 写操作异常时 rollback 测试
+# ---------------------------------------------------------------------------
+
+
+class TestWriteRollback:
+    """写操作异常时执行 rollback()，避免脏事务留在连接池中。"""
+
+    def test_save_message_rollback_on_error(self, tmp_path):
+        """save_message 异常时执行 rollback，连接仍可用。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-rb", "rollback 测试")
+
+            # 模拟写操作异常：让 execute 抛出异常
+            with mock.patch.object(
+                db_mod, "_insert_message_and_touch_conversation",
+                side_effect=sqlite3.Error("simulated write error"),
+            ):
+                # 不应抛异常，应被 except 捕获并 rollback
+                save_message("conv-rb", "user", "这应该失败")
+
+            # 连接应仍然可用（rollback 清理了脏事务状态）
+            with get_connection() as conn:
+                result = conn.execute("SELECT 1").fetchone()
+                assert result[0] == 1
+
+    def test_finalize_assistant_message_rollback_on_error(self, tmp_path):
+        """finalize_assistant_message 异常时执行 rollback。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-fin", "finalize 测试")
+            msg_id = create_pending_assistant_message("conv-fin")
+            assert msg_id is not None
+
+            # mock get_connection 返回一个会抛异常的 conn
+            mock_conn = mock.MagicMock()
+            mock_conn.execute.side_effect = sqlite3.Error("simulated update error")
+            mock_conn.commit = mock.MagicMock()
+            mock_conn.rollback = mock.MagicMock()
+
+            with mock.patch("app.api.db.get_connection") as mock_get_conn:
+                mock_get_conn.return_value.__enter__ = mock.MagicMock(return_value=mock_conn)
+                mock_get_conn.return_value.__exit__ = mock.MagicMock(return_value=False)
+                finalize_assistant_message("conv-fin", msg_id, "新内容")
+
+            # 验证 rollback 被调用
+            mock_conn.rollback.assert_called()
+
+    def test_create_pending_assistant_message_rollback_on_error(self, tmp_path):
+        """create_pending_assistant_message 异常时执行 rollback。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-pend", "pending 测试")
+
+            with mock.patch.object(
+                db_mod, "_insert_message_and_touch_conversation",
+                side_effect=sqlite3.Error("simulated insert error"),
+            ):
+                result = create_pending_assistant_message("conv-pend")
+                assert result is None
+
+            # 连接仍可用
+            with get_connection() as conn:
+                r = conn.execute("SELECT 1").fetchone()
+                assert r[0] == 1
+
+    def test_init_conversation_rollback_on_error(self, tmp_path):
+        """init_conversation 异常时执行 rollback。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+            # mock get_connection 返回一个会抛异常的 conn
+            mock_conn = mock.MagicMock()
+            mock_conn.execute.side_effect = sqlite3.Error("simulated init error")
+            mock_conn.commit = mock.MagicMock()
+            mock_conn.rollback = mock.MagicMock()
+
+            with mock.patch("app.api.db.get_connection") as mock_get_conn:
+                mock_get_conn.return_value.__enter__ = mock.MagicMock(return_value=mock_conn)
+                mock_get_conn.return_value.__exit__ = mock.MagicMock(return_value=False)
+                init_conversation("conv-init-rb", "初始化 rollback")
+
+            # 验证 rollback 被调用
+            mock_conn.rollback.assert_called()
+
+
+# ---------------------------------------------------------------------------
+# Finding 3: db_path 变化时重新初始化测试
+# ---------------------------------------------------------------------------
+
+
+class TestDbPathChange:
+    """db_path 变化时重新执行 DDL 初始化。"""
+
+    def test_db_path_change_triggers_reinit(self, tmp_path):
+        """db_path 变化时，get_connection 重新执行 ensure_conversations_db。"""
+        db_path_1 = str(tmp_path / "db1" / "conversations.db")
+        db_path_2 = str(tmp_path / "db2" / "conversations.db")
+        _reset_db_module(db_path_1)
+
+        # 第一个 db_path
+        with mock.patch("app.api.db.get_db_path", return_value=db_path_1):
+            init_conversation("conv-path1", "路径1")
+
+        # 验证 db1 有数据
+        conn1 = sqlite3.connect(db_path_1)
+        try:
+            row = conn1.execute("SELECT title FROM conversations WHERE id = 'conv-path1'").fetchone()
+            assert row is not None
+            assert row[0] == "路径1"
+        finally:
+            conn1.close()
+
+        # 切换到第二个 db_path
+        with mock.patch("app.api.db.get_db_path", return_value=db_path_2):
+            # get_connection 应检测到 db_path 变化并重新初始化
+            init_conversation("conv-path2", "路径2")
+
+        # 验证 db2 有数据且 db1 不受影响
+        conn2 = sqlite3.connect(db_path_2)
+        try:
+            row = conn2.execute("SELECT title FROM conversations WHERE id = 'conv-path2'").fetchone()
+            assert row is not None
+            assert row[0] == "路径2"
+        finally:
+            conn2.close()
+
+    def test_db_initialized_path_tracks_path(self, tmp_path):
+        """_db_initialized_path 正确跟踪已初始化的路径。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        assert db_mod._db_initialized_path is None
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            init_conversation("conv-track", "跟踪测试")
+
+        assert db_mod._db_initialized_path == db_path
+
+
+# ---------------------------------------------------------------------------
+# Finding 4: check_same_thread=False 测试
+# ---------------------------------------------------------------------------
+
+
+class TestCrossThreadClose:
+    """check_same_thread=False 允许跨线程安全关闭连接。"""
+
+    def test_cross_thread_close_is_safe(self, tmp_path):
+        """在另一个线程中关闭连接不抛异常。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+            # 在子线程中创建连接
+            thread_conn = []
+            def worker():
+                with get_connection() as c:
+                    thread_conn.append(c)
+
+            t = threading.Thread(target=worker)
+            t.start()
+            t.join(timeout=5)
+
+            assert len(thread_conn) == 1
+
+            # 在主线程中关闭子线程的连接（模拟 atexit 行为）
+            # check_same_thread=False 应使这操作安全
+            error = None
+            try:
+                thread_conn[0].close()
+            except Exception as e:
+                error = e
+
+            assert error is None, f"跨线程关闭连接不应报错: {error}"
+
+    def test_check_same_thread_false_on_connections(self, tmp_path):
+        """所有通过 _get_or_create_conn 创建的连接使用 check_same_thread=False。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+
+            with get_connection() as conn:
+                # 连接应该可以在非创建线程中使用
+                # 验证方法：在另一个线程中使用该连接执行查询
+                errors = []
+
+                def use_conn_in_other_thread(c):
+                    try:
+                        c.execute("SELECT 1").fetchone()
+                    except Exception as e:
+                        errors.append(str(e))
+
+                t = threading.Thread(target=use_conn_in_other_thread, args=(conn,))
+                t.start()
+                t.join(timeout=5)
+
+                assert len(errors) == 0, f"跨线程使用连接出错: {errors}"

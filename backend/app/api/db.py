@@ -3,8 +3,15 @@
 
 提供 conversations/messages 表的 DDL 和基础操作，
 消除 chat.py 与 conversations.py 之间的 schema 重复。
+
+连接管理策略：
+  - threading.local() 实现每线程一个持久连接
+  - WAL 模式支持并发读
+  - 写操作通过全局 threading.Lock 串行化
+  - check_same_thread=False 允许跨线程安全关闭连接
 """
 
+import atexit
 import json
 import logging
 import os
@@ -17,9 +24,61 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-# 模块级标记：数据库是否已初始化（DDL 已执行）
-_db_initialized = False
+# 模块级标记：数据库是否已初始化（DDL 已执行），记录已初始化的 db_path
+_db_initialized_path: Optional[str] = None
 _db_init_lock = threading.Lock()
+
+# 线程本地存储：每个线程持有自己的持久连接
+_local = threading.local()
+
+# 全局写锁：串行化所有写操作，避免并发写冲突
+_write_lock = threading.Lock()
+
+# 已注册的连接追踪（用于 atexit 清理）
+_all_conns_lock = threading.Lock()
+_all_conns: list[sqlite3.Connection] = []
+
+# 连接数上限阈值：超过此值时关闭最早的一半连接
+_MAX_CONN_THRESHOLD = 20
+
+
+def _trim_conns_if_needed() -> None:
+    """当 _all_conns 中的连接数超过阈值时，关闭最早的一半连接。
+
+    保护机制：即使 chat.py 仍用 threading.Thread 创建大量短命线程，
+    也不会无限积累连接。被关闭的连接可能已被其所属线程释放，
+    也可能是滞留连接——无论哪种情况都需要清理。
+    """
+    if len(_all_conns) <= _MAX_CONN_THRESHOLD:
+        return
+    trim_count = len(_all_conns) // 2
+    to_close = _all_conns[:trim_count]
+    _all_conns[:trim_count] = []
+    logger.info("Connection pool exceeded threshold (%d), closing %d oldest connections",
+                _MAX_CONN_THRESHOLD, trim_count)
+    for conn in to_close:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+
+def _close_all_conns() -> None:
+    """atexit 清理函数：关闭所有已注册的线程本地连接。
+
+    使用 check_same_thread=False 创建连接，因此可以在 atexit
+    线程中安全关闭所有连接（包括 worker 线程持有的连接）。
+    """
+    with _all_conns_lock:
+        for conn in _all_conns:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        _all_conns.clear()
+
+
+atexit.register(_close_all_conns)
 
 
 def get_db_path() -> str:
@@ -27,28 +86,70 @@ def get_db_path() -> str:
     return settings.CONVERSATIONS_DB
 
 
+def _get_or_create_conn() -> sqlite3.Connection:
+    """获取或创建当前线程的持久连接。
+
+    如果线程本地连接不存在或已损坏，创建新连接并注册到清理列表。
+    当 db_path 发生变化时（如测试环境切换），自动关闭旧连接并创建新的。
+    """
+    conn = getattr(_local, "conn", None)
+    cached_path = getattr(_local, "conn_db_path", None)
+    db_path = get_db_path()
+
+    if conn is not None and cached_path == db_path:
+        try:
+            conn.execute("SELECT 1").fetchone()
+            return conn
+        except sqlite3.Error:
+            # 连接已损坏，关闭并重建
+            try:
+                conn.close()
+            except Exception:
+                pass
+            conn = None
+
+    if conn is not None:
+        # db_path 变化或连接损坏，关闭旧连接
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    # check_same_thread=False: 允许 atexit 线程安全关闭所有连接
+    conn = sqlite3.connect(db_path, check_same_thread=False)
+    _local.conn = conn
+    _local.conn_db_path = db_path
+    with _all_conns_lock:
+        _all_conns.append(conn)
+        _trim_conns_if_needed()
+    return conn
+
+
 @contextmanager
 def get_connection():
     """获取数据库连接的上下文管理器。
 
+    使用 threading.local() 实现线程级持久连接复用。
     首次调用时执行 DDL 初始化，后续调用跳过以避免额外的连接开销。
+    当 db_path 变化时重新执行 DDL 初始化。
+    连接不会被 close，在线程生命周期内持续复用。
     """
-    global _db_initialized
-    if not _db_initialized:
-        with _db_init_lock:
-            if not _db_initialized:
-                ensure_conversations_db()
-                _db_initialized = True
+    global _db_initialized_path
     db_path = get_db_path()
-    conn = sqlite3.connect(db_path)
-    try:
-        yield conn
-    finally:
-        conn.close()
+    if _db_initialized_path != db_path:
+        with _db_init_lock:
+            if _db_initialized_path != db_path:
+                ensure_conversations_db()
+                _db_initialized_path = db_path
+    conn = _get_or_create_conn()
+    yield conn
 
 
 def ensure_conversations_db() -> None:
-    """确保 conversations 数据库及 conversations 和 messages 表存在。"""
+    """确保 conversations 数据库及 conversations 和 messages 表存在。
+
+    设置 WAL 模式以支持并发读。幂等操作：多次调用不报错。
+    """
     db_path = get_db_path()
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
 
@@ -86,18 +187,25 @@ def init_conversation(conversation_id: str, first_message: str) -> None:
     使用 INSERT OR IGNORE 避免对已存在会话的无效 SELECT 查询。
     新会话标题取消息前 20 字符。
     """
+    conn = None
     try:
         title = first_message[:20].strip() or "新对话"
         with get_connection() as conn:
-            cursor = conn.execute(
-                "INSERT OR IGNORE INTO conversations (id, title) VALUES (?, ?)",
-                (conversation_id, title),
-            )
-            if cursor.rowcount > 0:
-                conn.commit()
-                logger.info("Created conversation %s with title: %s", conversation_id, title)
+            with _write_lock:
+                cursor = conn.execute(
+                    "INSERT OR IGNORE INTO conversations (id, title) VALUES (?, ?)",
+                    (conversation_id, title),
+                )
+                if cursor.rowcount > 0:
+                    conn.commit()
+                    logger.info("Created conversation %s with title: %s", conversation_id, title)
     except Exception as e:
         logger.warning("Failed to init conversation metadata: %s", e)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
 
 def _insert_message_and_touch_conversation(
@@ -140,14 +248,21 @@ def save_message(
     citations: Optional[list] = None,
 ) -> None:
     """将一条消息写入 messages 表，并更新会话的 updated_at 和 message_count。"""
+    conn = None
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
-            _insert_message_and_touch_conversation(
-                conn, conversation_id, role, content, citations_json, bump_count=True,
-            )
+            with _write_lock:
+                _insert_message_and_touch_conversation(
+                    conn, conversation_id, role, content, citations_json, bump_count=True,
+                )
     except Exception as e:
         logger.warning("Failed to save message: %s", e)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
 
 def create_pending_assistant_message(conversation_id: str) -> Optional[int]:
@@ -156,13 +271,20 @@ def create_pending_assistant_message(conversation_id: str) -> Optional[int]:
     刷新页面时，前端可基于这条占位消息识别"上一轮回复仍在生成中"，
     并继续轮询历史消息直至占位消息被回填。
     """
+    conn = None
     try:
         with get_connection() as conn:
-            return _insert_message_and_touch_conversation(
-                conn, conversation_id, "assistant", "", None, bump_count=True,
-            )
+            with _write_lock:
+                return _insert_message_and_touch_conversation(
+                    conn, conversation_id, "assistant", "", None, bump_count=True,
+                )
     except Exception as e:
         logger.warning("Failed to create pending assistant message: %s", e)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return None
 
 
@@ -177,16 +299,23 @@ def finalize_assistant_message(
     注意：不递增 message_count（已在创建占位消息时递增过），
     也不重复更新 updated_at（占位消息创建时已更新）。
     """
+    conn = None
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
-            conn.execute(
-                "UPDATE messages SET content = ?, citations = ? WHERE id = ? AND conversation_id = ?",
-                (content, citations_json, message_id, conversation_id),
-            )
-            conn.commit()
+            with _write_lock:
+                conn.execute(
+                    "UPDATE messages SET content = ?, citations = ? WHERE id = ? AND conversation_id = ?",
+                    (content, citations_json, message_id, conversation_id),
+                )
+                conn.commit()
     except Exception as e:
         logger.warning("Failed to finalize assistant message: %s", e)
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
 
 
 # ---------------------------------------------------------------------------
@@ -255,13 +384,14 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
 def delete_conversation_data(conversation_id: str) -> bool:
     """删除会话的所有消息和元数据。返回 False 表示会话不存在。"""
     with get_connection() as conn:
-        conn.execute(
-            "DELETE FROM messages WHERE conversation_id = ?",
-            (conversation_id,),
-        )
-        cursor = conn.execute(
-            "DELETE FROM conversations WHERE id = ?",
-            (conversation_id,),
-        )
-        conn.commit()
-        return cursor.rowcount > 0
+        with _write_lock:
+            conn.execute(
+                "DELETE FROM messages WHERE conversation_id = ?",
+                (conversation_id,),
+            )
+            cursor = conn.execute(
+                "DELETE FROM conversations WHERE id = ?",
+                (conversation_id,),
+            )
+            conn.commit()
+            return cursor.rowcount > 0
