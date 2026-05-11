@@ -45,7 +45,7 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from app.agent.graph import build_graph
-from app.agent.state import IntentEnum, default_agent_state, extract_chunk_texts
+from app.agent.state import default_agent_state, extract_agent_output
 from app.api.db import (
     create_pending_assistant_message,
     finalize_assistant_message,
@@ -153,10 +153,10 @@ def _build_sse_event(event_type: str, data: dict) -> dict:
     }
 
 
-def _get_final_answer(result: dict) -> str:
-    """从 graph 结果中提取最终回复文本，处理检索失败降级。"""
-    answer = result.get("answer", "")
-    if not answer or result.get("intent") == IntentEnum.RETRIEVE_FAILED:
+def _get_final_answer(output: dict) -> str:
+    """从 AgentOutput DTO 中提取最终回复文本，处理检索失败降级。"""
+    answer = output.get("answer", "")
+    if not answer or output.get("is_retrieve_failed", False):
         answer = answer or "抱歉，我没能找到相关的教材内容。"
     return answer
 
@@ -179,12 +179,15 @@ def _run_graph_and_persist(
     try:
         result = graph.invoke(state, config)
 
+        # 提取 DTO
+        output = extract_agent_output(result)
+
         # 保存 assistant 消息
         serialized_citations: list[dict] = []
         try:
-            answer = _get_final_answer(result)
+            answer = _get_final_answer(output)
             # 预序列化 citations，SSE 层直接使用，避免双重遍历
-            serialized_citations = _serialize_citations(result.get("citations", []))
+            serialized_citations = _serialize_citations(output.get("citations", []))
             if assistant_message_id is not None:
                 finalize_assistant_message(
                     conversation_id,
@@ -197,7 +200,7 @@ def _run_graph_and_persist(
         except Exception as e:
             logger.error("Failed to save assistant message: %s", e)
 
-        result_queue.put((result, serialized_citations, answer))
+        result_queue.put((output, serialized_citations, answer))
     except Exception as e:
         if assistant_message_id is not None:
             try:
@@ -263,9 +266,9 @@ async def _sse_event_generator(message: str, conversation_id: str):
         await async_done.wait()
 
         result_payload = result_queue.get()
-        result, citations, answer = result_payload
-        if isinstance(result, Exception):
-            logger.error("Graph execution failed: %s", result, exc_info=result)
+        output, citations, answer = result_payload
+        if isinstance(output, Exception):
+            logger.error("Graph execution failed: %s", output, exc_info=output)
             yield _build_sse_event("error", {
                 "type": "error",
                 "message": _AGENT_ERROR_MSG,
@@ -273,12 +276,11 @@ async def _sse_event_generator(message: str, conversation_id: str):
                 "conversation_id": conversation_id,
             })
             return
-        rewritten_query = result.get("rewritten_query", "")
+        rewritten_query = output.get("rewritten_query", "")
 
-        retrieved_chunks = result.get("retrieved_chunks", [])
-        chunk_texts = extract_chunk_texts(retrieved_chunks)
+        chunk_texts = output.get("retrieved_contexts", [])
 
-        is_retrieve_failed = result.get("intent") == IntentEnum.RETRIEVE_FAILED
+        is_retrieve_failed = output.get("is_retrieve_failed", False)
 
         if is_retrieve_failed:
             yield _build_sse_event("token", {

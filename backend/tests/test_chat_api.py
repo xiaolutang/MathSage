@@ -52,26 +52,29 @@ def _create_test_app():
 
 def _mock_graph_invoke_result(**overrides):
     """模拟 graph.invoke 返回结果。"""
+    from app.agent.state import Citation
+
     result = {
         "messages": [],
         "original_query": "什么是函数？",
         "rewritten_query": "函数的定义",
         "retrieved_chunks": [],
         "retrieval_score": 0.85,
+        "is_retrieve_failed": False,
         "intent": None,
         "intent_confidence": 0.9,
         "should_retry": False,
         "retry_count": 0,
         "answer": "函数是一种映射关系。",
         "citations": [
-            {
-                "source_book": "高中数学（必修一）",
-                "chapter": "第三章 函数",
-                "section": "3.1 函数的概念",
-                "page": 45,
-                "chunk_type": "text",
-                "preview": "函数是一种特殊的映射...",
-            }
+            Citation(
+                source_book="高中数学（必修一）",
+                chapter="第三章 函数",
+                section="3.1 函数的概念",
+                page=45,
+                chunk_type="text",
+                preview="函数是一种特殊的映射...",
+            )
         ],
     }
     result.update(overrides)
@@ -619,6 +622,7 @@ class TestSSEFormat:
         mock_graph, original = _setup_mock_graph(
             _mock_graph_invoke_result(
                 intent="retrieve_failed",
+                is_retrieve_failed=True,
                 answer="抱歉，我没能找到相关的教材内容。",
                 citations=[],
             )

@@ -69,6 +69,7 @@ class AgentState(TypedDict):
         retrieved_chunks: 检索到的文档片段（瞬态，不持久化）
         retrieval_score: 检索相关度得分
         is_follow_up: 追问检测结果缓存（瞬态，不持久化，首次计算后复用）
+        is_retrieve_failed: 检索失败标志（瞬态，不持久化，assess_node 写入）
         intent: 意图分类结果
         intent_confidence: 意图识别置信度
         should_retry: 是否需要重试检索
@@ -83,12 +84,28 @@ class AgentState(TypedDict):
     retrieved_chunks: Annotated[list, "transient"]
     retrieval_score: float
     is_follow_up: Annotated[Optional[bool], "transient"]
+    is_retrieve_failed: Annotated[bool, "transient"]
     intent: Optional[IntentEnum]
     intent_confidence: float
     should_retry: bool
     retry_count: int
     answer: str
     citations: List[Citation]
+
+
+class AgentOutput(TypedDict):
+    """API 层输出 DTO，封装 chat.py 需要的字段。
+
+    通过 extract_agent_output() 从 AgentState 中提取，
+    chat.py 只读此 DTO，不直接读取 AgentState 内部字段。
+    """
+
+    answer: str
+    citations: List[Citation]
+    rewritten_query: str
+    is_retrieve_failed: bool
+    retrieved_contexts: List[str]
+    intent: Optional[str]
 
 
 def default_agent_state(query: str = "") -> dict[str, Any]:
@@ -111,6 +128,7 @@ def default_agent_state(query: str = "") -> dict[str, Any]:
         "retrieved_chunks": [],
         "retrieval_score": 0.0,
         "is_follow_up": None,
+        "is_retrieve_failed": False,
         "intent": None,
         "intent_confidence": 0.0,
         "should_retry": False,
@@ -123,6 +141,36 @@ def default_agent_state(query: str = "") -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 # 共享工具函数（从 AgentState 中提取常用信息的权威来源）
 # ---------------------------------------------------------------------------
+
+
+def extract_agent_output(state: dict[str, Any]) -> AgentOutput:
+    """从 AgentState 中提取 API 层需要的输出 DTO。
+
+    将 AgentState 内部字段映射为 AgentOutput TypedDict，
+    使 chat.py 不直接读取 AgentState 内部字段做业务判断。
+
+    Args:
+        state: AgentState 字典。
+
+    Returns:
+        AgentOutput 字典，包含 answer, citations, rewritten_query,
+        is_retrieve_failed, retrieved_contexts, intent 字段。
+    """
+    intent_value = state.get("intent")
+    intent_str = intent_value.value if isinstance(intent_value, IntentEnum) else intent_value
+
+    # 从 retrieved_chunks 提取纯文本列表作为 retrieved_contexts
+    chunks = state.get("retrieved_chunks", [])
+    retrieved_contexts = [extract_chunk_text(chunk) for chunk in chunks]
+
+    return {
+        "answer": state.get("answer", ""),
+        "citations": state.get("citations", []),
+        "rewritten_query": state.get("rewritten_query", ""),
+        "is_retrieve_failed": state.get("is_retrieve_failed", False),
+        "retrieved_contexts": retrieved_contexts,
+        "intent": intent_str,
+    }
 
 
 def extract_query(state: dict[str, Any]) -> str:
