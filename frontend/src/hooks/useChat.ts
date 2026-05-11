@@ -62,6 +62,7 @@ export function useChat() {
 
     const flushContent = () => {
       pendingRender = false
+      if (hasCompleted) return // Don't overwrite done.answer with stale buffered content
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === assistantId

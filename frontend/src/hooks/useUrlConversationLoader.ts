@@ -117,19 +117,15 @@ export function useUrlConversationLoader({
   // --- Effect 2: Reconcile after stop generation ---
   // When user stops generation, backend continues and persists the reply.
   // Poll current conversation until the persisted reply appears.
-  // Uses StopSnapshot (message count + content + citation count) to avoid
-  // false positives (stale server state) and false negatives (same content, new citations).
+  // Backend contract: pending assistant row is empty until finalization.
+  // Signal: server has current turn (messageCount) AND non-empty assistant.
   useEffect(() => {
     if (!needsReconcile || !conversationId) return
 
     let cancelled = false
     setIsRestoringReply(true)
-    // Snapshot: local state at stop time
-    const localLastAssistant = [...messages].reverse().find(m => m.role === 'assistant')
     const snapshot: StopSnapshot = {
       messageCount: messages.length,
-      lastAssistantContent: localLastAssistant?.content ?? '',
-      lastAssistantCitationCount: localLastAssistant?.citations?.length ?? 0,
     }
 
     const pollForReply = async () => {

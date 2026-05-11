@@ -14,23 +14,21 @@ export function needsAssistantRestore(messages: Message[]): boolean {
   return lastMessage.content.trim().length === 0
 }
 
-/** Snapshot of local state at stop time, used for reconcile polling. */
+/** Snapshot of local message count at stop time, used for reconcile polling. */
 export interface StopSnapshot {
   /** Total message count in local state at stop time */
   messageCount: number
-  /** Content of the last local assistant message at stop time */
-  lastAssistantContent: string
-  /** Citation count of the last local assistant message at stop time */
-  lastAssistantCitationCount: number
 }
 
 /**
  * Check if the backend has finished persisting the assistant reply after a stop.
  *
- * Three signals indicate completion:
- * 1. Server has at least as many messages as local (backend persisted the current turn)
- * 2. The last server assistant message has non-empty content
- * 3. Either content changed OR citations appeared (handles "same text, new metadata")
+ * Backend contract:
+ *   1. create_pending_assistant_message → inserts assistant row with empty content
+ *   2. finalize_assistant_message_strict → updates row in-place to full content + citations
+ *
+ * So the authoritative signal is: server has the current turn (message count) AND
+ * the last assistant message has non-empty content. No content comparison needed.
  *
  * @param serverMessages - Messages fetched from server during reconcile polling
  * @param snapshot - Local state snapshot captured at stop time
@@ -43,14 +41,6 @@ export function isReplyPersistedAfterStop(
   if (serverMessages.length < snapshot.messageCount) return false
 
   const lastServer = serverMessages[serverMessages.length - 1]
-  if (lastServer.role !== 'assistant' || lastServer.content.trim().length === 0) return false
-
-  // Content changed → done
-  if (lastServer.content !== snapshot.lastAssistantContent) return true
-
-  // Same content but citations appeared → done (stop after last token, before citation event)
-  const serverCitationCount = lastServer.citations?.length ?? 0
-  if (serverCitationCount > snapshot.lastAssistantCitationCount) return true
-
-  return false
+  // Backend finalized: pending assistant row changed from empty to non-empty
+  return lastServer.role === 'assistant' && lastServer.content.trim().length > 0
 }
