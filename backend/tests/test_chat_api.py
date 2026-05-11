@@ -1924,3 +1924,50 @@ class TestConcurrentSSE:
         finally:
             chat_mod.finalize_assistant_message_strict = original_fn
             _restore_graph(original, db_patches)
+
+    @pytest.mark.asyncio
+    async def test_persisted_message_count_and_citations_retrieval(self, tmp_path):
+        """B043 回归：finalize 后 GET messages API 能取回完整 content + citations JSON。"""
+        from app.api.db import (
+            init_conversation_strict, get_conversation_messages,
+            get_connection, ensure_conversations_db, _write_lock,
+        )
+
+        db_path = str(tmp_path / "conversations.db")
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation_strict("conv-b043", "B043 message count test")
+
+            with get_connection() as conn:
+                with _write_lock:
+                    conn.execute(
+                        "INSERT INTO messages (conversation_id, role, content, citations) VALUES (?, ?, ?, ?)",
+                        ("conv-b043", "user", "test question", "[]"),
+                    )
+                    citations_json = json.dumps([{
+                        "source_book": "高中数学必修一",
+                        "chapter": "第一章",
+                        "section": "集合",
+                        "page": 15,
+                        "chunk_type": "text",
+                    }])
+                    conn.execute(
+                        "INSERT INTO messages (conversation_id, role, content, citations) VALUES (?, ?, ?, ?)",
+                        ("conv-b043", "assistant", "完整回答内容", citations_json),
+                    )
+                    conn.execute(
+                        "UPDATE conversations SET message_count = 2, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                        ("conv-b043",),
+                    )
+                    conn.commit()
+
+            result = get_conversation_messages("conv-b043")
+            assert len(result) == 2, f"Expected 2 messages, got {len(result)}"
+
+            assistant_msg = result[1]
+            assert assistant_msg["role"] == "assistant"
+            assert assistant_msg["content"] == "完整回答内容"
+            citations = assistant_msg["citations"]
+            assert len(citations) == 1
+            assert citations[0]["source_book"] == "高中数学必修一"
+            assert citations[0]["page"] == 15

@@ -18,9 +18,9 @@
   "archived_phases": [],
   "summary": {
     "total_tasks": 55,
-    "completed": 48,
+    "completed": 55,
     "in_progress": 0,
-    "pending": 7,
+    "pending": 0,
     "phases": {
       "P1-foundation": {
         "total": 12,
@@ -48,7 +48,7 @@
       },
       "P7-arch-optimization": {
         "total": 11,
-        "completed": 3
+        "completed": 11
       }
     }
   },
@@ -1357,11 +1357,11 @@
       "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
-        "AgentState 新增 is_follow_up: Annotated[Optional[bool], 'transient'] 字段，默认 None（瞬态，不写入 Checkpointer）",
-        "default_agent_state 初始值 'is_follow_up': None",
-        "graph.py route_after_start 首次计算后写入 state['is_follow_up']",
+        "AgentState 新增 is_follow_up: Annotated[Optional[bool], \"transient\"] 字段，默认 None（瞬态，不写入 Checkpointer）",
+        "default_agent_state 初始值 is_follow_up: None",
+        "rewrite_node 首次计算 is_follow_up 后写入 state[\"is_follow_up\"]（route_after_start 通过 is_follow_up 判断路由但不写入 state）",
         "graph.py route_after_retrieve 优先读取缓存，非 None 直接用",
-        "intent_node 优先读取 state.get('is_follow_up')，非 None 直接用",
+        "intent_node 优先读取 state.get(\"is_follow_up\")，非 None 直接用",
         "已有单元测试全部通过（graph/test_intent_node/test_route_*）"
       ],
       "test_tasks": [
@@ -1382,7 +1382,7 @@
       "summary": "完成 is_follow_up 缓存优化。AgentState 新增 transient 字段，rewrite_node 写入缓存，后续节点读取缓存。175 个测试全部通过。",
       "evidence_file": ".dev-flow/evidence/B035.md",
       "commit": "f11aba4",
-      "execution_notes": "缓存写入点从 route_after_start 调整为 rewrite_node（LangGraph 条件路由无法写入 state）"
+      "execution_notes": "AC 修正：is_follow_up 由 rewrite_node 写入（而非 route_after_start），route_after_start 只读取用于路由判断"
     },
     {
       "id": "B036",
@@ -1556,7 +1556,7 @@
         "B036",
         "B038"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "llm.py 新增 async_call_llm_stream(prompt) 异步流式调用，使用 OpenAI SDK stream=True",
@@ -1590,7 +1590,11 @@
         "回归：已有 conversation_id 的第二轮追问 → 上下文复用 → done.rewritten_query 兼容 → citation 正常返回"
       ],
       "smoke_required": true,
-      "planning_notes": "A5 核心链路改造。拆分为 B040（链路改造）+ B041（断连持久化与跨层回归）。本任务聚焦 async 流式迁移和事件映射，不含断连生存机制。"
+      "planning_notes": "A5 核心链路改造。拆分为 B040（链路改造）+ B041（断连持久化与跨层回归）。本任务聚焦 async 流式迁移和事件映射，不含断连生存机制。",
+      "started_at": "2026-05-11T16:00:00+0800",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "commit": "714580b",
+      "summary": "SSE 伪流式→真流式：graph.astream_events + async_call_llm_stream + 事件映射"
     },
     {
       "id": "B041",
@@ -1602,7 +1606,7 @@
       "depends_on": [
         "B040"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "断连生存机制：SSE 客户端断连时，graph 执行在独立 asyncio.Task 中继续运行至完成；通过 try/except 捕获 CancelledError 或 ClientDisconnect，图执行不被取消；完成后调用 finalize_assistant_message 持久化结果",
@@ -1622,7 +1626,11 @@
         "smoke：应用启动后发送消息 → 中途关闭连接 → 重新查询 → 会话消息完整可查"
       ],
       "smoke_required": true,
-      "planning_notes": "A5 断连生存。聚焦断连不取消 graph + 首条消息 UUID/标题。依赖 B040 完成后执行。"
+      "planning_notes": "A5 断连生存。聚焦断连不取消 graph + 首条消息 UUID/标题。依赖 B040 完成后执行。",
+      "started_at": "2026-05-11T16:30:00+0800",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "commit": "a8fdd59",
+      "summary": "SSE 断连生存：graph 后台 Task 继续运行 + finalize 持久化 + 首条消息守卫"
     },
     {
       "id": "B043",
@@ -1634,7 +1642,7 @@
       "depends_on": [
         "B041"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "并发 SSE 安全：两个并发 SSE chat 流，其中一个中途断连，断连流消息持久化、会话计数更新均正确；所有写操作通过统一 asyncio.to_thread 路径",
@@ -1654,7 +1662,11 @@
         "smoke：两个浏览器标签同时发送消息 → 两个会话消息均完整持久化"
       ],
       "smoke_required": true,
-      "planning_notes": "A5 并发写路径。聚焦并发 SSE 写一致性和 asyncio.to_thread 统一卸载。依赖 B041 完成后执行。"
+      "planning_notes": "A5 并发写路径。聚焦并发 SSE 写一致性和 asyncio.to_thread 统一卸载。依赖 B041 完成后执行。",
+      "started_at": "2026-05-11T17:00:00+0800",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "commit": "9733404",
+      "summary": "SSE 并发持久化：asyncio.to_thread DB 写入 + 并发 SSE 断连测试"
     },
     {
       "id": "B042",
@@ -1667,7 +1679,7 @@
         "B043",
         "F009"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "citation 实时链路回归：citation 事件结构兼容 → 前端引用卡片正常渲染 → 原文图片弹窗仍可打开（B032/F007 不变量）",
@@ -1697,7 +1709,11 @@
         "smoke：Docker 部署后完整回归验证（数学问答 citation 实时+历史、断连恢复、追问上下文、异常降级）"
       ],
       "smoke_required": true,
-      "planning_notes": "A5 跨层回归门禁。依赖 B043（并发持久化）和 F009（前端拆分）完成后执行。定位为 P7 最后一个任务，覆盖 citation 实时+历史+异常降级完整链路。"
+      "planning_notes": "A5 跨层回归门禁。依赖 B043（并发持久化）和 F009（前端拆分）完成后执行。定位为 P7 最后一个任务，覆盖 citation 实时+历史+异常降级完整链路。",
+      "started_at": "2026-05-11T17:30:00+0800",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "commit": "c9b0471",
+      "summary": "SSE 跨层回归验证：citation 链路 + 历史回放 + 异常降级 + sanitizeCitations"
     },
     {
       "id": "F009",
@@ -1707,7 +1723,7 @@
       "description": "ChatWindow.tsx 335 行，包含 URL 加载恢复轮询、ImageModal 状态、CustomEvent 等多个职责。抽取自定义 hook 和独立组件。",
       "verification": "F1",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "acceptance_criteria": [
         "新建 frontend/src/hooks/useUrlConversationLoader.ts，封装 URL 驱动的会话加载 + 恢复轮询逻辑",
@@ -1730,7 +1746,11 @@
         "异常：URL 中的 conversation_id 不存在时 graceful 处理",
         "构建：npm run build 无报错"
       ],
-      "planning_notes": "A6 优化项。纯前端重构，不影响后端。"
+      "planning_notes": "A6 优化项。纯前端重构，不影响后端。",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "started_at": "2026-05-11T18:00:00+0800",
+      "commit": "71cae44",
+      "summary": "ChatWindow 组件拆分：抽取 useUrlConversationLoader hook，ChatWindow 从 ~335 行缩减到 269 行（含后续修复增加的行数）"
     },
     {
       "id": "F010",
@@ -1742,7 +1762,7 @@
       "depends_on": [
         "F009"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "acceptance_criteria": [
         "AppLayout.tsx Outlet 改为 Outlet context={{ onConversationCreated: refresh }}",
@@ -1764,7 +1784,11 @@
         "异常：onConversationCreated 未传递时（?.() 安全调用）不崩溃",
         "构建：npm run build 无报错"
       ],
-      "planning_notes": "A7 优化项。消除全局 DOM 事件耦合，使用 React 标准模式。"
+      "planning_notes": "A7 优化项。消除全局 DOM 事件耦合，使用 React 标准模式。",
+      "completed_at": "2026-05-11T21:15:00+0800",
+      "started_at": "2026-05-11T18:30:00+0800",
+      "commit": "3984137",
+      "summary": "CustomEvent → useOutletContext：AppLayout 传递 onConversationCreated 回调，ChatWindow 消费"
     }
   ],
   "r002_plan_review": {
@@ -1923,5 +1947,6 @@
         "F3: B043 收窄为纯并发写路径（移除追问/citations 下沉到 B042 验证），满足 30 分钟约束"
       ]
     }
-  }
+  },
+  "updated_at": "2026-05-11T21:15:00+0800"
 }
