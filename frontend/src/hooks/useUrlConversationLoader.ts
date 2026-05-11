@@ -4,6 +4,7 @@ import { fetchConversationMessages } from '../services/api'
 import { toMessage } from './useConversations'
 import {
   needsAssistantRestore,
+  isReplyPersistedAfterStop,
   RESTORE_POLL_INTERVAL_MS,
   RESTORE_POLL_TIMEOUT_MS,
 } from '../components/Chat/conversationRestore'
@@ -126,14 +127,10 @@ export function useUrlConversationLoader({
 
     let cancelled = false
     setIsRestoringReply(true)
-    // Snapshot: message count at the moment stop was pressed
-    const localCount = messages.length
-
-    const isReplyPersisted = (serverMsgs: Message[]): boolean => {
-      if (serverMsgs.length <= localCount) return false
-      const last = serverMsgs[serverMsgs.length - 1]
-      return last.role === 'assistant' && last.content.trim().length > 0
-    }
+    // Snapshot: last local assistant message content at stop time
+    // Backend fills in the pending assistant row in-place (same count, content changes)
+    const localLastAssistant = [...messages].reverse().find(m => m.role === 'assistant')
+    const localLastContent = localLastAssistant?.content ?? ''
 
     const pollForReply = async () => {
       const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
@@ -147,7 +144,7 @@ export function useUrlConversationLoader({
           const serverMessages = resp.messages.map(toMessage)
           if (cancelled) return
 
-          if (isReplyPersisted(serverMessages)) {
+          if (isReplyPersistedAfterStop(serverMessages, localLastContent)) {
             loadConversation(conversationId, serverMessages)
             setIsRestoringReply(false)
             return
