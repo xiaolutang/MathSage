@@ -195,6 +195,14 @@ export default function ChatWindow() {
   const [imageModalOpen, setImageModalOpen] = useState(false)
   const [imageModalCitation, setImageModalCitation] = useState<Citation | null>(null)
 
+  // Handle clear: clear local state + navigate to / to keep URL authority consistent
+  const handleClear = useCallback(() => {
+    clearMessages()
+    if (urlConversationId) {
+      navigate('/', { replace: true })
+    }
+  }, [clearMessages, urlConversationId, navigate])
+
   const handleViewImage = useCallback((citation: Citation) => {
     setImageModalCitation(citation)
     setImageModalOpen(true)
@@ -248,7 +256,7 @@ export default function ChatWindow() {
         helperText={isRestoringReply ? '正在恢复上一条 AI 回复，完成后可继续提问' : null}
         onSend={sendMessage}
         onStop={stopGeneration}
-        onClear={clearMessages}
+        onClear={handleClear}
         hasMessages={messages.length > 0}
       />
       <ImageModal

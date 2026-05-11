@@ -653,6 +653,29 @@ class TestSSEEventTypes:
         finally:
             _restore_graph(original, db_patches)
 
+    def test_done_event_includes_answer_field(self):
+        """契约测试：done 事件必须携带 answer 字段（SSE 契约 CONTRACT-001）。"""
+        mock_graph, original, db_patches = _setup_mock_graph(
+            _make_generate_events(tokens=["函数"])
+        )
+        try:
+            client = TestClient(_create_test_app(), raise_server_exceptions=False)
+            response = client.post(
+                "/api/chat",
+                json={"message": "test", "conversation_id": "conv-1"},
+            )
+
+            events = _extract_sse_events(response.text)
+            done_events = [e for e in events if e["event"] == "done"]
+
+            assert len(done_events) == 1, f"Expected 1 done event, got {len(done_events)}"
+            done_data = done_events[0]["data"]
+            assert "answer" in done_data, "done event must include 'answer' field (CONTRACT-001)"
+            assert isinstance(done_data["answer"], str)
+            assert len(done_data["answer"]) > 0, "answer field must be non-empty"
+        finally:
+            _restore_graph(original, db_patches)
+
 
 # ---------------------------------------------------------------------------
 # 3. conversation_id 映射测试
