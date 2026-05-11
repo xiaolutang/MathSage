@@ -1,16 +1,9 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useRef, useEffect, useCallback, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useChat } from '../../hooks/useChat'
+import { useChat, useUrlConversationLoader } from '../../hooks'
 import { MessageList } from './MessageList'
 import { ImageModal } from './ImageModal'
-import { fetchConversationMessages } from '../../services/api'
-import { toMessage } from '../../hooks/useConversations'
 import type { Citation } from '../../types'
-import {
-  needsAssistantRestore,
-  RESTORE_POLL_INTERVAL_MS,
-  RESTORE_POLL_TIMEOUT_MS,
-} from './conversationRestore'
 
 // ---------------------------------------------------------------------------
 // Empty State
@@ -185,7 +178,16 @@ export default function ChatWindow() {
   const { conversationId: urlConversationId } = useParams()
   const navigate = useNavigate()
   const isEmpty = messages.length === 0
-  const [isRestoringReply, setIsRestoringReply] = useState(false)
+
+  // URL-driven conversation loading + restore polling
+  const { isRestoringReply } = useUrlConversationLoader({
+    urlConversationId,
+    conversationId,
+    messages,
+    loadConversation,
+    newConversation,
+    navigate,
+  })
 
   // ImageModal state
   const [imageModalOpen, setImageModalOpen] = useState(false)
@@ -201,83 +203,7 @@ export default function ChatWindow() {
     setImageModalCitation(null)
   }, [])
 
-  // URL-driven conversation loading: only triggers on urlConversationId change
-  // Uses refs for state reads to avoid re-triggering (which would cancel polling)
-  const prevUrlIdRef = useRef<string | undefined>(undefined)
-  const conversationIdRef = useRef(conversationId)
-  conversationIdRef.current = conversationId
-  const messagesLenRef = useRef(messages.length)
-  messagesLenRef.current = messages.length
-
-  useEffect(() => {
-    if (prevUrlIdRef.current === urlConversationId) return
-    prevUrlIdRef.current = urlConversationId
-
-    if (urlConversationId) {
-      // Skip if useChat already has this conversation loaded (e.g. after first message sent)
-      if (conversationIdRef.current === urlConversationId && messagesLenRef.current > 0) return
-
-      let cancelled = false
-
-      const loadWithRetry = async () => {
-        try {
-          const response = await fetchConversationMessages(urlConversationId!)
-          let loadedMessages = response.messages.map(toMessage)
-          if (cancelled) return
-
-          loadConversation(urlConversationId!, loadedMessages)
-
-          if (!needsAssistantRestore(loadedMessages)) {
-            setIsRestoringReply(false)
-            return
-          }
-
-          setIsRestoringReply(true)
-          const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
-
-          while (!cancelled && Date.now() < deadline) {
-            await new Promise((resolve) => window.setTimeout(resolve, RESTORE_POLL_INTERVAL_MS))
-            if (cancelled) return
-
-            const retryResp = await fetchConversationMessages(urlConversationId!)
-            const newMessages = retryResp.messages.map(toMessage)
-            if (cancelled) return
-
-            // 只在消息数量或最后一条消息内容变化时更新，避免无效重渲染
-            const lastOld = loadedMessages[loadedMessages.length - 1]
-            const lastNew = newMessages[newMessages.length - 1]
-            const changed = newMessages.length !== loadedMessages.length
-              || (lastNew && lastOld && (lastNew.content !== lastOld.content || lastNew.role !== lastOld.role))
-
-            if (changed) {
-              loadedMessages = newMessages
-              loadConversation(urlConversationId!, loadedMessages)
-            }
-
-            if (!needsAssistantRestore(loadedMessages)) {
-              setIsRestoringReply(false)
-              return
-            }
-          }
-
-          if (!cancelled) setIsRestoringReply(false)
-        } catch (err) {
-          if (!cancelled) setIsRestoringReply(false)
-          console.error('Failed to restore conversation:', err)
-          navigate('/', { replace: true })
-        }
-      }
-
-      loadWithRetry()
-      return () => { cancelled = true }
-    } else {
-      setIsRestoringReply(false)
-      newConversation()
-    }
-  }, [urlConversationId, loadConversation, newConversation, navigate])
-
   // Update URL when conversationId transitions from null to a value (first message sent)
-  // Uses a ref to distinguish "newly assigned" from "urlConversationId was cleared"
   const prevConvIdRef = useRef<string | null>(null)
   useEffect(() => {
     const isNewConvId = conversationId && !prevConvIdRef.current
