@@ -70,7 +70,7 @@ describe('useUrlConversationLoader', () => {
     })
     mockNeedsRestore.mockReturnValue(false)
 
-    const { rerender } = renderHook(
+    renderHook(
       ({ urlId }: { urlId: string }) =>
         useUrlConversationLoader({
           urlConversationId: urlId,
@@ -106,7 +106,7 @@ describe('useUrlConversationLoader', () => {
       useUrlConversationLoader({
         urlConversationId: undefined,
         conversationId: 'conv-1',
-        messages: [{ id: '1', role: 'user', content: 'q', createdAt: '' }],
+        messages: [{ id: '1', role: 'user', content: 'q', createdAt: new Date() }],
         needsReconcile: true,
         loadConversation,
         newConversation,
@@ -159,7 +159,7 @@ describe('useUrlConversationLoader', () => {
       useUrlConversationLoader({
         urlConversationId: 'conv-same',
         conversationId: 'conv-same',
-        messages: [{ id: '1', role: 'user', content: 'q', createdAt: '' }],
+        messages: [{ id: '1', role: 'user', content: 'q', createdAt: new Date() }],
         needsReconcile: false,
         loadConversation,
         newConversation,
