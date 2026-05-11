@@ -180,6 +180,12 @@ def main() -> int:
         action="store_true",
         help="输出详细日志",
     )
+    parser.add_argument(
+        "--html",
+        type=str,
+        default=None,
+        help="生成中文 HTML 评估报告的输出路径（例如: evals/report.html）",
+    )
 
     args = parser.parse_args()
     setup_logging(args.verbose)
@@ -254,6 +260,10 @@ def main() -> int:
         lr = results["level_1_retrieval"]
         print(f"  HitRate@5: {lr.get('hit_rate_at_5', 'N/A')}")
         print(f"  MRR: {lr.get('mrr', 'N/A')}")
+        print(f"  Precision@5: {lr.get('precision_at_5', 'N/A')}")
+        print(f"  Recall@5: {lr.get('recall_at_5', 'N/A')}")
+        print(f"  NDCG@5: {lr.get('ndcg_at_5', 'N/A')}")
+        print(f"  评估样本数: {lr.get('evaluated_samples', 'N/A')} (跳过 chitchat/空标注: {lr.get('skipped_chitchat_or_empty', 'N/A')})")
     print("\n--- Level 1: 意图分类 ---")
     if "level_1_intent" in results:
         li = results["level_1_intent"]
@@ -273,7 +283,172 @@ def main() -> int:
             print(f"  {cat}: avg={avg:.4f} ({len(scores)} metrics)")
     print(f"\n详细结果已保存到: {output_path}")
 
+    # 生成 HTML 报告
+    if args.html:
+        html_path = Path(args.html)
+        _generate_html_report(results, html_path)
+        print(f"HTML 报告已保存到: {html_path}")
+
     return 0
+
+
+def _generate_html_report(results: dict, output_path: Path) -> None:
+    """生成中文 HTML 评估报告。
+
+    Args:
+        results: 评估结果字典
+        output_path: HTML 文件输出路径
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    metadata = results.get("metadata", {})
+    lr = results.get("level_1_retrieval", {})
+    li = results.get("level_1_intent", {})
+    ld = results.get("level_3_decisions", {})
+    avg_scores = results.get("avg_scores", {})
+
+    # 构建 Level 2 指标表格行
+    level2_rows = ""
+    for metric, score in avg_scores.items():
+        metric_cn = {
+            "faithfulness": "忠实度",
+            "context_recall": "上下文召回",
+            "answer_relevancy": "回答相关性",
+            "context_precision": "上下文精度",
+        }.get(metric, metric)
+        bar_width = max(0, min(100, score * 100)) if isinstance(score, (int, float)) else 0
+        bar_color = "#4caf50" if bar_width >= 70 else "#ff9800" if bar_width >= 40 else "#f44336"
+        level2_rows += f"""
+          <tr>
+            <td>{metric_cn}</td>
+            <td>{score:.4f}</td>
+            <td><div style="background:{bar_color};height:18px;width:{bar_width:.1f}%;border-radius:3px;"></div></td>
+          </tr>"""
+
+    # 构建检索质量指标表格行
+    retrieval_metrics = [
+        ("HitRate@5", lr.get("hit_rate_at_5", 0)),
+        ("MRR", lr.get("mrr", 0)),
+        ("Precision@5", lr.get("precision_at_5", 0)),
+        ("Recall@5", lr.get("recall_at_5", 0)),
+        ("NDCG@5", lr.get("ndcg_at_5", 0)),
+    ]
+    retrieval_rows = ""
+    for name, value in retrieval_metrics:
+        bar_width = max(0, min(100, value * 100)) if isinstance(value, (int, float)) else 0
+        bar_color = "#4caf50" if bar_width >= 70 else "#ff9800" if bar_width >= 40 else "#f44336"
+        retrieval_rows += f"""
+          <tr>
+            <td>{name}</td>
+            <td>{value:.4f}</td>
+            <td><div style="background:{bar_color};height:18px;width:{bar_width:.1f}%;border-radius:3px;"></div></td>
+          </tr>"""
+
+    # 构建意图分类表格行
+    intent_rows = ""
+    per_class = li.get("per_class", {})
+    for label, metrics in per_class.items():
+        intent_rows += f"""
+          <tr>
+            <td>{label}</td>
+            <td>{metrics.get('precision', 0):.4f}</td>
+            <td>{metrics.get('recall', 0):.4f}</td>
+            <td>{metrics.get('f1', 0):.4f}</td>
+            <td>{metrics.get('support', 0)}</td>
+          </tr>"""
+
+    macro = li.get("macro_avg", {})
+
+    # 构建决策质量表格行
+    decision_rows = ""
+    decision_metrics = [
+        ("拒答准确率", ld.get("reject_accuracy")),
+        ("正常处理准确率", ld.get("normal_handling_accuracy")),
+        ("公式检出率", ld.get("formula_detection_rate")),
+    ]
+    for name, value in decision_metrics:
+        display_val = f"{value:.4f}" if value is not None else "N/A"
+        bar_width = max(0, min(100, value * 100)) if isinstance(value, (int, float)) else 0
+        bar_color = "#4caf50" if bar_width >= 70 else "#ff9800" if bar_width >= 40 else "#f44336"
+        decision_rows += f"""
+          <tr>
+            <td>{name}</td>
+            <td>{display_val}</td>
+            <td><div style="background:{bar_color};height:18px;width:{bar_width:.1f}%;border-radius:3px;"></div></td>
+          </tr>"""
+
+    html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAG 系统评估报告</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 20px; background: #f5f5f5; color: #333; }}
+  .container {{ max-width: 960px; margin: 0 auto; }}
+  h1 {{ color: #1a73e8; border-bottom: 2px solid #1a73e8; padding-bottom: 8px; }}
+  h2 {{ color: #333; margin-top: 32px; border-left: 4px solid #1a73e8; padding-left: 12px; }}
+  table {{ border-collapse: collapse; width: 100%; margin: 16px 0; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
+  th {{ background: #1a73e8; color: #fff; padding: 10px 14px; text-align: left; }}
+  td {{ padding: 8px 14px; border-bottom: 1px solid #e0e0e0; }}
+  tr:hover {{ background: #e8f0fe; }}
+  .meta {{ color: #666; font-size: 14px; margin-bottom: 20px; }}
+  .summary-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 16px 0; }}
+  .summary-card {{ background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; }}
+  .summary-card .value {{ font-size: 28px; font-weight: bold; color: #1a73e8; }}
+  .summary-card .label {{ font-size: 13px; color: #666; margin-top: 4px; }}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>RAG 系统评估报告</h1>
+  <div class="meta">
+    <p>评估时间：{metadata.get('evaluated_at', 'N/A')}</p>
+    <p>数据集：{metadata.get('dataset', 'N/A')}</p>
+    <p>RAG 端点：{metadata.get('rag_endpoint', 'N/A')}</p>
+  </div>
+
+  <h2>Level 1：检索质量指标</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="value">{lr.get('hit_rate_at_5', 0):.4f}</div><div class="label">HitRate@5</div></div>
+    <div class="summary-card"><div class="value">{lr.get('mrr', 0):.4f}</div><div class="label">MRR</div></div>
+    <div class="summary-card"><div class="value">{lr.get('precision_at_5', 0):.4f}</div><div class="label">Precision@5</div></div>
+    <div class="summary-card"><div class="value">{lr.get('recall_at_5', 0):.4f}</div><div class="label">Recall@5</div></div>
+    <div class="summary-card"><div class="value">{lr.get('ndcg_at_5', 0):.4f}</div><div class="label">NDCG@5</div></div>
+  </div>
+  <p>评估样本数：{lr.get('evaluated_samples', 'N/A')}（跳过 chitchat/空标注：{lr.get('skipped_chitchat_or_empty', 'N/A')}）</p>
+  <table>
+    <thead><tr><th>指标</th><th>值</th><th>可视化</th></tr></thead>
+    <tbody>{retrieval_rows}</tbody>
+  </table>
+
+  <h2>Level 2：Ragas 生成质量</h2>
+  <table>
+    <thead><tr><th>指标</th><th>值</th><th>可视化</th></tr></thead>
+    <tbody>{level2_rows}</tbody>
+  </table>
+
+  <h2>Level 1：意图分类</h2>
+  <p>准确率：{li.get('accuracy', 0):.4f} | 宏平均 P/R/F1：{macro.get('precision', 0):.4f} / {macro.get('recall', 0):.4f} / {macro.get('f1', 0):.4f}</p>
+  <table>
+    <thead><tr><th>意图类别</th><th>精确率</th><th>召回率</th><th>F1</th><th>样本数</th></tr></thead>
+    <tbody>{intent_rows}</tbody>
+  </table>
+
+  <h2>Level 3：决策质量</h2>
+  <table>
+    <thead><tr><th>指标</th><th>值</th><th>可视化</th></tr></thead>
+    <tbody>{decision_rows}</tbody>
+  </table>
+</div>
+</body>
+</html>"""
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write(html)
+
+    logging.getLogger(__name__).info("HTML 报告已生成: %s", output_path)
 
 
 if __name__ == "__main__":

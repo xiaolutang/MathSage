@@ -369,41 +369,151 @@ def save_results(results: dict[str, Any], output_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _compute_precision_at_k(
+    retrieved_ids: list[str],
+    relevant_ids: set[str],
+    k: int = 5,
+) -> float:
+    """计算 Precision@K。
+
+    Precision@K = |retrieved_top_k ∩ relevant| / K
+
+    Args:
+        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
+        relevant_ids: 标注的相关 chunk ID 集合
+        k: 截断位置
+
+    Returns:
+        Precision@K 值，范围 [0, 1]
+    """
+    if k <= 0:
+        return 0.0
+    top_k = retrieved_ids[:k]
+    hits = sum(1 for cid in top_k if cid in relevant_ids)
+    return hits / k
+
+
+def _compute_recall_at_k(
+    retrieved_ids: list[str],
+    relevant_ids: set[str],
+    k: int = 5,
+) -> float:
+    """计算 Recall@K。
+
+    Recall@K = |retrieved_top_k ∩ relevant| / |relevant|
+
+    Args:
+        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
+        relevant_ids: 标注的相关 chunk ID 集合
+        k: 截断位置
+
+    Returns:
+        Recall@K 值，范围 [0, 1]；relevant 为空时返回 0.0
+    """
+    if not relevant_ids:
+        return 0.0
+    top_k = retrieved_ids[:k]
+    hits = sum(1 for cid in top_k if cid in relevant_ids)
+    return hits / len(relevant_ids)
+
+
+def _compute_ndcg_at_k(
+    retrieved_ids: list[str],
+    relevant_ids: set[str],
+    k: int = 5,
+) -> float:
+    """计算 NDCG@K（Normalized Discounted Cumulative Gain）。
+
+    DCG@K = Σ_{i=1}^{K} rel(i) / log2(i + 1)
+    IDCG@K = Σ_{i=1}^{min(K, |relevant|)} 1 / log2(i + 1)
+    NDCG@K = DCG@K / IDCG@K
+
+    其中 rel(i) = 1 如果第 i 个结果在 relevant_ids 中，否则 0。
+
+    Args:
+        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
+        relevant_ids: 标注的相关 chunk ID 集合
+        k: 截断位置
+
+    Returns:
+        NDCG@K 值，范围 [0, 1]；relevant 为空时返回 0.0
+    """
+    if not relevant_ids:
+        return 0.0
+
+    import math
+
+    top_k = retrieved_ids[:k]
+
+    # DCG@K
+    dcg = 0.0
+    for i, cid in enumerate(top_k):
+        if cid in relevant_ids:
+            dcg += 1.0 / math.log2(i + 2)  # i+2 因为 i 从 0 开始，排名从 1 开始
+
+    # IDCG@K: 理想情况下，所有 relevant 都排在最前面
+    ideal_count = min(len(relevant_ids), k)
+    idcg = 0.0
+    for i in range(ideal_count):
+        idcg += 1.0 / math.log2(i + 2)
+
+    if idcg == 0.0:
+        return 0.0
+
+    return dcg / idcg
+
+
 def evaluate_retrieval(
     golden_data: list[dict[str, Any]],
     rag_contexts: list[list[str]],
     rag_chunk_ids: list[list[str]] | None = None,
+    k: int = 5,
 ) -> dict[str, Any]:
-    """Level 1 检索质量评估：HitRate@5 和 MRR。
+    """Level 1 检索质量评估：HitRate@K、MRR、Precision@K、Recall@K、NDCG@K。
 
     基于 golden_data 中的 relevant_chunk_ids 和实际检索结果计算检索指标。
+    排除 category 为 "chitchat" 或 relevant_chunk_ids 为空的样本。
 
     Args:
         golden_data: golden_dataset 数据列表
         rag_contexts: RAG 系统检索到的上下文列表
         rag_chunk_ids: RAG 系统检索到的 chunk ID 列表（可选，用于精确匹配）
+        k: 截断位置（默认 5）
 
     Returns:
-        包含 hit_rate_at_5, mrr, per_query 的字典
+        包含 hit_rate_at_k, mrr, precision_at_k, recall_at_k, ndcg_at_k, per_query 的字典
     """
     hit_count = 0
     rr_sum = 0.0
+    precision_sum = 0.0
+    recall_sum = 0.0
+    ndcg_sum = 0.0
     per_query = []
-    total = len(golden_data)
 
+    # 过滤掉 chitchat 和无 relevant_chunk_ids 的样本
+    eval_items = []
     for i, item in enumerate(golden_data):
+        category = item.get("category", "")
+        relevant_ids = item.get("relevant_chunk_ids", [])
+        # 跳过 chitchat 和 relevant_chunk_ids 为空的样本
+        if category == "chitchat" or not relevant_ids:
+            continue
+        eval_items.append((i, item))
+
+    total = len(eval_items)
+
+    for i, item in eval_items:
         relevant_ids = set(item.get("relevant_chunk_ids", []))
-        expected_sources = item.get("expected_sources", [])
 
         # 使用 chunk_ids 精确匹配或使用 contexts 模糊匹配
         if rag_chunk_ids and i < len(rag_chunk_ids):
-            retrieved = rag_chunk_ids[i][:5]
+            retrieved = rag_chunk_ids[i][:k]
         else:
             # fallback: 用 context 文本数量作为命中代理
             retrieved = [f"ctx_{j}" for j in range(len(rag_contexts[i]) if i < len(rag_contexts) else 0)]
 
-        # Hit@5: 检查是否有任何相关 chunk 在 top-5
-        hit = bool(relevant_ids.intersection(retrieved[:5])) if relevant_ids else len(retrieved) > 0
+        # Hit@K: 检查是否有任何相关 chunk 在 top-K
+        hit = bool(relevant_ids.intersection(retrieved[:k])) if relevant_ids else len(retrieved) > 0
         if hit:
             hit_count += 1
 
@@ -415,23 +525,40 @@ def evaluate_retrieval(
                     rr = 1.0 / rank
                     break
         else:
-            # 无 relevant_chunk_ids 时用 context 数量代理
-            rr = min(1.0, len(retrieved) / 5.0) if retrieved else 0.0
-
+            rr = min(1.0, len(retrieved) / float(k)) if retrieved else 0.0
         rr_sum += rr
+
+        # Precision@K / Recall@K / NDCG@K
+        p_at_k = _compute_precision_at_k(retrieved, relevant_ids, k)
+        r_at_k = _compute_recall_at_k(retrieved, relevant_ids, k)
+        ndcg_at_k = _compute_ndcg_at_k(retrieved, relevant_ids, k)
+        precision_sum += p_at_k
+        recall_sum += r_at_k
+        ndcg_sum += ndcg_at_k
 
         per_query.append({
             "id": item.get("id", f"q{i}"),
-            "hit_at_5": hit,
+            "hit_at_k": hit,
             "rr": round(rr, 4),
+            "precision_at_k": round(p_at_k, 4),
+            "recall_at_k": round(r_at_k, 4),
+            "ndcg_at_k": round(ndcg_at_k, 4),
         })
 
     hit_rate = hit_count / total if total > 0 else 0.0
     mrr = rr_sum / total if total > 0 else 0.0
+    avg_precision = precision_sum / total if total > 0 else 0.0
+    avg_recall = recall_sum / total if total > 0 else 0.0
+    avg_ndcg = ndcg_sum / total if total > 0 else 0.0
 
     return {
         "hit_rate_at_5": round(hit_rate, 4),
         "mrr": round(mrr, 4),
+        "precision_at_5": round(avg_precision, 4),
+        "recall_at_5": round(avg_recall, 4),
+        "ndcg_at_5": round(avg_ndcg, 4),
+        "evaluated_samples": total,
+        "skipped_chitchat_or_empty": len(golden_data) - total,
         "per_query": per_query,
     }
 

@@ -71,7 +71,9 @@
       "description": "集成 Langfuse SDK，为 LLM 调用和图节点添加 @observe 装饰器，实现 trace 可视化和成本监控。支持 Langfuse Cloud 和自建两种部署方式。",
       "verification": "L3",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
+      "commit": "5868826",
+      "summary": "Langfuse 集成完成：所有节点添加 @observe，graceful 降级，15 测试通过",
       "priority": "P1",
       "acceptance_criteria": [
         "langfuse SDK 安装并在 app/main.py lifespan 中初始化",
@@ -269,9 +271,9 @@
   "summary": {
     "total": 8,
     "by_status": {
-      "pending": 7,
+      "pending": 6,
       "in_progress": 0,
-      "completed": 1,
+      "completed": 2,
       "blocked": 0,
       "cancelled": 0
     },
