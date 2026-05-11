@@ -61,7 +61,7 @@ data: {
 }
 
 event: done
-data: {"type": "done", "rewritten_query": "椭圆的标准方程"}
+data: {"type": "done", "rewritten_query": "椭圆的标准方程", "answer": "椭圆的标准方程分为两种情况：...", "retrieved_contexts": ["..."]}
 
 event: error
 data: {"type": "error", "message": "Agent 处理失败，请重试", "code": "AGENT_ERROR"}

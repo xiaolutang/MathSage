@@ -1,0 +1,142 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import type { SSEEvent } from '../types'
+
+// Mock sendChatMessage to capture the event callback and controller
+let capturedOnEvent: ((event: SSEEvent) => void) | null = null
+let capturedController: AbortController | null = null
+
+vi.mock('../services/api', () => ({
+  sendChatMessage: vi.fn((_message: string, _convId: string | null, onEvent: (event: SSEEvent) => void) => {
+    capturedOnEvent = onEvent
+    capturedController = new AbortController()
+    return capturedController
+  }),
+}))
+
+import { useChat } from './useChat'
+
+describe('useChat', () => {
+  beforeEach(() => {
+    capturedOnEvent = null
+    capturedController = null
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  it('sets needsReconcile=true after stopGeneration', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => {
+      result.current.sendMessage('test question')
+    })
+
+    expect(result.current.isLoading).toBe(true)
+    expect(result.current.needsReconcile).toBe(false)
+
+    act(() => {
+      result.current.stopGeneration()
+    })
+
+    expect(result.current.isLoading).toBe(false)
+    expect(result.current.needsReconcile).toBe(true)
+  })
+
+  it('clears needsReconcile when loading a conversation', () => {
+    const { result } = renderHook(() => useChat())
+
+    // Set needsReconcile via stop
+    act(() => { result.current.sendMessage('test') })
+    act(() => { result.current.stopGeneration() })
+    expect(result.current.needsReconcile).toBe(true)
+
+    // Clear via loadConversation
+    act(() => {
+      result.current.loadConversation('conv-1', [])
+    })
+    expect(result.current.needsReconcile).toBe(false)
+  })
+
+  it('does not overwrite done.answer with stale RAF-buffered content', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => {
+      result.current.sendMessage('test')
+    })
+
+    // Simulate partial token
+    act(() => {
+      capturedOnEvent!({ type: 'token', content: '部分内容' })
+    })
+
+    // Simulate done with full answer (different from buffered content)
+    act(() => {
+      capturedOnEvent!({
+        type: 'done',
+        rewritten_query: 'test',
+        answer: '完整答案，包含所有内容',
+      })
+    })
+
+    // Flush any pending RAF timers
+    act(() => {
+      vi.runAllTimers()
+    })
+
+    // The last assistant message should have the done.answer, not the stale token
+    const lastMsg = result.current.messages[result.current.messages.length - 1]
+    expect(lastMsg.role).toBe('assistant')
+    expect(lastMsg.content).toBe('完整答案，包含所有内容')
+  })
+
+  it('clears needsReconcile when done event is received', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => { result.current.sendMessage('test') })
+
+    // Simulate done
+    act(() => {
+      capturedOnEvent!({
+        type: 'done',
+        rewritten_query: 'test',
+        answer: 'answer',
+      })
+    })
+
+    expect(result.current.needsReconcile).toBe(false)
+    expect(result.current.isLoading).toBe(false)
+  })
+
+  it('clears needsReconcile when error event is received', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => { result.current.sendMessage('test') })
+
+    act(() => {
+      capturedOnEvent!({
+        type: 'error',
+        message: 'Something went wrong',
+        code: 'AGENT_ERROR',
+      })
+    })
+
+    expect(result.current.needsReconcile).toBe(false)
+    expect(result.current.isLoading).toBe(false)
+    expect(result.current.error).toBe('Something went wrong')
+  })
+
+  it('clears needsReconcile when clearMessages is called', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => { result.current.sendMessage('test') })
+    act(() => { result.current.stopGeneration() })
+    expect(result.current.needsReconcile).toBe(true)
+
+    act(() => { result.current.clearMessages() })
+    expect(result.current.needsReconcile).toBe(false)
+  })
+})

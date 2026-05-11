@@ -46,6 +46,8 @@ export interface SSEDoneEvent {
   type: 'done'
   rewritten_query: string
   retrieved_contexts?: string[]
+  /** Full answer from server — used as authoritative content to prevent dropped-token display issues */
+  answer?: string
 }
 
 export interface SSEErrorEvent {
