@@ -139,4 +139,21 @@ describe('useChat', () => {
     act(() => { result.current.clearMessages() })
     expect(result.current.needsReconcile).toBe(false)
   })
+
+  it('blocks sendMessage while needsReconcile is true (stop → immediate resend blocked)', () => {
+    const { result } = renderHook(() => useChat())
+
+    // First send
+    act(() => { result.current.sendMessage('first question') })
+    expect(result.current.messages.length).toBe(2) // user + assistant placeholder
+
+    // Stop → sets needsReconcile
+    act(() => { result.current.stopGeneration() })
+    expect(result.current.needsReconcile).toBe(true)
+
+    // Attempt to send again while reconciling → should be blocked
+    act(() => { result.current.sendMessage('second question') })
+    // Messages should NOT have grown (send was rejected)
+    expect(result.current.messages.length).toBe(2)
+  })
 })

@@ -22,7 +22,7 @@ export function useChat() {
   }
 
   const sendMessage = useCallback((content: string) => {
-    if (!content.trim() || isLoading) return
+    if (!content.trim() || isLoading || needsReconcile) return
 
     // Clear previous error
     setError(null)
@@ -142,7 +142,7 @@ export function useChat() {
       handleEvent,
     )
     abortControllerRef.current = controller
-  }, [isLoading, conversationId])
+  }, [isLoading, needsReconcile, conversationId])
 
   const abortAndClear = useCallback(() => {
     if (abortControllerRef.current) {

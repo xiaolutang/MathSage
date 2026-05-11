@@ -243,7 +243,7 @@ export default function ChatWindow() {
       )}
       <ChatInput
         isLoading={isLoading}
-        disabled={isRestoringReply}
+        disabled={isRestoringReply || needsReconcile}
         error={error}
         helperText={isRestoringReply ? '正在恢复上一条 AI 回复，完成后可继续提问' : null}
         onSend={sendMessage}
