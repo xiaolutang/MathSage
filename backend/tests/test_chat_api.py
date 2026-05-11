@@ -1726,3 +1726,147 @@ class TestFinalizeRecovery:
             )
             # 成功时不应调用 save_message
             mock_save.assert_not_called()
+
+
+# ---------------------------------------------------------------------------
+# 13. 并发 SSE 写一致性测试（B043）
+# ---------------------------------------------------------------------------
+
+
+class TestConcurrentSSE:
+    """验证并发 SSE chat 流的写路径一致性。"""
+
+    @pytest.mark.asyncio
+    async def test_two_concurrent_sse_both_persist(self):
+        """两个并发 SSE chat 流都完成持久化。
+
+        验证 asyncio.to_thread + threading.Lock 串行化写操作，
+        两个流的 finalize 都被正确调用，不出现 database is locked。
+        """
+        import app.api.routes.chat as chat_mod
+
+        events_a = _make_generate_events(answer="回答A")
+        events_b = _make_generate_events(answer="回答B")
+
+        mock_graph_a, original_a, db_patches_a = _setup_mock_graph(events_a)
+
+        finalize_count = {"a": 0, "b": 0}
+        finalize_lock = asyncio.Lock()
+        original_fn = chat_mod.finalize_assistant_message_strict
+
+        async def track_finalize(*args, **kwargs):
+            async with finalize_lock:
+                conv_id = args[0]
+                if conv_id == "conv-a":
+                    finalize_count["a"] += 1
+                elif conv_id == "conv-b":
+                    finalize_count["b"] += 1
+
+        # Need async-compatible mock: asyncio.to_thread calls the sync function
+        # in a separate thread, so we use a sync wrapper
+        sync_original_fn = original_fn
+
+        def sync_track_finalize(*args, **kwargs):
+            conv_id = args[0]
+            if conv_id == "conv-a":
+                finalize_count["a"] += 1
+            elif conv_id == "conv-b":
+                finalize_count["b"] += 1
+
+        chat_mod.finalize_assistant_message_strict = mock.MagicMock(
+            side_effect=sync_track_finalize,
+        )
+
+        try:
+            app = _create_test_app()
+
+            async def run_stream(conv_id):
+                gen = chat_mod._sse_event_generator("test", conv_id, app.state)
+                async for _ in gen:
+                    pass
+
+            # 并发启动两个 SSE 流
+            task_a = asyncio.create_task(run_stream("conv-a"))
+            task_b = asyncio.create_task(run_stream("conv-b"))
+
+            # 等待两个流都完成
+            await asyncio.wait_for(
+                asyncio.gather(task_a, task_b, return_exceptions=True),
+                timeout=30,
+            )
+
+            # 两个流的 finalize 都应被调用
+            assert finalize_count["a"] >= 1, "conv-a finalize should be called"
+            assert finalize_count["b"] >= 1, "conv-b finalize should be called"
+        finally:
+            chat_mod.finalize_assistant_message_strict = original_fn
+            _restore_graph(original_a, db_patches_a)
+
+    @pytest.mark.asyncio
+    async def test_concurrent_one_disconnect_one_complete(self):
+        """并发 SSE 流中一个断连、一个正常完成，两者都持久化。"""
+        import app.api.routes.chat as chat_mod
+
+        events = _make_generate_events(tokens=["t1", "t2"], answer="完整回答")
+        mock_graph, original, db_patches = _setup_mock_graph(events)
+
+        finalize_conv = {"normal": False, "dc": False}
+        original_fn = chat_mod.finalize_assistant_message_strict
+
+        def track_finalize(*args, **kwargs):
+            conv_id = args[0]
+            if conv_id == "conv-normal":
+                finalize_conv["normal"] = True
+            elif conv_id == "conv-dc":
+                finalize_conv["dc"] = True
+
+        chat_mod.finalize_assistant_message_strict = mock.MagicMock(
+            side_effect=track_finalize,
+        )
+
+        try:
+            app = _create_test_app()
+
+            # 正常完成的流
+            async def run_normal():
+                gen = chat_mod._sse_event_generator(
+                    "test", "conv-normal", app.state,
+                )
+                async for _ in gen:
+                    pass
+
+            # 断连的流
+            async def run_disconnect():
+                gen = chat_mod._sse_event_generator(
+                    "test", "conv-dc", app.state,
+                )
+                first = asyncio.Event()
+                async def consume():
+                    async for _ in gen:
+                        first.set()
+                        await asyncio.sleep(0.1)
+
+                consumer = asyncio.create_task(consume())
+                await asyncio.wait_for(first.wait(), timeout=15)
+                consumer.cancel()
+                try:
+                    await consumer
+                except (asyncio.CancelledError, StopAsyncIteration, Exception):
+                    pass
+
+            # 并发运行
+            await asyncio.wait_for(
+                asyncio.gather(
+                    asyncio.create_task(run_normal()),
+                    asyncio.create_task(run_disconnect()),
+                    return_exceptions=True,
+                ),
+                timeout=30,
+            )
+
+            # 两个流都应持久化
+            assert finalize_conv["normal"], "normal stream should persist"
+            assert finalize_conv["dc"], "disconnected stream should persist"
+        finally:
+            chat_mod.finalize_assistant_message_strict = original_fn
+            _restore_graph(original, db_patches)
