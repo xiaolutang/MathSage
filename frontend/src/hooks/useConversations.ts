@@ -7,6 +7,14 @@ import {
 } from '../services/api'
 import { generateId } from '../utils/id'
 
+/** Sanitize raw citations: keep only non-null object items with required fields. */
+function sanitizeCitations(raw: unknown): Citation[] {
+  if (!Array.isArray(raw)) return []
+  return raw.filter(
+    (c): c is Citation => c != null && typeof c === 'object' && 'source_book' in c,
+  )
+}
+
 /** Convert API response message to local Message type. */
 export function toMessage(msg: {
   role: string
@@ -18,7 +26,7 @@ export function toMessage(msg: {
     id: generateId(),
     role: msg.role as 'user' | 'assistant',
     content: msg.content,
-    citations: (msg.citations as unknown as Citation[]) ?? [],
+    citations: sanitizeCitations(msg.citations),
     createdAt: new Date(msg.created_at),
   }
 }

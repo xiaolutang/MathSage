@@ -84,7 +84,7 @@ export function useChat() {
           requestAnimationFrame(flushContent)
         }
       } else if (event.type === 'citation') {
-        accumulatedCitations = event.citations
+        accumulatedCitations = Array.isArray(event.citations) ? event.citations : []
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId
