@@ -1,0 +1,61 @@
+# RAG Demo - 生产部署配置（单容器模式）
+# 使用方式: docker compose -f deploy/docker-compose.yml up -d
+#
+# 前置条件:
+#   1. 已构建镜像: bash deploy/build.sh
+#   2. 已配置 backend/.env
+#   3. 已存在 gateway 外部网络（由基础设施 Traefik 创建）
+
+services:
+  ragdemo:
+    image: ragdemo:latest
+    container_name: ragdemo
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env
+    environment:
+      - NEWAPI_BASE_URL=${NEWAPI_BASE_URL:-http://host.docker.internal:13000/v1}
+      - LOG_SERVICE_URL=http://log-service:8001
+    ports:
+      # 本地调试用：允许直连后端（绕过 Traefik TLS）
+      - "127.0.0.1:8000:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ../backend/data:/app/data
+    networks:
+      - gateway
+      - infra-network
+    labels:
+      - "traefik.enable=true"
+      # API 路由（高优先级）: /rag/api/* → StripPrefix /rag → ragdemo:8000
+      - "traefik.http.routers.rag-api.rule=PathPrefix(`/rag/api/`)"
+      - "traefik.http.routers.rag-api.priority=100"
+      - "traefik.http.routers.rag-api.entrypoints=websecure"
+      - "traefik.http.routers.rag-api.tls=true"
+      - "traefik.http.routers.rag-api.tls.certresolver=le"
+      - "traefik.http.routers.rag-api.middlewares=rag-strip"
+      - "traefik.http.routers.rag-api.service=ragdemo"
+      # 静态文件路由（低优先级）: /rag/* → StripPrefix /rag → ragdemo:8000
+      - "traefik.http.routers.rag-static.rule=PathPrefix(`/rag/`)"
+      - "traefik.http.routers.rag-static.priority=50"
+      - "traefik.http.routers.rag-static.entrypoints=websecure"
+      - "traefik.http.routers.rag-static.tls=true"
+      - "traefik.http.routers.rag-static.tls.certresolver=le"
+      - "traefik.http.routers.rag-static.middlewares=rag-strip"
+      - "traefik.http.routers.rag-static.service=ragdemo"
+      - "traefik.http.middlewares.rag-strip.stripprefix.prefixes=/rag"
+      # Service 端口
+      - "traefik.http.services.ragdemo.loadbalancer.server.port=8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+networks:
+  gateway:
+    external: true
+  infra-network:
+    external: true

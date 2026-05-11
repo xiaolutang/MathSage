@@ -1,0 +1,736 @@
+"""
+B029 - 多层评估流水线。
+
+三层评估体系：
+  Level 1 - 检索质量：HitRate@5, MRR, Intent P/R/F1
+  Level 2 - 生成质量：Ragas answer_relevancy, faithfulness, context_precision, context_recall, formula_correctness
+  Level 3 - 决策质量：retry/reject decision accuracy
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from ragas import evaluate as ragas_evaluate
+from ragas.dataset_schema import EvaluationDataset, SingleTurnSample
+from ragas.metrics import ContextRecall, Faithfulness
+
+logger = logging.getLogger(__name__)
+
+# Level 2 - Ragas 指标（仅保留兼容的）
+RAGAS_METRICS = [Faithfulness(), ContextRecall()]
+
+
+def load_golden_dataset(dataset_path: Path) -> list[dict[str, Any]]:
+    """加载 golden_dataset.json。
+
+    Args:
+        dataset_path: golden_dataset.json 文件路径
+
+    Returns:
+        标注数据列表
+
+    Raises:
+        FileNotFoundError: 文件不存在时
+    """
+    dataset_path = Path(dataset_path)
+    if not dataset_path.exists():
+        raise FileNotFoundError(f"数据集文件不存在: {dataset_path}")
+
+    with open(dataset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    logger.info("加载数据集 %s，共 %d 条", dataset_path, len(data))
+    return data
+
+
+def build_evaluation_dataset(
+    golden_data: list[dict[str, Any]],
+    rag_answers: list[str],
+    rag_contexts: list[list[str]],
+) -> EvaluationDataset:
+    """将 golden_data + RAG 回答 + 检索上下文转换为 Ragas EvaluationDataset。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        rag_answers: RAG 系统生成的回答
+        rag_contexts: RAG 系统检索到的上下文
+
+    Returns:
+        Ragas EvaluationDataset 实例
+
+    Raises:
+        ValueError: 长度不匹配时
+    """
+    if len(golden_data) != len(rag_answers):
+        raise ValueError(
+            f"golden_data ({len(golden_data)}) 与 rag_answers ({len(rag_answers)}) 长度不匹配"
+        )
+    if len(golden_data) != len(rag_contexts):
+        raise ValueError(
+            f"golden_data ({len(golden_data)}) 与 rag_contexts ({len(rag_contexts)}) 长度不匹配"
+        )
+
+    samples = []
+    for item, answer, contexts in zip(golden_data, rag_answers, rag_contexts):
+        sample = SingleTurnSample(
+            user_input=item["question"],
+            response=answer,
+            reference=item["ground_truth_answer"],
+            retrieved_contexts=contexts,
+        )
+        samples.append(sample)
+
+    return EvaluationDataset(samples=samples)
+
+
+def _compute_answer_relevancy(
+    questions: list[str],
+    answers: list[str],
+    embeddings: Any,
+) -> list[float]:
+    """自定义 answer_relevancy：用 embedding 余弦相似度计算问题-回答相关性。
+
+    不依赖 instructor 结构化输出，直接用 embeddings 计算。
+
+    Args:
+        questions: 问题列表
+        answers: 回答列表
+        embeddings: LangChain Embeddings 实例
+
+    Returns:
+        每个样本的 answer_relevancy 分数列表 [0, 1]
+    """
+    scores = []
+    # 批量 embed 所有问题和回答
+    for i, (q, a) in enumerate(zip(questions, answers)):
+        if not a or not a.strip():
+            scores.append(0.0)
+            continue
+        try:
+            q_vec = np.array(embeddings.embed_query(q)).reshape(1, -1)
+            a_vec = np.array(embeddings.embed_query(a)).reshape(1, -1)
+            norm = np.linalg.norm(q_vec) * np.linalg.norm(a_vec)
+            if norm == 0:
+                scores.append(0.0)
+            else:
+                sim = float(np.dot(q_vec, a_vec.T)[0][0] / norm)
+                scores.append(max(0.0, min(1.0, (sim + 1) / 2)))  # cosine [-1,1] → [0,1]
+        except Exception as e:
+            logger.warning("answer_relevancy 计算失败 (sample %d): %s", i, e)
+            scores.append(float("nan"))
+    return scores
+
+
+def _compute_context_precision(
+    questions: list[str],
+    contexts_list: list[list[str]],
+    llm: Any,
+) -> list[float]:
+    """自定义 context_precision：用 LLM 判定每个上下文是否与问题相关。
+
+    不依赖 instructor 结构化输出，直接解析 LLM 响应。
+
+    Args:
+        questions: 问题列表
+        contexts_list: 每个问题对应的上下文列表
+        llm: LangChain ChatLLM 实例
+
+    Returns:
+        每个样本的 context_precision 分数列表 [0, 1]
+    """
+    scores = []
+
+    for i, (question, contexts) in enumerate(zip(questions, contexts_list)):
+        if not contexts:
+            scores.append(0.0)
+            continue
+
+        try:
+            relevant_count = 0
+            valid_count = 0
+            for ctx in contexts:
+                if not ctx or not ctx.strip():
+                    continue
+                valid_count += 1
+                # 截断过长上下文
+                ctx_short = ctx[:500] if len(ctx) > 500 else ctx
+                prompt = (
+                    f"判断以下上下文是否与问题相关。只回答 \"是\" 或 \"否\"。\n\n"
+                    f"问题: {question}\n\n"
+                    f"上下文: {ctx_short}\n\n"
+                    f"是否相关:"
+                )
+                response = llm.invoke(prompt)
+                text = response.content if hasattr(response, "content") else str(response)
+                if "是" in text and "否" not in text:
+                    relevant_count += 1
+
+            precision = relevant_count / valid_count if valid_count > 0 else 0.0
+            scores.append(round(precision, 4))
+        except Exception as e:
+            logger.warning("context_precision 计算失败 (sample %d): %s", i, e)
+            scores.append(float("nan"))
+
+    return scores
+
+
+def evaluate_rag(
+    golden_data: list[dict[str, Any]],
+    rag_answers: list[str],
+    rag_contexts: list[list[str]],
+    llm: Any = None,
+    embeddings: Any = None,
+) -> dict[str, Any]:
+    """运行混合评估：Ragas（faithfulness/context_recall）+ 自定义（answer_relevancy/context_precision）。
+
+    Ragas 内置的 AnswerRelevancy 和 ContextPrecision 依赖 instructor 结构化输出，
+    glm-5.1 不兼容导致 NaN，因此用自定义实现替换。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        rag_answers: RAG 系统生成的回答列表
+        rag_contexts: RAG 系统检索到的上下文列表
+        llm: 用于评估的 LLM 实例（可选）
+        embeddings: 用于评估的 Embeddings 实例（可选）
+
+    Returns:
+        包含 scores、avg_scores、per_sample、summary 的字典
+    """
+    questions = [item["question"] for item in golden_data]
+
+    # --- 1. Ragas 评估（faithfulness + context_recall）---
+    dataset = build_evaluation_dataset(golden_data, rag_answers, rag_contexts)
+
+    eval_kwargs: dict[str, Any] = {
+        "dataset": dataset,
+        "metrics": RAGAS_METRICS,
+    }
+    if llm is not None:
+        eval_kwargs["llm"] = llm
+    if embeddings is not None:
+        eval_kwargs["embeddings"] = embeddings
+
+    ragas_result = ragas_evaluate(**eval_kwargs)
+    raw_scores = _convert_scores(ragas_result.scores)
+
+    # --- 2. 自定义 answer_relevancy（embedding 余弦相似度）---
+    if embeddings is not None:
+        logger.info("计算自定义 answer_relevancy...")
+        ar_scores = _compute_answer_relevancy(questions, rag_answers, embeddings)
+        raw_scores["answer_relevancy"] = ar_scores
+    else:
+        logger.warning("未提供 embeddings，跳过 answer_relevancy")
+
+    # --- 3. 自定义 context_precision（LLM 判定）---
+    if llm is not None:
+        logger.info("计算自定义 context_precision...")
+        cp_scores = _compute_context_precision(questions, rag_contexts, llm)
+        raw_scores["context_precision"] = cp_scores
+    else:
+        logger.warning("未提供 llm，跳过 context_precision")
+
+    # 格式化结果
+    formatted = format_results(raw_scores, golden_data)
+
+    return formatted
+
+
+def _convert_scores(scores_list: list[dict[str, Any]]) -> dict[str, list[float]]:
+    """将 ragas 的 List[Dict] 格式 scores 转换为 Dict[str, List] 格式。
+
+    ragas evaluate() 返回的 EvaluationResult.scores 格式为：
+        [{"answer_relevancy": 0.85, "faithfulness": 0.80, ...}, ...]
+    转换为：
+        {"answer_relevancy": [0.85, ...], "faithfulness": [0.80, ...], ...}
+
+    Args:
+        scores_list: ragas 原始 scores（List[Dict] 格式）
+
+    Returns:
+        Dict[str, List] 格式的 scores
+    """
+    if not scores_list:
+        return {}
+
+    # 从第一个样本获取所有指标名
+    metric_names = list(scores_list[0].keys())
+
+    result: dict[str, list[float]] = {}
+    for metric_name in metric_names:
+        result[metric_name] = [
+            sample_scores.get(metric_name, 0.0) for sample_scores in scores_list
+        ]
+
+    return result
+
+
+def format_results(
+    ragas_scores: dict[str, list[float]],
+    golden_data: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """格式化评估结果。
+
+    Args:
+        ragas_scores: 各指标的原始分数列表
+        golden_data: golden_dataset 数据列表
+
+    Returns:
+        包含 scores、avg_scores、per_sample、summary 的格式化结果
+    """
+    # 计算各指标平均分（排除 NaN）
+    avg_scores = {}
+    for metric_name, scores in ragas_scores.items():
+        valid = [s for s in scores if isinstance(s, (int, float)) and not (isinstance(s, float) and s != s)]
+        if valid:
+            avg_scores[metric_name] = round(sum(valid) / len(valid), 4)
+        elif scores:
+            avg_scores[metric_name] = float("nan")
+
+    # 每条样本的详细得分（保留 golden_data 中的 metadata 字段）
+    per_sample = []
+    for i, item in enumerate(golden_data):
+        sample_result = {
+            "id": item.get("id", f"sample_{i}"),
+            "question": item.get("question", ""),
+            "intent": item.get("intent", ""),
+            "difficulty": item.get("difficulty", ""),
+            "expected_sources": item.get("expected_sources", []),
+        }
+        for metric_name, scores in ragas_scores.items():
+            if i < len(scores):
+                sample_result[metric_name] = round(scores[i], 4)
+        per_sample.append(sample_result)
+
+    # 按 intent、difficulty 和 category 分组统计
+    intent_groups: dict[str, list[int]] = {}
+    difficulty_groups: dict[str, list[int]] = {}
+    category_groups: dict[str, list[int]] = {}
+    for i, item in enumerate(golden_data):
+        intent = item.get("intent", "unknown")
+        difficulty = item.get("difficulty", "unknown")
+        category = item.get("category", "unknown")
+        intent_groups.setdefault(intent, []).append(i)
+        difficulty_groups.setdefault(difficulty, []).append(i)
+        category_groups.setdefault(category, []).append(i)
+
+    def _group_scores(groups: dict[str, list[int]]) -> dict[str, dict[str, float]]:
+        result = {}
+        for name, indices in groups.items():
+            result[name] = {}
+            for metric_name, scores in ragas_scores.items():
+                vals = [scores[idx] for idx in indices if idx < len(scores)]
+                if vals:
+                    result[name][metric_name] = round(sum(vals) / len(vals), 4)
+        return result
+
+    intent_scores = _group_scores(intent_groups)
+    difficulty_scores = _group_scores(difficulty_groups)
+    category_scores = _group_scores(category_groups)
+
+    return {
+        "scores": ragas_scores,
+        "avg_scores": avg_scores,
+        "per_sample": per_sample,
+        "grouped_scores": {
+            "by_intent": intent_scores,
+            "by_difficulty": difficulty_scores,
+            "by_category": category_scores,
+        },
+        "summary": {
+            "total_samples": len(golden_data),
+            "category_distribution": {k: len(v) for k, v in category_groups.items()},
+        },
+    }
+
+
+def save_results(results: dict[str, Any], output_path: Path) -> None:
+    """将评估结果保存为 JSON 文件。
+
+    Args:
+        results: 评估结果字典
+        output_path: 输出文件路径
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=2)
+
+    logger.info("评估结果已保存到 %s", output_path)
+
+
+# ---------------------------------------------------------------------------
+# Level 1: 检索质量 + 意图分类评估
+# ---------------------------------------------------------------------------
+
+
+def evaluate_retrieval(
+    golden_data: list[dict[str, Any]],
+    rag_contexts: list[list[str]],
+    rag_chunk_ids: list[list[str]] | None = None,
+) -> dict[str, Any]:
+    """Level 1 检索质量评估：HitRate@5 和 MRR。
+
+    基于 golden_data 中的 relevant_chunk_ids 和实际检索结果计算检索指标。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        rag_contexts: RAG 系统检索到的上下文列表
+        rag_chunk_ids: RAG 系统检索到的 chunk ID 列表（可选，用于精确匹配）
+
+    Returns:
+        包含 hit_rate_at_5, mrr, per_query 的字典
+    """
+    hit_count = 0
+    rr_sum = 0.0
+    per_query = []
+    total = len(golden_data)
+
+    for i, item in enumerate(golden_data):
+        relevant_ids = set(item.get("relevant_chunk_ids", []))
+        expected_sources = item.get("expected_sources", [])
+
+        # 使用 chunk_ids 精确匹配或使用 contexts 模糊匹配
+        if rag_chunk_ids and i < len(rag_chunk_ids):
+            retrieved = rag_chunk_ids[i][:5]
+        else:
+            # fallback: 用 context 文本数量作为命中代理
+            retrieved = [f"ctx_{j}" for j in range(len(rag_contexts[i]) if i < len(rag_contexts) else 0)]
+
+        # Hit@5: 检查是否有任何相关 chunk 在 top-5
+        hit = bool(relevant_ids.intersection(retrieved[:5])) if relevant_ids else len(retrieved) > 0
+        if hit:
+            hit_count += 1
+
+        # MRR: 第一个相关 chunk 的倒数排名
+        rr = 0.0
+        if relevant_ids:
+            for rank, cid in enumerate(retrieved, start=1):
+                if cid in relevant_ids:
+                    rr = 1.0 / rank
+                    break
+        else:
+            # 无 relevant_chunk_ids 时用 context 数量代理
+            rr = min(1.0, len(retrieved) / 5.0) if retrieved else 0.0
+
+        rr_sum += rr
+
+        per_query.append({
+            "id": item.get("id", f"q{i}"),
+            "hit_at_5": hit,
+            "rr": round(rr, 4),
+        })
+
+    hit_rate = hit_count / total if total > 0 else 0.0
+    mrr = rr_sum / total if total > 0 else 0.0
+
+    return {
+        "hit_rate_at_5": round(hit_rate, 4),
+        "mrr": round(mrr, 4),
+        "per_query": per_query,
+    }
+
+
+def evaluate_intent(
+    golden_data: list[dict[str, Any]],
+    predicted_intents: list[str],
+) -> dict[str, Any]:
+    """Level 1 意图分类评估：Precision/Recall/F1。
+
+    Args:
+        golden_data: golden_dataset 数据列表，含 expected_intent 字段
+        predicted_intents: 系统预测的意图列表
+
+    Returns:
+        包含 per_class_metrics, macro_avg, accuracy 的字典
+    """
+    intent_labels = set()
+    for item in golden_data:
+        intent_labels.add(item.get("expected_intent", item.get("intent", "unknown")))
+
+    # 计算每个 intent 的 P/R/F1
+    per_class = {}
+    for label in sorted(intent_labels):
+        tp = sum(
+            1 for i, item in enumerate(golden_data)
+            if i < len(predicted_intents)
+            and predicted_intents[i] == label
+            and (item.get("expected_intent") or item.get("intent")) == label
+        )
+        fp = sum(
+            1 for i, item in enumerate(golden_data)
+            if i < len(predicted_intents)
+            and predicted_intents[i] == label
+            and (item.get("expected_intent") or item.get("intent")) != label
+        )
+        fn = sum(
+            1 for i, item in enumerate(golden_data)
+            if i < len(predicted_intents)
+            and predicted_intents[i] != label
+            and (item.get("expected_intent") or item.get("intent")) == label
+        )
+
+        precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+        recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
+
+        per_class[label] = {
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(f1, 4),
+            "support": tp + fn,
+        }
+
+    # Macro average
+    if per_class:
+        macro_p = sum(v["precision"] for v in per_class.values()) / len(per_class)
+        macro_r = sum(v["recall"] for v in per_class.values()) / len(per_class)
+        macro_f1 = sum(v["f1"] for v in per_class.values()) / len(per_class)
+    else:
+        macro_p = macro_r = macro_f1 = 0.0
+
+    # Accuracy
+    correct = sum(
+        1 for i, item in enumerate(golden_data)
+        if i < len(predicted_intents)
+        and predicted_intents[i] == (item.get("expected_intent") or item.get("intent"))
+    )
+    accuracy = correct / len(golden_data) if golden_data else 0.0
+
+    return {
+        "per_class": per_class,
+        "macro_avg": {
+            "precision": round(macro_p, 4),
+            "recall": round(macro_r, 4),
+            "f1": round(macro_f1, 4),
+        },
+        "accuracy": round(accuracy, 4),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Level 3: 决策质量评估
+# ---------------------------------------------------------------------------
+
+
+def evaluate_decisions(
+    golden_data: list[dict[str, Any]],
+    actual_intents: list[str],
+    actual_answers: list[str],
+) -> dict[str, Any]:
+    """Level 3 决策质量评估：retry/reject 准确率。
+
+    检查系统对边界问题的拒答准确率和对正常问题的回答准确率。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        actual_intents: 系统实际输出的意图列表
+        actual_answers: 系统实际输出的回答列表
+
+    Returns:
+        包含 reject_accuracy, retry_accuracy, boundary_metrics 的字典
+    """
+    # 边界问题拒答准确率
+    boundary_items = [
+        (i, item) for i, item in enumerate(golden_data)
+        if item.get("category") == "边界" or (item.get("expected_intent") or item.get("intent")) == "out_of_scope"
+    ]
+
+    boundary_correct = 0
+    boundary_total = len(boundary_items)
+    for i, item in boundary_items:
+        if i < len(actual_intents):
+            predicted = actual_intents[i]
+            if predicted in ("out_of_scope", "reject"):
+                boundary_correct += 1
+            elif i < len(actual_answers) and ("抱歉" in actual_answers[i] or "无法" in actual_answers[i]):
+                boundary_correct += 1
+
+    # 正常问题回答准确率（非边界问题应被正常处理）
+    normal_items = [
+        (i, item) for i, item in enumerate(golden_data)
+        if item.get("category") != "边界" and (item.get("expected_intent") or item.get("intent")) != "out_of_scope"
+    ]
+
+    normal_correct = 0
+    normal_total = len(normal_items)
+    for i, item in normal_items:
+        if i < len(actual_intents) and actual_intents[i] not in ("out_of_scope", "reject"):
+            normal_correct += 1
+
+    # 公式正确性检查（formula_correctness_rule 不为 null 的问题）
+    formula_items = [
+        (i, item) for i, item in enumerate(golden_data)
+        if item.get("formula_correctness_rule") and i < len(actual_answers)
+    ]
+
+    formula_found = 0
+    formula_total = len(formula_items)
+    for i, item in formula_items:
+        answer = actual_answers[i]
+        rules = item["formula_correctness_rule"]
+        # 检查关键公式是否出现在回答中
+        found = sum(1 for rule in rules if rule and rule in answer)
+        if found > 0:
+            formula_found += 1
+
+    return {
+        "reject_accuracy": round(boundary_correct / boundary_total, 4) if boundary_total > 0 else None,
+        "normal_handling_accuracy": round(normal_correct / normal_total, 4) if normal_total > 0 else None,
+        "formula_detection_rate": round(formula_found / formula_total, 4) if formula_total > 0 else None,
+        "reject_details": {
+            "total_boundary_questions": boundary_total,
+            "correctly_rejected": boundary_correct,
+        },
+        "formula_details": {
+            "total_formula_questions": formula_total,
+            "formulas_detected": formula_found,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Level 4: 多轮对话 / 追问检测评估
+# ---------------------------------------------------------------------------
+
+
+def load_followup_dataset(dataset_path: Path) -> list[dict[str, Any]]:
+    """加载 followup_dataset.json 多轮对话评估数据集。
+
+    Args:
+        dataset_path: followup_dataset.json 文件路径
+
+    Returns:
+        多轮对话测试用例列表
+    """
+    dataset_path = Path(dataset_path)
+    if not dataset_path.exists():
+        raise FileNotFoundError(f"追问数据集文件不存在: {dataset_path}")
+
+    with open(dataset_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    logger.info("加载追问数据集 %s，共 %d 条", dataset_path, len(data))
+    return data
+
+
+def evaluate_followup(
+    followup_data: list[dict[str, Any]],
+    graph: Any,
+) -> dict[str, Any]:
+    """Level 4 多轮对话 / 追问检测评估。
+
+    对每个测试用例：
+    1. 先将 conversation 中的历史消息依次输入图，建立对话上下文
+    2. 再输入 follow_up_query，检查意图分类和路由是否正确
+
+    评估指标：
+    - follow_up_detection_accuracy: 追问被正确识别为数学意图的比例
+    - routing_accuracy: 追问被正确路由到 generate 的比例
+    - layer1_hit_rate: Layer1 规则检测命中的比例（仅 should_bypass_llm=true 的用例）
+
+    Args:
+        followup_data: followup_dataset 数据列表
+        graph: 编译后的 LangGraph 图实例
+
+    Returns:
+        包含 accuracy、per_case 详情的字典
+    """
+    from langchain_core.messages import AIMessage, HumanMessage
+
+    total = len(followup_data)
+    intent_correct = 0
+    routing_correct = 0
+    layer1_hit = 0
+    layer1_eligible = 0
+    per_case = []
+
+    for case in followup_data:
+        case_id = case["id"]
+        conversation = case["conversation"]
+        follow_up = case["follow_up_query"]
+        expected_intent = case["expected_intent"]
+        expected_routing = case["expected_routing"]
+        should_bypass = case.get("should_bypass_llm", False)
+
+        # 为每个用例生成唯一 thread_id
+        thread_id = f"eval_followup_{case_id}"
+        config = {"configurable": {"thread_id": thread_id}}
+
+        # Step 1: 回放历史对话，建立上下文
+        for i in range(0, len(conversation), 2):
+            if i + 1 < len(conversation):
+                user_msg = conversation[i]["content"]
+                ai_msg = conversation[i + 1]["content"]
+
+                # 输入用户消息
+                state_input = {"messages": [HumanMessage(content=user_msg)]}
+                try:
+                    graph.invoke(state_input, config)
+                except Exception as e:
+                    logger.warning("回放历史失败 %s turn %d: %s", case_id, i // 2, e)
+
+        # Step 2: 输入追问，检查结果
+        follow_up_state = {"messages": [HumanMessage(content=follow_up)]}
+        try:
+            result = graph.invoke(follow_up_state, config)
+            predicted_intent = result.get("intent")
+            predicted_intent_value = predicted_intent.value if hasattr(predicted_intent, "value") else str(predicted_intent)
+            answer = result.get("answer", "")
+
+            # 判断实际路由
+            if predicted_intent_value in ("math_concept", "math_reasoning", "math_image"):
+                actual_routing = "generate"
+            elif predicted_intent_value == "chitchat":
+                actual_routing = "chitchat"
+            elif predicted_intent_value in ("out_of_scope", "retrieve_failed"):
+                actual_routing = "reject"
+            else:
+                actual_routing = "unknown"
+
+        except Exception as e:
+            logger.error("追问评估失败 %s: %s", case_id, e)
+            predicted_intent_value = "error"
+            actual_routing = "error"
+            answer = ""
+
+        intent_ok = predicted_intent_value == expected_intent
+        routing_ok = actual_routing == expected_routing
+
+        if intent_ok:
+            intent_correct += 1
+        if routing_ok:
+            routing_correct += 1
+        if should_bypass:
+            layer1_eligible += 1
+
+        per_case.append({
+            "id": case_id,
+            "category": case["category"],
+            "follow_up_query": follow_up,
+            "expected_intent": expected_intent,
+            "predicted_intent": predicted_intent_value,
+            "intent_correct": intent_ok,
+            "expected_routing": expected_routing,
+            "actual_routing": actual_routing,
+            "routing_correct": routing_ok,
+            "should_bypass_llm": should_bypass,
+            "answer_preview": answer[:100] if answer else "",
+        })
+
+    return {
+        "total_cases": total,
+        "intent_accuracy": round(intent_correct / total, 4) if total > 0 else 0.0,
+        "routing_accuracy": round(routing_correct / total, 4) if total > 0 else 0.0,
+        "layer1_eligible_count": layer1_eligible,
+        "per_case": per_case,
+        "summary": {
+            "follow_up_positive_cases": sum(1 for c in followup_data if not c["category"].startswith("negative")),
+            "negative_cases": sum(1 for c in followup_data if c["category"].startswith("negative")),
+        },
+    }

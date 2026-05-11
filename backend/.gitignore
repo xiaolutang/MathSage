@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment variables
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data (runtime generated, keep directory structure but ignore contents)
+data/raw/
+data/parsed/
+data/images/
+data/chroma_db/
+data/conversations.db
+
+# OS
+.DS_Store
+Thumbs.db
+.venv/

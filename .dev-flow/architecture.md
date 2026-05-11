@@ -20,8 +20,8 @@ React+Vite+MathJax (前端)
 ## 权威边界
 
 - **LlamaIndex** 拥有数据入库和检索的唯一职责，Agent 不直接操作 Chroma
-- **LangGraph** 拥有对话状态和决策流的唯一职责，API 层不管理状态
-- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。Agent 层以生成器方式输出增量 token，SSE 协议封装（event/data framing、流控制）由 API 层负责
+- **LangGraph** 拥有对话状态和决策流的唯一职责，API 层不管理状态。流式路径（`streaming=True`）因 SqliteSaver 不支持 async 方法而禁用 checkpointer，对话历史由 API 层从 conversations DB 手动注入 AgentState.messages，此为已知架构偏差，非流式路径仍使用 SqliteSaver
+- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。流式场景下，API 层通过 `graph.astream_events()` 消费 LangGraph 事件流，将 `on_chat_model_stream` 映射为 SSE token 事件、`on_chain_end` 映射为 citation/done 事件；非流式终止节点（chitchat/reject）通过 `on_chain_end` 一次性返回完整消息 + done 事件。SSE 协议封装（event/data framing、断连清理）由 API 层负责
 - **config.py** 拥有所有外部配置（API key、模型名、路径）的唯一职责，其他模块通过它读取
 
 ## 不变量
@@ -31,7 +31,7 @@ React+Vite+MathJax (前端)
 - 回答必须包含引用来源（书名+章节+页码），不允许无引用回答（拒答和检索失败提示除外）
 - 超纲/非数学问题必须被意图分类拦截，不允许硬编回答
 - AgentState 中 retrieved_chunks 为瞬态字段，不写入 Checkpointer 持久化存储；对话历史中只存 user/assistant 文本
-- 会话持久化采用双模型设计：SqliteSaver 存原始 Agent 状态（messages），独立的 conversations 表存会话元数据（id/title/created_at/updated_at/message_count）；assistant 消息的 citations 以 JSON 字段存在 messages 表中，供历史消息查询时使用
+- 会话持久化采用双模型设计：SqliteSaver 存原始 Agent 状态（messages，仅非流式路径），独立的 conversations 表存会话元数据（id/title/created_at/updated_at/message_count）；assistant 消息的 citations 以 JSON 字段存在 messages 表中，供历史消息查询时使用。流式路径通过 API 层直接读写 conversations DB 管理状态，SSE `done` 事件保证在 assistant 消息持久化之后发出
 - 检索重试最多 2 次，不允许无限重试
 - 入库数据必须包含完整元数据（book/chapter/section/page/chunk_type）
 

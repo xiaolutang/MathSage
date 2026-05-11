@@ -1,0 +1,138 @@
+[
+  {
+    "id": "mt001",
+    "category": "follow_up_confirmation",
+    "description": "追问确认：用户追问AI答案是否正确",
+    "conversation": [
+      {"role": "user", "content": "给我说说 复习参考题的5个题目"},
+      {"role": "assistant", "content": "# 复习参考题5的5个题目解析\n\n## 1. 终边相同的角集合问题\n**题目**：写出与下列各角终边相同的角..."}
+    ],
+    "follow_up_query": "你确认你的答案都是对的吗?",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt002",
+    "category": "follow_up_explicit_reference",
+    "description": "显式引用前文：用户明确引用'前面'的讨论",
+    "conversation": [
+      {"role": "user", "content": "给我说说 复习参考题的5个题目"},
+      {"role": "assistant", "content": "# 复习参考题5的5个题目解析\n\n## 1. 终边相同的角集合问题..."},
+      {"role": "user", "content": "你确认你的答案都是对的吗?"},
+      {"role": "assistant", "content": "你好！我是高中数学教材 AI 助教，专门回答高中数学相关问题。"}
+    ],
+    "follow_up_query": "我说你确认你前面给我的复习参考题的5个题目 都对吗",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": false,
+    "note": "最近AI是chitchat预设回复，Layer1不触发，但Layer2(LLM+历史)应正确分类"
+  },
+  {
+    "id": "mt003",
+    "category": "follow_up_meta",
+    "description": "元问题：用户问关于对话本身的问题",
+    "conversation": [
+      {"role": "user", "content": "说说三角函数"},
+      {"role": "assistant", "content": "# 三角函数概述\n\n三角函数是..."},
+      {"role": "user", "content": "给我说说 复习参考题的5个题目"},
+      {"role": "assistant", "content": "# 复习参考题5的5个题目解析..."}
+    ],
+    "follow_up_query": "我问了你几个问题?",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt004",
+    "category": "follow_up_continue",
+    "description": "延续请求：用户要求继续或展开",
+    "conversation": [
+      {"role": "user", "content": "什么是导数？"},
+      {"role": "assistant", "content": "# 导数的定义\n\n导数是函数在某一点的瞬时变化率..."}
+    ],
+    "follow_up_query": "你再详细说说",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt005",
+    "category": "follow_up_example",
+    "description": "请求举例：用户要求举例说明",
+    "conversation": [
+      {"role": "user", "content": "等差数列的通项公式是什么？"},
+      {"role": "assistant", "content": "# 等差数列的通项公式\n\n$a_n = a_1 + (n-1)d$..."}
+    ],
+    "follow_up_query": "举个例子",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt006",
+    "category": "follow_up_pronoun",
+    "description": "代词追问：用户用代词指代前文概念",
+    "conversation": [
+      {"role": "user", "content": "什么是函数的单调性？"},
+      {"role": "assistant", "content": "# 函数的单调性\n\n如果对于定义域 I 上某个区间 D 上的任意两个自变量的值..."}
+    ],
+    "follow_up_query": "它是怎么判断的",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt007",
+    "category": "follow_up_previous_answer",
+    "description": "引用前答：用户引用AI之前的回答",
+    "conversation": [
+      {"role": "user", "content": "两角和的余弦公式是什么？"},
+      {"role": "assistant", "content": "# 两角和的余弦公式\n\n$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$..."}
+    ],
+    "follow_up_query": "你之前说的那个公式再解释一下",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt008",
+    "category": "follow_up_supplement",
+    "description": "补充请求：用户要求补充更多信息",
+    "conversation": [
+      {"role": "user", "content": "什么是向量？"},
+      {"role": "assistant", "content": "# 向量的概念\n\n既有大小又有方向的量叫做向量..."}
+    ],
+    "follow_up_query": "补充一下向量的运算",
+    "expected_intent": "math_concept",
+    "expected_routing": "generate",
+    "should_bypass_llm": true
+  },
+  {
+    "id": "mt009",
+    "category": "negative_new_topic_after_math",
+    "description": "负向案例：数学讨论后切换到无关话题",
+    "conversation": [
+      {"role": "user", "content": "什么是函数？"},
+      {"role": "assistant", "content": "# 函数的定义\n\n函数是一种特殊的对应关系..."}
+    ],
+    "follow_up_query": "现在几点了?",
+    "expected_intent": "out_of_scope",
+    "expected_routing": "reject",
+    "should_bypass_llm": false
+  },
+  {
+    "id": "mt010",
+    "category": "negative_greeting_after_math",
+    "description": "负向案例：数学讨论后说问候语（应被is_chitchat在START拦截）",
+    "conversation": [
+      {"role": "user", "content": "什么是函数？"},
+      {"role": "assistant", "content": "# 函数的定义\n\n函数是一种特殊的对应关系..."}
+    ],
+    "follow_up_query": "你好",
+    "expected_intent": "chitchat",
+    "expected_routing": "chitchat",
+    "should_bypass_llm": false,
+    "note": "问候语应被is_chitchat预检在route_after_start阶段拦截，不进入intent_node"
+  }
+]

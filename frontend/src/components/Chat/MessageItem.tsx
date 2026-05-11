@@ -1,0 +1,53 @@
+import type { Citation, Message } from '../../types'
+import { CitationList } from './CitationCard'
+import MathRenderer from '../Math/MathRenderer'
+
+/**
+ * Props for the MessageItem component.
+ *
+ * @param message - The message to render.
+ * @param onViewImage - Optional callback to view the original page/image for a citation.
+ */
+interface MessageItemProps {
+  message: Message
+  onViewImage?: (citation: Citation) => void
+}
+
+/**
+ * MessageItem renders a single chat message with appropriate styling.
+ *
+ * User messages appear right-aligned with blue background.
+ * Assistant messages appear left-aligned with white background, supporting
+ * Markdown rendering and LaTeX math via KaTeX (remark-math + rehype-katex).
+ */
+export function MessageItem({ message, onViewImage }: MessageItemProps) {
+  const isUser = message.role === 'user'
+
+  return (
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
+      <div
+        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+          isUser
+            ? 'bg-blue-600 text-white'
+            : 'bg-white text-gray-800 border border-gray-200 shadow-sm'
+        }`}
+      >
+        {/* Message content */}
+        {isUser ? (
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+            {message.content}
+          </p>
+        ) : (
+          <div className="prose prose-sm max-w-none prose-headings:mt-3 prose-headings:mb-1.5 prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-0">
+            <MathRenderer raw={message.content} />
+          </div>
+        )}
+
+        {/* Citations */}
+        {!isUser && message.citations && message.citations.length > 0 && (
+          <CitationList citations={message.citations} onViewImage={onViewImage} />
+        )}
+      </div>
+    </div>
+  )
+}
