@@ -172,4 +172,30 @@ describe('useChat', () => {
     act(() => { result.current.sendMessage('next question') })
     expect(result.current.messages.length).toBe(4) // 2 from first + 2 from second
   })
+
+  it('sanitizes malformed citation events from SSE', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => { result.current.sendMessage('test') })
+
+    // Simulate citation event with null/primitive/missing-field elements
+    act(() => {
+      capturedOnEvent!({
+        type: 'citation',
+        citations: [
+          null,
+          'invalid string',
+          42,
+          { wrong_field: 'no source_book' },
+          { source_book: '高中数学必修一', chapter: '第一章', page: 10, chunk_type: 'text' },
+        ] as any,
+      })
+    })
+
+    const lastMsg = result.current.messages[result.current.messages.length - 1]
+    expect(lastMsg.role).toBe('assistant')
+    // Only the valid citation should survive
+    expect(lastMsg.citations).toHaveLength(1)
+    expect(lastMsg.citations![0]!.source_book).toBe('高中数学必修一')
+  })
 })

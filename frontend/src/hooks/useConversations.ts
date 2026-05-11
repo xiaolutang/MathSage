@@ -8,7 +8,7 @@ import {
 import { generateId } from '../utils/id'
 
 /** Sanitize raw citations: keep only non-null object items with required fields. */
-function sanitizeCitations(raw: unknown): Citation[] {
+export function sanitizeCitations(raw: unknown): Citation[] {
   if (!Array.isArray(raw)) return []
   return raw.filter(
     (c): c is Citation => c != null && typeof c === 'object' && 'source_book' in c,

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react'
 import type { Message, Citation, SSEEvent } from '../types'
 import { sendChatMessage } from '../services/api'
 import { generateId } from '../utils/id'
+import { sanitizeCitations } from './useConversations'
 
 export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
@@ -84,7 +85,7 @@ export function useChat() {
           requestAnimationFrame(flushContent)
         }
       } else if (event.type === 'citation') {
-        accumulatedCitations = Array.isArray(event.citations) ? event.citations : []
+        accumulatedCitations = sanitizeCitations(event.citations)
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId
