@@ -94,13 +94,15 @@ export function useChat() {
         if ('rewritten_query' in event && event.rewritten_query) {
           setRewrittenQuery(event.rewritten_query)
         }
+        // Use server answer if available (prevents incomplete display from dropped tokens)
+        const finalContent: string = 'answer' in event && event.answer ? event.answer as string : accumulatedContent
         // Ensure final content and citations are set
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === assistantId
               ? {
                   ...msg,
-                  content: accumulatedContent,
+                  content: finalContent,
                   citations: accumulatedCitations.length > 0 ? accumulatedCitations : msg.citations,
                 }
               : msg,

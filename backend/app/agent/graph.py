@@ -38,7 +38,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.agent.nodes.assess import assess_node, route_after_assess
 from app.agent.nodes.chitchat import chitchat_node, is_chitchat
-from app.agent.nodes.generate import generate_node, reject_node
+from app.agent.nodes.generate import generate_node, generate_node_stream, reject_node
 from app.agent.nodes.intent import intent_node, is_follow_up, route_after_intent
 from app.agent.nodes.retrieve import retrieve_node
 from app.agent.nodes.rewrite import rewrite_node
@@ -125,6 +125,8 @@ def route_after_retrieve(state: dict) -> str:
 
 def build_graph(
     checkpoint_path: Optional[str] = None,
+    *,
+    streaming: bool = False,
 ) -> "CompiledStateGraph":
     """组装 LangGraph StateGraph 并返回编译后的图。
 
@@ -132,19 +134,22 @@ def build_graph(
         checkpoint_path: SQLite 数据库文件路径。
             - 提供路径时启用 SqliteSaver checkpointer，支持对话持久化。
             - 为 None 时不启用 checkpointer。
+        streaming: 是否启用流式 generate 节点。
+            - False（默认）: 使用同步 generate_node，兼容 invoke() 调用。
+            - True: 使用异步 generate_node_stream，配合 astream_events() 真流式。
 
     Returns:
-        编译后的 CompiledStateGraph 实例，可直接调用 invoke() / stream()。
+        编译后的 CompiledStateGraph 实例，可直接调用 invoke() / stream() / astream_events()。
     """
     # 创建 StateGraph
     graph = StateGraph(AgentState)
 
-    # 添加节点
+    # 添加节点（streaming 参数控制 generate 节点的同步/异步版本）
     graph.add_node("rewrite", rewrite_node)
     graph.add_node("retrieve", retrieve_node)
     graph.add_node("assess", assess_node)
     graph.add_node("intent", intent_node)
-    graph.add_node("generate", generate_node)
+    graph.add_node("generate", generate_node_stream if streaming else generate_node)
     graph.add_node("chitchat", chitchat_node)
     graph.add_node("reject", reject_node)
 
@@ -201,7 +206,8 @@ def build_graph(
 
     # 配置 checkpointer
     checkpointer = None
-    if checkpoint_path is not None:
+    if not streaming and checkpoint_path is not None:
+        # 仅同步路径使用 SqliteSaver（其 async 方法未实现，不兼容 streaming 节点）
         conn = sqlite3.connect(checkpoint_path, check_same_thread=False)
         checkpointer = SqliteSaver(conn)
         atexit.register(conn.close)

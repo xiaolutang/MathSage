@@ -117,6 +117,7 @@ def _get_or_create_conn() -> sqlite3.Connection:
 
     # check_same_thread=False: 允许 atexit 线程安全关闭所有连接
     conn = sqlite3.connect(db_path, check_same_thread=False)
+    conn.execute("PRAGMA foreign_keys=ON")
     _local.conn = conn
     _local.conn_db_path = db_path
     with _all_conns_lock:
@@ -294,7 +295,7 @@ def finalize_assistant_message(
     content: str,
     citations: Optional[list] = None,
 ) -> None:
-    """回填 assistant 占位消息内容。
+    """回填 assistant 占位消息内容（宽松模式，失败时仅日志警告）。
 
     注意：不递增 message_count（已在创建占位消息时递增过），
     也不重复更新 updated_at（占位消息创建时已更新）。
@@ -316,6 +317,74 @@ def finalize_assistant_message(
                 conn.rollback()
             except Exception:
                 pass
+
+
+# ---------------------------------------------------------------------------
+# 严格模式 DB 操作（供 SSE 持久化路径使用，失败时抛出异常）
+# ---------------------------------------------------------------------------
+
+
+def save_message_strict(
+    conversation_id: str,
+    role: str,
+    content: str,
+    citations: Optional[list] = None,
+) -> None:
+    """写入消息（严格模式，失败时抛出异常）。
+
+    供 SSE 持久化路径使用，确保写入失败可被调用方感知。
+    其他场景应使用 save_message（宽松模式，失败仅日志）。
+    """
+    conn = None
+    try:
+        with get_connection() as conn:
+            citations_json = json.dumps(citations) if citations else None
+            with _write_lock:
+                _insert_message_and_touch_conversation(
+                    conn, conversation_id, role, content, citations_json, bump_count=True,
+                )
+    except Exception:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        raise
+
+
+def finalize_assistant_message_strict(
+    conversation_id: str,
+    message_id: int,
+    content: str,
+    citations: Optional[list] = None,
+) -> None:
+    """回填 assistant 占位消息（严格模式，失败时抛出异常）。
+
+    供 SSE 持久化路径使用，确保写入失败可被调用方感知。
+    清理路径应使用 finalize_assistant_message（宽松模式，失败仅日志）。
+    """
+    conn = None
+    try:
+        with get_connection() as conn:
+            citations_json = json.dumps(citations) if citations else None
+            with _write_lock:
+                cursor = conn.execute(
+                    "UPDATE messages SET content = ?, citations = ? WHERE id = ? AND conversation_id = ?",
+                    (content, citations_json, message_id, conversation_id),
+                )
+                if cursor.rowcount == 0:
+                    raise RuntimeError(
+                        f"No message found with id={message_id} "
+                        f"for conversation {conversation_id}"
+                    )
+                conn.commit()
+    except Exception:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        raise
 
 
 # ---------------------------------------------------------------------------

@@ -3,12 +3,18 @@ Agent LLM 调用工具模块。
 
 提供带重试 + 指数退避的 LLM 调用封装，供所有 Agent 节点复用。
 统一处理 429 限流、网络超时等瞬时错误。
+
+同步接口：call_llm(prompt) — 被所有非流式节点（rewrite/intent/assess）使用。
+异步流式接口：async_call_llm_stream(messages) — 被 generate_node_stream 使用，
+  通过 graph.astream_events() 向 SSE 层推送 token 事件。
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
+from collections.abc import AsyncGenerator
 
 from openai import APIConnectionError, APIError, APIStatusError, OpenAI
 
@@ -120,3 +126,51 @@ def check_llm_reachable(*, timeout: float = 5.0) -> bool:
         return bool(response.choices)
     except Exception:
         return False
+
+
+# ---------------------------------------------------------------------------
+# 异步流式调用（基于 langchain_openai.ChatOpenAI）
+#
+# 注意：与同步路径（直接使用 OpenAI SDK）不同，流式路径必须使用 ChatOpenAI，
+# 因为 LangGraph 的 astream_events 只能捕获 LangChain runnable 的调用，
+# 原始 AsyncOpenAI.astream() 不会产生 on_chat_model_stream 事件。
+# 两条路径共享相同的 newapi base_url/api_key/model 配置。
+# ---------------------------------------------------------------------------
+
+
+async def async_call_llm_stream(
+    messages: list,
+    *,
+    temperature: float = 0.7,
+    max_tokens: int = 4096,
+) -> AsyncGenerator[str, None]:
+    """异步流式 LLM 调用，yield 每个 token 文本。
+
+    使用 langchain_openai.ChatOpenAI.astream() 流式调用 LLM。
+    ChatOpenAI 是 LangChain runnable，LangGraph 的 astream_events 会自动
+    捕获其流式调用，以 on_chat_model_stream 事件形式暴露给 API 层。
+    内置 max_retries 处理 429/5xx/网络错误。
+
+    Args:
+        messages: LangChain 消息列表，如 [HumanMessage(content="...")]。
+        temperature: 采样温度。
+        max_tokens: 最大输出 token 数。
+
+    Yields:
+        LLM 输出的每个 token 文本片段。
+    """
+    from langchain_openai import ChatOpenAI
+
+    llm = ChatOpenAI(
+        model=settings.LLM_MODEL,
+        api_key=settings.NEWAPI_API_KEY,
+        base_url=settings.NEWAPI_BASE_URL,
+        streaming=True,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        max_retries=_MAX_RETRIES,
+    )
+
+    async for chunk in llm.astream(messages):
+        if chunk.content:
+            yield chunk.content

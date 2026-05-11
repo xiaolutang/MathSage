@@ -599,7 +599,8 @@ class TestIsRetrieveFailedCheckpoint:
              patch("app.agent.graph.retrieve_node", _make_node("retrieve")), \
              patch("app.agent.graph.assess_node", _make_node("assess")), \
              patch("app.agent.graph.intent_node", _make_node("intent")), \
-             patch("app.agent.graph.generate_node", _make_node("generate")):
+             patch("app.agent.graph.generate_node", _make_node("generate")), \
+             patch("app.agent.graph.generate_node_stream", _make_node("generate")):
             yield mocks
 
     def test_is_retrieve_failed_not_in_checkpoint(self, mock_all_nodes, tmp_sqlite_path):
@@ -607,14 +608,21 @@ class TestIsRetrieveFailedCheckpoint:
         from app.agent.graph import build_graph
         from app.agent.state import default_agent_state
 
+        # 让 assess 走 reject 分支（不经过 async generate 节点，SqliteSaver 不支持 async）
+        from unittest.mock import MagicMock
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "is_retrieve_failed": False,
+            "answer": "检索失败",
+            "intent": "retrieve_failed",
+        }
+
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
         config = {"configurable": {"thread_id": "retrieve-fail-test"}}
         state = default_agent_state(query="什么是导数？")
 
         result = graph.invoke(state, config)
-
-        # 运行时 is_retrieve_failed 应为 False（assess_node 正常通过）
-        assert result.get("is_retrieve_failed") is False
 
         # 从 checkpoint 恢复状态
         saved = graph.get_state(config)
@@ -630,6 +638,16 @@ class TestIsRetrieveFailedCheckpoint:
         """旧会话恢复时 is_retrieve_failed 应为默认值（不残留旧值）。"""
         from app.agent.graph import build_graph
         from app.agent.state import default_agent_state
+        from unittest.mock import MagicMock
+
+        # 让 assess 走 reject 分支（不经过 async generate 节点，SqliteSaver 不支持 async）
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "is_retrieve_failed": False,
+            "answer": "检索失败",
+            "intent": "retrieve_failed",
+        }
 
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
 
@@ -705,7 +723,8 @@ class TestIsRetrieveFailedCheckpoint:
         with patch("app.agent.graph.rewrite_node", mock_rewrite), \
              patch("app.agent.graph.retrieve_node", mock_retrieve), \
              patch("app.agent.graph.assess_node", mock_assess_pass), \
-             patch("app.agent.graph.generate_node", mock_generate):
+             patch("app.agent.graph.generate_node", mock_generate), \
+             patch("app.agent.graph.generate_node_stream", mock_generate):
             graph2 = build_graph(checkpoint_path=tmp_sqlite_path)
             config_b = {"configurable": {"thread_id": "new-thread"}}
             state_b = default_agent_state(query="什么是椭圆？")

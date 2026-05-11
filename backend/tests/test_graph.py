@@ -7,16 +7,22 @@ LangGraph StateGraph 组装测试模块。
   3. 重试计数不超过 MAX_RETRY_COUNT
   4. checkpoint 持久化和恢复
   5. 完整流程端到端执行
+
+注意：由于 B040 将 generate 节点改为 async（generate_node_stream），
+build_graph(streaming=True) 使用流式版本，默认使用同步 generate_node。
+  涉及 graph 调用的测试使用 ainvoke/ainvoke 异步 API。
 """
 
 from __future__ import annotations
 
+import asyncio
 import os
 import sqlite3
 import tempfile
 from unittest import mock
 
 import pytest
+import pytest_asyncio
 
 from app.agent.graph import build_graph
 from app.agent.state import AgentState, IntentEnum, default_agent_state
@@ -41,6 +47,7 @@ def mock_all_nodes():
         mock.patch("app.agent.graph.assess_node") as assess,
         mock.patch("app.agent.graph.intent_node") as intent,
         mock.patch("app.agent.graph.generate_node") as generate,
+        mock.patch("app.agent.graph.generate_node_stream") as generate_stream,
         mock.patch("app.agent.graph.chitchat_node") as chitchat,
         mock.patch("app.agent.graph.reject_node") as reject,
     ):
@@ -163,7 +170,8 @@ class TestGraphStructure:
 class TestAssessRouting:
     """测试 assess 节点后的条件路由（proceed/retry/fail）。"""
 
-    def test_proceed_route(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_proceed_route(self, mock_all_nodes):
         """assess 评分达标时，应走 proceed → intent 路径。"""
         mock_all_nodes["assess"].return_value = {
             "should_retry": False,
@@ -172,7 +180,7 @@ class TestAssessRouting:
 
         graph = build_graph()
         state = default_agent_state("什么是函数？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # intent 应被调用（走 proceed → intent 路径）
         mock_all_nodes["intent"].assert_called_once()
@@ -181,7 +189,8 @@ class TestAssessRouting:
         # reject 不应被调用
         mock_all_nodes["reject"].assert_not_called()
 
-    def test_retry_route(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_retry_route(self, mock_all_nodes):
         """assess 评分不达标时，应走 retry → rewrite 路径。"""
         call_count = {"assess": 0}
 
@@ -205,14 +214,15 @@ class TestAssessRouting:
 
         graph = build_graph()
         state = default_agent_state("什么是函数？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # rewrite 应被调用至少 2 次（初始 + 1 次重试）
         assert mock_all_nodes["rewrite"].call_count >= 2
         # 最终应走到 generate
         mock_all_nodes["generate"].assert_called_once()
 
-    def test_fail_route(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_fail_route(self, mock_all_nodes):
         """assess 重试耗尽时，应走 fail → reject 路径。"""
         mock_all_nodes["assess"].return_value = {
             "should_retry": False,
@@ -223,7 +233,7 @@ class TestAssessRouting:
 
         graph = build_graph()
         state = default_agent_state("什么是函数？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # 不应走到 intent 或 generate
         mock_all_nodes["intent"].assert_not_called()
@@ -233,7 +243,8 @@ class TestAssessRouting:
 class TestIntentRouting:
     """测试 intent 节点后的条件路由（generate/reject）。"""
 
-    def test_generate_route_for_math_concept(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_generate_route_for_math_concept(self, mock_all_nodes):
         """math_concept 意图应走 generate 路径。"""
         mock_all_nodes["intent"].return_value = {
             "intent": IntentEnum.MATH_CONCEPT,
@@ -242,12 +253,13 @@ class TestIntentRouting:
 
         graph = build_graph()
         state = default_agent_state("什么是函数？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         mock_all_nodes["generate"].assert_called_once()
         mock_all_nodes["reject"].assert_not_called()
 
-    def test_generate_route_for_math_reasoning(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_generate_route_for_math_reasoning(self, mock_all_nodes):
         """math_reasoning 意图应走 generate 路径。"""
         mock_all_nodes["intent"].return_value = {
             "intent": IntentEnum.MATH_REASONING,
@@ -256,12 +268,13 @@ class TestIntentRouting:
 
         graph = build_graph()
         state = default_agent_state("请证明勾股定理")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         mock_all_nodes["generate"].assert_called_once()
         mock_all_nodes["reject"].assert_not_called()
 
-    def test_generate_route_for_math_image(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_generate_route_for_math_image(self, mock_all_nodes):
         """math_image 意图应走 generate 路径。"""
         mock_all_nodes["intent"].return_value = {
             "intent": IntentEnum.MATH_IMAGE,
@@ -270,12 +283,13 @@ class TestIntentRouting:
 
         graph = build_graph()
         state = default_agent_state("画一个二次函数图像")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         mock_all_nodes["generate"].assert_called_once()
         mock_all_nodes["reject"].assert_not_called()
 
-    def test_reject_route_for_out_of_scope(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_reject_route_for_out_of_scope(self, mock_all_nodes):
         """out_of_scope 意图应走 reject 路径。"""
         mock_all_nodes["intent"].return_value = {
             "intent": IntentEnum.OUT_OF_SCOPE,
@@ -284,7 +298,7 @@ class TestIntentRouting:
 
         graph = build_graph()
         state = default_agent_state("今天天气怎么样？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         mock_all_nodes["reject"].assert_called_once()
         mock_all_nodes["generate"].assert_not_called()
@@ -298,7 +312,8 @@ class TestIntentRouting:
 class TestRetryMechanism:
     """测试检索重试不超过 MAX_RETRY_COUNT 次。"""
 
-    def test_retry_count_limited(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_retry_count_limited(self, mock_all_nodes):
         """重试次数不应超过 MAX_RETRY_COUNT=2。"""
         assess_calls = {"count": 0}
 
@@ -326,7 +341,7 @@ class TestRetryMechanism:
 
         graph = build_graph()
         state = default_agent_state("测试重试限制")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # assess 被调用 3 次（初始 1 次 + 2 次重试后 assess）
         assert assess_calls["count"] == 3
@@ -335,7 +350,8 @@ class TestRetryMechanism:
         # 最终不应走到 generate（因为最终 assess 返回 fail）
         mock_all_nodes["generate"].assert_not_called()
 
-    def test_retry_stops_on_success(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_retry_stops_on_success(self, mock_all_nodes):
         """重试成功后应停止重试，继续走 generate。"""
         assess_calls = {"count": 0}
 
@@ -361,7 +377,7 @@ class TestRetryMechanism:
 
         graph = build_graph()
         state = default_agent_state("测试重试成功")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # assess 被调用 2 次
         assert assess_calls["count"] == 2
@@ -375,15 +391,24 @@ class TestRetryMechanism:
 
 
 class TestCheckpointPersistence:
-    """测试 SqliteSaver checkpoint 持久化和恢复。"""
+    """测试 SqliteSaver checkpoint 持久化和恢复。
+
+    注意：由于 generate 节点为 async，SqliteSaver 不支持 async 方法。
+    checkpoint 测试走 reject 分支以使用同步 invoke。
+    """
 
     def test_checkpoint_saves_state(self, mock_all_nodes, tmp_sqlite_path):
         """图执行完成后应能从 checkpoint 恢复状态。"""
-        from langgraph.checkpoint.sqlite import SqliteSaver
+        # 让图走 reject 分支（不经过 async generate 节点）
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "answer": "检索失败。",
+            "intent": "retrieve_failed",
+        }
 
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
 
-        # 使用固定 thread_id 以便后续恢复
         config = {"configurable": {"thread_id": "test-thread-1"}}
         state = default_agent_state("checkpoint test")
 
@@ -399,7 +424,13 @@ class TestCheckpointPersistence:
 
     def test_different_threads_isolated(self, mock_all_nodes, tmp_sqlite_path):
         """不同 thread_id 的 checkpoint 应互相隔离。"""
-        from langgraph.checkpoint.sqlite import SqliteSaver
+        # 让图走 reject 分支
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "answer": "检索失败。",
+            "intent": "retrieve_failed",
+        }
 
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
 
@@ -419,12 +450,13 @@ class TestCheckpointPersistence:
         assert saved1.values["original_query"] == "thread 1 query"
         assert saved2.values["original_query"] == "thread 2 query"
 
-    def test_no_checkpoint_when_path_is_none(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_no_checkpoint_when_path_is_none(self, mock_all_nodes):
         """不提供 checkpoint_path 时，图应正常执行（无持久化）。"""
         graph = build_graph(checkpoint_path=None)
 
         state = default_agent_state("no checkpoint test")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         assert result is not None
         # 不应支持 get_state
@@ -440,11 +472,12 @@ class TestCheckpointPersistence:
 class TestEndToEnd:
     """测试完整流程端到端执行。"""
 
-    def test_full_flow_with_mock(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_full_flow_with_mock(self, mock_all_nodes):
         """Mock 所有节点，验证完整流程 execute。"""
         graph = build_graph()
         state = default_agent_query("什么是二次函数？")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         assert result is not None
         # 验证各节点按顺序被调用
@@ -454,7 +487,8 @@ class TestEndToEnd:
         mock_all_nodes["intent"].assert_called()
         mock_all_nodes["generate"].assert_called()
 
-    def test_full_flow_out_of_scope(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_full_flow_out_of_scope(self, mock_all_nodes):
         """out_of_scope 完整流程测试。"""
         mock_all_nodes["intent"].return_value = {
             "intent": IntentEnum.OUT_OF_SCOPE,
@@ -463,13 +497,14 @@ class TestEndToEnd:
 
         graph = build_graph()
         state = default_agent_query("今天吃什么")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         assert result is not None
         mock_all_nodes["reject"].assert_called_once()
         mock_all_nodes["generate"].assert_not_called()
 
-    def test_full_flow_with_retry_and_success(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_full_flow_with_retry_and_success(self, mock_all_nodes):
         """带重试但最终成功的完整流程。"""
         assess_calls = {"count": 0}
 
@@ -492,7 +527,7 @@ class TestEndToEnd:
 
         graph = build_graph()
         state = default_agent_query("函数的定义")
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         assert result is not None
         assert assess_calls["count"] == 2
@@ -618,7 +653,8 @@ class TestFollowUpCache:
         assert result["intent"] == IntentEnum.MATH_CONCEPT
         mock_llm.assert_not_called()
 
-    def test_cache_flows_through_graph(self, mock_all_nodes):
+    @pytest.mark.asyncio
+    async def test_cache_flows_through_graph(self, mock_all_nodes):
         """图执行中 is_follow_up 缓存应从 rewrite 流向 intent_node。"""
         from langchain_core.messages import AIMessage
 
@@ -636,7 +672,7 @@ class TestFollowUpCache:
             HumanMessage(content="你确认你的答案都是对的吗?"),
         ]
 
-        result = graph.invoke(state)
+        result = await graph.ainvoke(state)
 
         # intent 应被调用（追问路径绕过 assess 直接到 intent）
         mock_all_nodes["intent"].assert_called_once()
@@ -645,6 +681,14 @@ class TestFollowUpCache:
 
     def test_is_follow_up_not_in_checkpoint(self, mock_all_nodes, tmp_sqlite_path):
         """is_follow_up 不应出现在 SqliteSaver 持久化状态中（transient 标记验证）。"""
+        # 走 reject 分支（不经过 async generate 节点）
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "answer": "检索失败。",
+            "intent": "retrieve_failed",
+        }
+
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
 
         config = {"configurable": {"thread_id": "cache-test-1"}}
@@ -660,10 +704,6 @@ class TestFollowUpCache:
         saved_values = saved_state.values
 
         # is_follow_up 是 transient 字段，SqliteSaver 不应持久化
-        # LangGraph 的 transient 字段在 checkpoint 恢复时为默认值（None）
-        # 注意：由于 SqliteSaver 实现，transient 字段可能被保存也可能不保存
-        # 这里验证的关键是：恢复后的 is_follow_up 不会残留旧值
-        # （如果是 None 或不存在，说明 transient 标记生效）
         cached = saved_values.get("is_follow_up")
         assert cached is None or cached is False, (
             f"is_follow_up 应为 transient，恢复后不应残留旧值，实际为: {cached}"
@@ -671,6 +711,14 @@ class TestFollowUpCache:
 
     def test_old_session_restores_is_follow_up_as_none(self, mock_all_nodes, tmp_sqlite_path):
         """旧会话恢复时 is_follow_up 应为 None（不残留旧值）。"""
+        # 走 reject 分支（不经过 async generate 节点）
+        mock_all_nodes["assess"].return_value = {
+            "should_retry": False,
+            "retry_count": 2,
+            "answer": "检索失败。",
+            "intent": "retrieve_failed",
+        }
+
         graph = build_graph(checkpoint_path=tmp_sqlite_path)
 
         config1 = {"configurable": {"thread_id": "old-session"}}
@@ -689,4 +737,3 @@ class TestFollowUpCache:
         assert cached is None or cached is False, (
             f"旧会话恢复后 is_follow_up 不应残留旧值，实际为: {cached}"
         )
-

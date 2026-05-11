@@ -30,6 +30,12 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 
+class _MockAIMessageChunk:
+    """模拟 LangChain AIMessageChunk 对象（供 astream_events mock 使用）。"""
+    def __init__(self, content: str):
+        self.content = content
+
+
 # ---------------------------------------------------------------------------
 # Helper: 创建测试 app 和 mock 环境
 # ---------------------------------------------------------------------------
@@ -434,14 +440,28 @@ class TestWriteReadSync:
         db_path = _create_test_db(tmp_path)
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 0)
 
-        # Mock graph and generate_stream
+        # Mock graph with astream_events（generate 分支）
+        async def _mock_events():
+            yield {
+                "event": "on_chat_model_stream",
+                "name": "ChatOpenAI",
+                "data": {"chunk": _MockAIMessageChunk("函数是一种映射关系。")},
+                "tags": [], "metadata": {}, "run_id": "mock-run-id",
+            }
+            yield {
+                "event": "on_chain_end",
+                "name": "generate",
+                "data": {"output": {
+                    "messages": [],
+                    "answer": "函数是一种映射关系。",
+                    "citations": [],
+                    "rewritten_query": "函数的定义",
+                }},
+                "tags": [], "metadata": {}, "run_id": "mock-run-id",
+            }
+
         mock_graph = mock.MagicMock()
-        mock_graph.invoke.return_value = {
-            "messages": [],
-            "answer": "函数是一种映射关系。",
-            "citations": [],
-            "rewritten_query": "函数的定义",
-        }
+        mock_graph.astream_events.return_value = _mock_events()
 
         import app.api.routes.chat as chat_mod
         original = chat_mod._compiled_graph
@@ -477,13 +497,34 @@ class TestWriteReadSync:
         db_path = _create_test_db(tmp_path)
         _insert_conversation(db_path, "conv-1", "测试", "2024-01-01T00:00:00", "2024-01-01T10:00:00", 0)
 
+        # 构建 generate 分支的 astream_events 事件序列
+        async def _mock_events():
+            # token 事件
+            yield {
+                "event": "on_chat_model_stream",
+                "name": "ChatOpenAI",
+                "data": {"chunk": _MockAIMessageChunk("函数是一种映射关系。")},
+                "tags": [],
+                "metadata": {},
+                "run_id": "mock-run-id",
+            }
+            # on_chain_end: generate 节点完成
+            yield {
+                "event": "on_chain_end",
+                "name": "generate",
+                "data": {"output": {
+                    "messages": [],
+                    "answer": "函数是一种映射关系。",
+                    "citations": [{"source_book": "test", "page": 1}],
+                    "rewritten_query": "函数的定义",
+                }},
+                "tags": [],
+                "metadata": {},
+                "run_id": "mock-run-id",
+            }
+
         mock_graph = mock.MagicMock()
-        mock_graph.invoke.return_value = {
-            "messages": [],
-            "answer": "函数是一种映射关系。",
-            "citations": [{"source_book": "test", "page": 1}],
-            "rewritten_query": "函数的定义",
-        }
+        mock_graph.astream_events.return_value = _mock_events()
 
         import app.api.routes.chat as chat_mod
         original = chat_mod._compiled_graph

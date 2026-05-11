@@ -1,10 +1,16 @@
 """
 Generate 节点和 Reject 节点模块。
 
-generate_node:
+generate_node（同步，非流式 fallback）:
   使用 LLM 基于检索到的上下文和对话历史生成回答。
   4 通道 prompt: System Prompt / Retrieved Context / Conversation History / Current Query
   输出更新 AgentState 的 messages（追加 AI 回复）、answer、citations 字段。
+
+generate_node_stream（异步，流式，B040 新增）:
+  异步版本 generate 节点，使用 async_call_llm_stream 流式调用 LLM。
+  LangGraph 的 astream_events 会捕获内部的 LLM 流式调用，
+  以 on_chat_model_stream 事件形式暴露给 API 层的 SSE 生成器。
+  节点函数本身收集完整 answer 后构建返回状态。
 
 reject_node:
   处理 out_of_scope 意图，返回固定的拒绝消息，不调用 LLM。
@@ -145,6 +151,25 @@ def _build_prompt(state: dict[str, Any]) -> tuple[str, list]:
     return prompt, chunks
 
 
+def _build_messages(state: dict[str, Any]) -> tuple[list, list]:
+    """从 AgentState 组装 LangChain messages 列表（供流式调用使用）。
+
+    与 _build_prompt 逻辑相同，但输出格式为 LangChain BaseMessage 列表，
+    以支持 async_call_llm_stream（基于 ChatOpenAI）的输入格式。
+
+    Args:
+        state: AgentState 字典。
+
+    Returns:
+        (messages 列表, retrieved_chunks 列表) 元组。
+    """
+    from langchain_core.messages import HumanMessage
+
+    prompt_text, chunks = _build_prompt(state)
+    messages = [HumanMessage(content=prompt_text)]
+    return messages, chunks
+
+
 def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     """答案生成节点。
 
@@ -172,6 +197,50 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     except Exception as e:
         logger.error("LLM 调用失败: %s", e)
         answer = _ERROR_FALLBACK_ANSWER
+
+    # 提取引用信息
+    citations = _extract_citations(chunks)
+
+    # 构建输出
+    ai_message = AIMessage(content=answer)
+
+    return {
+        "messages": [ai_message],
+        "answer": answer,
+        "citations": citations,
+    }
+
+
+async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
+    """异步流式答案生成节点（B040）。
+
+    使用共享的 async_call_llm_stream 流式调用 LLM。
+    async_call_llm_stream 基于 ChatOpenAI.astream()，
+    LangGraph 的 astream_events 会自动捕获其流式调用，
+    以 on_chat_model_stream 事件暴露给 SSE 层。
+
+    Args:
+        state: AgentState 字典，包含 messages、retrieved_chunks、original_query 等字段。
+
+    Returns:
+        更新后的状态字典，包含 messages（追加 AI 回复）、answer、citations 字段。
+    """
+    from app.agent.llm import async_call_llm_stream
+
+    messages, chunks = _build_messages(state)
+
+    try:
+        answer_parts: list[str] = []
+        async for token in async_call_llm_stream(messages):
+            answer_parts.append(token)
+
+        answer = "".join(answer_parts)
+        if not answer:
+            answer = _EMPTY_RESPONSE_ANSWER
+
+    except Exception as e:
+        logger.error("LLM 流式调用失败: %s", e)
+        raise
 
     # 提取引用信息
     citations = _extract_citations(chunks)
