@@ -115,11 +115,25 @@ export function useUrlConversationLoader({
   // --- Effect 2: Reconcile after stop generation ---
   // When user stops generation, backend continues and persists the reply.
   // Poll current conversation until the persisted reply appears.
+  // Must NOT use needsAssistantRestore() for the success check because
+  // if the backend hasn't written any rows yet, the server returns [] and
+  // needsAssistantRestore([]) returns false, which would prematurely stop polling.
+  // Instead, we track the message count at stop time and consider reconcile
+  // done only when the server has more messages AND the last assistant message
+  // has non-empty content.
   useEffect(() => {
     if (!needsReconcile || !conversationId) return
 
     let cancelled = false
     setIsRestoringReply(true)
+    // Snapshot: message count at the moment stop was pressed
+    const localCount = messages.length
+
+    const isReplyPersisted = (serverMsgs: Message[]): boolean => {
+      if (serverMsgs.length <= localCount) return false
+      const last = serverMsgs[serverMsgs.length - 1]
+      return last.role === 'assistant' && last.content.trim().length > 0
+    }
 
     const pollForReply = async () => {
       const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
@@ -133,8 +147,7 @@ export function useUrlConversationLoader({
           const serverMessages = resp.messages.map(toMessage)
           if (cancelled) return
 
-          // Check if assistant reply is now persisted (non-empty last assistant message)
-          if (!needsAssistantRestore(serverMessages)) {
+          if (isReplyPersisted(serverMessages)) {
             loadConversation(conversationId, serverMessages)
             setIsRestoringReply(false)
             return

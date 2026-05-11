@@ -1050,6 +1050,8 @@ class TestInitConversationStrict:
                 )
                 assert response.status_code == 500
                 assert "会话初始化失败" in response.text
+                # Verify astream_events was never called (SSE never started)
+                mock_graph.astream_events.assert_not_called()
         finally:
             _restore_graph(original, db_patches)
 
