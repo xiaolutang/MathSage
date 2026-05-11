@@ -156,4 +156,20 @@ describe('useChat', () => {
     // Messages should NOT have grown (send was rejected)
     expect(result.current.messages.length).toBe(2)
   })
+
+  it('clearReconcile clears needsReconcile allowing sendMessage again', () => {
+    const { result } = renderHook(() => useChat())
+
+    act(() => { result.current.sendMessage('test') })
+    act(() => { result.current.stopGeneration() })
+    expect(result.current.needsReconcile).toBe(true)
+
+    // clearReconcile simulates reconcile timeout → user can continue
+    act(() => { result.current.clearReconcile() })
+    expect(result.current.needsReconcile).toBe(false)
+
+    // sendMessage should now work
+    act(() => { result.current.sendMessage('next question') })
+    expect(result.current.messages.length).toBe(4) // 2 from first + 2 from second
+  })
 })

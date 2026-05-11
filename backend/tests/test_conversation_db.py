@@ -282,8 +282,115 @@ class TestConnectionPool:
 
 
 # ---------------------------------------------------------------------------
-# Finding 1: 连接上限保护测试
+# Finding 1: 空 conversation 回滚回归测试
 # ---------------------------------------------------------------------------
+
+
+class TestEmptyConversationRollback:
+    """_rollback_empty_conversation 只删除无消息的孤立 conversation 行。"""
+
+    def test_removes_conversation_with_no_messages(self, tmp_path):
+        """无消息的 conversation 行被删除。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-orphan", "孤立会话")
+
+            # 确认 conversation 行存在
+            with get_connection() as conn:
+                row = conn.execute("SELECT id FROM conversations WHERE id = 'conv-orphan'").fetchone()
+                assert row is not None
+
+            # 调用回滚（通过 chat_mod 的函数）
+            from app.api.routes import chat as chat_mod
+            chat_mod._rollback_empty_conversation("conv-orphan")
+
+            # conversation 行应被删除
+            with get_connection() as conn:
+                row = conn.execute("SELECT id FROM conversations WHERE id = 'conv-orphan'").fetchone()
+                assert row is None, "空 conversation 应被回滚删除"
+
+    def test_keeps_conversation_with_messages(self, tmp_path):
+        """有消息的 conversation 行不被删除。"""
+        db_path = str(tmp_path / "conversations.db")
+        _reset_db_module(db_path)
+
+        with mock.patch("app.api.db.get_db_path", return_value=db_path):
+            ensure_conversations_db()
+            init_conversation("conv-with-msg", "正常会话")
+            save_message("conv-with-msg", "user", "test message")
+
+            from app.api.routes import chat as chat_mod
+            chat_mod._rollback_empty_conversation("conv-with-msg")
+
+            # conversation 行不应被删除
+            with get_connection() as conn:
+                row = conn.execute("SELECT id FROM conversations WHERE id = 'conv-with-msg'").fetchone()
+                assert row is not None, "有消息的 conversation 不应被删除"
+
+
+# ---------------------------------------------------------------------------
+# Finding 1b: checkpoint 清理回归测试
+# ---------------------------------------------------------------------------
+
+
+class TestCheckpointCleanup:
+    """cleanup_checkpoints 清理 checkpoints 和 writes 两张表。"""
+
+    def test_cleans_checkpoints_and_writes(self, tmp_path):
+        """清理指定 thread_id 的 checkpoints 和 writes 数据。"""
+        from app.agent.graph import cleanup_checkpoints
+
+        db_path = str(tmp_path / "checkpoints.db")
+        conn = sqlite3.connect(db_path)
+        conn.executescript("""
+            CREATE TABLE checkpoints (
+                thread_id TEXT NOT NULL,
+                checkpoint_ns TEXT NOT NULL DEFAULT '',
+                checkpoint_id TEXT NOT NULL,
+                parent_checkpoint_id TEXT,
+                type TEXT,
+                checkpoint BLOB,
+                metadata BLOB,
+                PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id)
+            );
+            CREATE TABLE writes (
+                thread_id TEXT NOT NULL,
+                checkpoint_ns TEXT NOT NULL DEFAULT '',
+                checkpoint_id TEXT NOT NULL,
+                task_id TEXT NOT NULL,
+                idx INTEGER NOT NULL,
+                channel TEXT NOT NULL,
+                type TEXT,
+                value BLOB,
+                PRIMARY KEY (thread_id, checkpoint_ns, checkpoint_id, task_id, idx)
+            );
+        """)
+        # 插入测试数据
+        conn.execute("INSERT INTO checkpoints VALUES ('conv-1', '', 'cp-1', NULL, NULL, NULL, NULL)")
+        conn.execute("INSERT INTO checkpoints VALUES ('conv-2', '', 'cp-2', NULL, NULL, NULL, NULL)")
+        conn.execute("INSERT INTO writes VALUES ('conv-1', '', 'cp-1', 'task-1', 0, 'messages', NULL, NULL)")
+        conn.execute("INSERT INTO writes VALUES ('conv-2', '', 'cp-2', 'task-1', 0, 'messages', NULL, NULL)")
+        conn.commit()
+        conn.close()
+
+        cleanup_checkpoints("conv-1", db_path)
+
+        # 验证 conv-1 数据被清理
+        conn = sqlite3.connect(db_path)
+        cp_rows = conn.execute("SELECT * FROM checkpoints WHERE thread_id = 'conv-1'").fetchall()
+        w_rows = conn.execute("SELECT * FROM writes WHERE thread_id = 'conv-1'").fetchall()
+        assert len(cp_rows) == 0, "conv-1 checkpoints should be cleaned"
+        assert len(w_rows) == 0, "conv-1 writes should be cleaned"
+
+        # 验证 conv-2 数据不受影响
+        cp_rows2 = conn.execute("SELECT * FROM checkpoints WHERE thread_id = 'conv-2'").fetchall()
+        w_rows2 = conn.execute("SELECT * FROM writes WHERE thread_id = 'conv-2'").fetchall()
+        assert len(cp_rows2) == 1, "conv-2 checkpoints should remain"
+        assert len(w_rows2) == 1, "conv-2 writes should remain"
+        conn.close()
 
 
 # ---------------------------------------------------------------------------

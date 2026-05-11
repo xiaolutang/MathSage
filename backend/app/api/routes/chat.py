@@ -45,9 +45,11 @@ from sse_starlette.sse import EventSourceResponse
 from app.agent.graph import build_graph
 from app.agent.state import default_agent_state, extract_agent_output
 from app.api.db import (
+    _write_lock,
     create_pending_assistant_message,
     finalize_assistant_message,
     finalize_assistant_message_strict,
+    get_connection,
     get_conversation_messages,
     init_conversation_strict,
     save_message,
