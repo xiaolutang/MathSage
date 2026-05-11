@@ -11,6 +11,9 @@ export function useChat() {
   const [rewrittenQuery, setRewrittenQuery] = useState<string | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
+  // Flag: user stopped generation, need to poll for persisted reply
+  const [needsReconcile, setNeedsReconcile] = useState(false)
+
   // Ref to always read the latest conversationId without closure staleness
   const conversationIdRef = useRef<string | null>(null)
   const syncConversationId = (id: string | null) => {
@@ -110,6 +113,7 @@ export function useChat() {
         )
         setIsLoading(false)
         abortControllerRef.current = null
+        setNeedsReconcile(false)
       } else if (event.type === 'error') {
         setError(event.message)
         if (!accumulatedContent) {
@@ -127,6 +131,7 @@ export function useChat() {
         }
         setIsLoading(false)
         abortControllerRef.current = null
+        setNeedsReconcile(false)
       }
     }
 
@@ -151,11 +156,14 @@ export function useChat() {
     setIsLoading(false)
     setError(null)
     setRewrittenQuery(null)
+    setNeedsReconcile(false)
   }, [])
 
   const stopGeneration = useCallback(() => {
     abortAndClear()
     setIsLoading(false)
+    // Backend continues generating after disconnect — flag for reconcile polling
+    setNeedsReconcile(true)
   }, [abortAndClear])
 
   const clearMessages = useCallback(() => {
@@ -174,6 +182,7 @@ export function useChat() {
     setIsLoading(false)
     setError(null)
     setRewrittenQuery(null)
+    setNeedsReconcile(false)
   }, [abortAndClear])
 
   /** Clear and prepare for a new conversation. */
@@ -188,6 +197,7 @@ export function useChat() {
     conversationId,
     error,
     rewrittenQuery,
+    needsReconcile,
     sendMessage,
     stopGeneration,
     clearMessages,

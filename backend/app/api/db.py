@@ -183,7 +183,7 @@ def ensure_conversations_db() -> None:
 
 
 def init_conversation(conversation_id: str, first_message: str) -> None:
-    """初始化会话元数据。
+    """初始化会话元数据（宽松模式，失败仅日志警告）。
 
     使用 INSERT OR IGNORE 避免对已存在会话的无效 SELECT 查询。
     新会话标题取消息前 20 字符。
@@ -207,6 +207,33 @@ def init_conversation(conversation_id: str, first_message: str) -> None:
                 conn.rollback()
             except Exception:
                 pass
+
+
+def init_conversation_strict(conversation_id: str, first_message: str) -> None:
+    """初始化会话元数据（严格模式，失败时抛出异常）。
+
+    供 SSE 路径使用，确保会话创建失败可被调用方感知。
+    其他场景应使用 init_conversation（宽松模式）。
+    """
+    conn = None
+    try:
+        title = first_message[:20].strip() or "新对话"
+        with get_connection() as conn:
+            with _write_lock:
+                cursor = conn.execute(
+                    "INSERT OR IGNORE INTO conversations (id, title) VALUES (?, ?)",
+                    (conversation_id, title),
+                )
+                if cursor.rowcount > 0:
+                    conn.commit()
+                    logger.info("Created conversation %s with title: %s", conversation_id, title)
+    except Exception:
+        if conn is not None:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        raise
 
 
 def _insert_message_and_touch_conversation(

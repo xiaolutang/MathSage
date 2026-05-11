@@ -173,17 +173,19 @@ export default function ChatWindow() {
     clearMessages,
     loadConversation,
     newConversation,
+    needsReconcile,
   } = useChat()
 
   const { conversationId: urlConversationId } = useParams()
   const navigate = useNavigate()
   const isEmpty = messages.length === 0
 
-  // URL-driven conversation loading + restore polling
+  // URL-driven conversation loading + restore/reconcile polling
   const { isRestoringReply } = useUrlConversationLoader({
     urlConversationId,
     conversationId,
     messages,
+    needsReconcile,
     loadConversation,
     newConversation,
     navigate,

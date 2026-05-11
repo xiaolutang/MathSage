@@ -38,7 +38,7 @@ import os
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
@@ -49,7 +49,7 @@ from app.api.db import (
     finalize_assistant_message,
     finalize_assistant_message_strict,
     get_conversation_messages,
-    init_conversation,
+    init_conversation_strict,
     save_message,
     save_message_strict,
 )
@@ -612,8 +612,12 @@ async def chat(chat_request: ChatRequest, request: Request):
     if not conversation_id:
         conversation_id = str(uuid.uuid4())
 
-    # 初始化会话元数据（新会话自动生成标题）
-    await asyncio.to_thread(init_conversation, conversation_id, chat_request.message)
+    # 初始化会话元数据（严格模式：失败时返回 HTTP 500，不进入 SSE）
+    try:
+        await asyncio.to_thread(init_conversation_strict, conversation_id, chat_request.message)
+    except Exception as e:
+        logger.error("Failed to init conversation %s: %s", conversation_id, e)
+        raise HTTPException(status_code=500, detail="会话初始化失败，请重试") from e
 
     # SSE 流式响应
     return EventSourceResponse(

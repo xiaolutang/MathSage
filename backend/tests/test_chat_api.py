@@ -292,6 +292,7 @@ def _setup_mock_graph(events: list[dict] | None = None):
     # Mock DB 操作避免测试间 DB 锁定
     db_patches = []
     for target in [
+        "app.api.routes.chat.init_conversation_strict",
         "app.api.routes.chat.save_message_strict",
         "app.api.routes.chat.create_pending_assistant_message",
         "app.api.routes.chat.finalize_assistant_message_strict",
@@ -321,6 +322,7 @@ def _restore_graph(original, db_patches=None):
 
 # DB mock 目标列表（避免测试间 DB 锁定）
 _DB_MOCK_TARGETS = [
+    "app.api.routes.chat.init_conversation_strict",
     "app.api.routes.chat.save_message_strict",
     "app.api.routes.chat.create_pending_assistant_message",
     "app.api.routes.chat.finalize_assistant_message_strict",
@@ -977,7 +979,7 @@ class TestConversationTitle:
         """新会话应以消息前 20 字符作为标题。"""
         mock_graph, original, db_patches = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
+            with mock.patch("app.api.routes.chat.init_conversation_strict") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -996,7 +998,7 @@ class TestConversationTitle:
         """已有会话也应调用 init_conversation（INSERT OR IGNORE 内部处理幂等）。"""
         mock_graph, original, db_patches = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
+            with mock.patch("app.api.routes.chat.init_conversation_strict") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -1012,7 +1014,7 @@ class TestConversationTitle:
         """短消息（<20 字符）应使用完整消息作为标题。"""
         mock_graph, original, db_patches = _setup_mock_graph()
         try:
-            with mock.patch("app.api.routes.chat.init_conversation") as mock_init:
+            with mock.patch("app.api.routes.chat.init_conversation_strict") as mock_init:
                 client = TestClient(_create_test_app(), raise_server_exceptions=False)
                 response = client.post(
                     "/api/chat",
@@ -1021,6 +1023,33 @@ class TestConversationTitle:
                 assert response.status_code == 200
                 title_arg = mock_init.call_args[0][1]
                 assert title_arg == "短消息"
+        finally:
+            _restore_graph(original, db_patches)
+
+
+# ---------------------------------------------------------------------------
+# 6b. init_conversation_strict fail-closed 测试
+# ---------------------------------------------------------------------------
+
+
+class TestInitConversationStrict:
+    """验证 init_conversation_strict 失败时 /api/chat 返回 500，不进入 SSE。"""
+
+    def test_init_conversation_failure_returns_500(self):
+        """DB 初始化失败 → HTTP 500，不启动 SSE 流。"""
+        mock_graph, original, db_patches = _setup_mock_graph()
+        try:
+            with mock.patch(
+                "app.api.routes.chat.init_conversation_strict",
+                side_effect=RuntimeError("DB is read-only"),
+            ):
+                client = TestClient(_create_test_app(), raise_server_exceptions=False)
+                response = client.post(
+                    "/api/chat",
+                    json={"message": "test", "conversation_id": None},
+                )
+                assert response.status_code == 500
+                assert "会话初始化失败" in response.text
         finally:
             _restore_graph(original, db_patches)
 

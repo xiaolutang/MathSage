@@ -12,35 +12,39 @@ interface UseUrlConversationLoaderParams {
   urlConversationId: string | undefined
   conversationId: string | null
   messages: Message[]
+  needsReconcile: boolean
   loadConversation: (id: string, messages: Message[]) => void
   newConversation: () => void
   navigate: (path: string, options?: { replace?: boolean }) => void
 }
 
 /**
- * Hook: URL-driven conversation loading with restore polling.
+ * Hook: URL-driven conversation loading + stop-reconcile polling.
 
- * When `urlConversationId` changes (user navigates to a different conversation),
- * loads that conversation's messages. If the last assistant message is still
- * being generated (pending placeholder), polls until it completes.
+ * Two triggers:
+ * 1. URL change → load conversation, poll if assistant reply is pending
+ * 2. needsReconcile (user stopped generation) → poll current conversation
+ *    until backend finishes persisting the assistant reply
  */
 export function useUrlConversationLoader({
   urlConversationId,
   conversationId,
   messages,
+  needsReconcile,
   loadConversation,
   newConversation,
   navigate,
 }: UseUrlConversationLoaderParams) {
   const [isRestoringReply, setIsRestoringReply] = useState(false)
 
-  // Refs for stable state reads — avoid re-triggering the effect
+  // Refs for stable state reads — avoid re-triggering the URL effect
   const prevUrlIdRef = useRef<string | undefined>(undefined)
   const conversationIdRef = useRef(conversationId)
   conversationIdRef.current = conversationId
   const messagesLenRef = useRef(messages.length)
   messagesLenRef.current = messages.length
 
+  // --- Effect 1: URL-driven conversation loading ---
   useEffect(() => {
     if (prevUrlIdRef.current === urlConversationId) return
     prevUrlIdRef.current = urlConversationId
@@ -107,6 +111,45 @@ export function useUrlConversationLoader({
       newConversation()
     }
   }, [urlConversationId, loadConversation, newConversation, navigate])
+
+  // --- Effect 2: Reconcile after stop generation ---
+  // When user stops generation, backend continues and persists the reply.
+  // Poll current conversation until the persisted reply appears.
+  useEffect(() => {
+    if (!needsReconcile || !conversationId) return
+
+    let cancelled = false
+    setIsRestoringReply(true)
+
+    const pollForReply = async () => {
+      const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
+
+      while (!cancelled && Date.now() < deadline) {
+        await new Promise((resolve) => window.setTimeout(resolve, RESTORE_POLL_INTERVAL_MS))
+        if (cancelled) return
+
+        try {
+          const resp = await fetchConversationMessages(conversationId)
+          const serverMessages = resp.messages.map(toMessage)
+          if (cancelled) return
+
+          // Check if assistant reply is now persisted (non-empty last assistant message)
+          if (!needsAssistantRestore(serverMessages)) {
+            loadConversation(conversationId, serverMessages)
+            setIsRestoringReply(false)
+            return
+          }
+        } catch {
+          // Keep polling on transient errors
+        }
+      }
+
+      if (!cancelled) setIsRestoringReply(false)
+    }
+
+    pollForReply()
+    return () => { cancelled = true }
+  }, [needsReconcile, conversationId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return { isRestoringReply }
 }
