@@ -10,9 +10,10 @@ React+Vite+MathJax (前端)
   LangGraph StateGraph (Agent 编排)
     ├── LlamaIndex (RAG 管道: Reader → Chunker → Retriever → Reranker)
     ├── glm-5.1 via newapi (LLM: 推理/生成/rewrite/intent)
-    └── glm-4v via newapi (多模态: 公式页解析)
+    ├── glm-4v via newapi (多模态: 公式页解析)
+    └── Langfuse (可观测性: trace/cost/feedback)
        │
-  Chroma (向量) + SQLite (对话/checkpoint) + 文件系统 (PDF/图片)
+  Chroma (向量) + SQLite (对话/checkpoint/反馈) + 文件系统 (PDF/图片)
 ```
 
 通信方向：前端 → API → Agent → RAG/LLM → 数据层。单向依赖，无循环。
@@ -53,6 +54,7 @@ React+Vite+MathJax (前端)
 | DashScope Embedding+Reranker | 同平台减少 key 管理，中文效果好 |
 | SqliteSaver Checkpointer | LangGraph 内置，零额外依赖 |
 | SSE 流式输出 | 单向推送足够，比 WebSocket 简单 |
+| Langfuse 可观测性 | 成本监控内置，@observe 装饰器覆盖图节点和 LLM 调用 |
 
 ## 模块职责
 

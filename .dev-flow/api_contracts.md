@@ -8,6 +8,7 @@
 | CONTRACT-002 | L70-L140 | B026, F006 |
 | CONTRACT-003 | L142-L165 | B027 |
 | CONTRACT-004 | L167-L190 | B032, F007 |
+| CONTRACT-005 | L209-L270 | B06, F01 |
 
 > **R002 架构优化说明**：B037（DTO 解耦）、B038（lifespan 注入）、B040（SSE 真流式）均为内部重构，不改变外部 API 契约。CONTRACT-001 的 SSE 协议格式（token/citation/done/error 事件）不变，仅后端推送方式从伪流式改为真流式。
 
@@ -117,11 +118,13 @@ data: {"type": "error", "message": "Agent 处理失败，请重试", "code": "AG
 {
   "messages": [
     {
+      "id": 1,
       "role": "user",
       "content": "什么是椭圆的标准方程？",
       "created_at": "2026-05-07T10:01:00"
     },
     {
+      "id": 2,
       "role": "assistant",
       "content": "椭圆的标准方程分为两种情况：...",
       "citations": [...],
@@ -130,6 +133,8 @@ data: {"type": "error", "message": "Agent 处理失败，请重试", "code": "AG
   ]
 }
 ```
+
+> 每条消息返回自增 id，供反馈接口引用。
 
 ### 删除会话
 
@@ -201,3 +206,80 @@ PNG image binary
 | Code | Meaning |
 |------|---------|
 | 404 | 书名或页码不存在 |
+
+---
+
+## Feedback
+
+### 提交消息反馈
+
+| 字段 | 值 |
+|------|----|
+| ID | CONTRACT-005 |
+| Method | POST |
+| Path | /api/conversations/{conversation_id}/messages/{message_id}/feedback |
+| Auth | None |
+| Related Tasks | B06, F01 |
+
+#### Request
+
+```json
+{
+  "rating": "positive" | "negative"
+}
+```
+
+#### Response 200
+
+```json
+{
+  "id": 1,
+  "conversation_id": "uuid-string",
+  "message_id": "integer (messages 表自增 id)",
+  "rating": "positive",
+  "created_at": "2026-05-12T10:00:00"
+}
+```
+
+> 同一消息重复提交为 upsert（更新 rating 和 created_at）。message_id 为 messages 表的 INTEGER 自增主键，非 UUID。
+
+#### Errors
+
+| Code | Meaning |
+|------|---------|
+| 404 | 会话或消息不存在 |
+| 422 | rating 值非法（非 positive/negative） |
+
+### 获取消息反馈
+
+| Method | GET |
+| Path | /api/conversations/{conversation_id}/messages/{message_id}/feedback |
+
+#### Response 200
+
+```json
+{
+  "id": 1,
+  "conversation_id": "uuid-string",
+  "message_id": "integer (messages 表自增 id)",
+  "rating": "positive",
+  "created_at": "2026-05-12T10:00:00"
+}
+```
+
+> 如果消息存在但尚未收到反馈，返回 200 + 以下 payload，前端据此渲染未选中状态：
+```json
+{
+  "id": null,
+  "conversation_id": "uuid-string",
+  "message_id": "integer (messages 表自增 id)",
+  "rating": null,
+  "created_at": null
+}
+```
+
+#### Errors
+
+| Code | Meaning |
+|------|---------|
+| 404 | 会话或消息不存在 |

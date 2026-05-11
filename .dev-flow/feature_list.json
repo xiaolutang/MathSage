@@ -11,6 +11,275 @@
     }
   ],
   "archived_phases": [],
-  "features": [],
+  "active_requirement_cycle": {
+    "id": "R003",
+    "name": "rag-improvement",
+    "branch": "feat/R003-rag-improvement",
+    "status": "planning"
+  },
+  "workflow": {
+    "name": "rag-improvement",
+    "mode": "B",
+    "runtime": "skill_orchestrated",
+    "review_provider": "codex_plugin",
+    "audit_provider": "codex_plugin",
+    "risk_provider": "codex_plugin",
+    "stop_hook_enabled": false
+  },
+  "features": [
+    {
+      "id": "B01",
+      "phase": 1,
+      "module": "agent",
+      "name": "Prompt 格式重构为标准多轮 messages",
+      "description": "将 generate.py 的 _build_prompt() 从单字符串拼接改为标准多轮 messages 格式：system message 承载角色指令，user message 使用 content array 分离参考资料和用户问题。决策记录见 .dev-flow/decisions/2026-05-12--prompt-format-refactoring.md",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "_build_prompt() 返回 list[dict] 格式的 messages，包含 system 和 user 两条消息",
+        "user message 的 content 使用 content array（两个 text part：参考资料和问题）",
+        "llm.py 新增 call_llm_messages(messages) 接口，原 call_llm(prompt) 保持向后兼容供 rewrite/intent/assess 调用",
+        "generate_node 和 generate_node_stream（流式路径）均使用 call_llm_messages(messages)",
+        "多轮对话场景下历史消息正确注入到 messages 列表（user/assistant 交替）",
+        "chitchat 节点和 reject 节点无需修改（不经过 call_llm），确认返回格式不变"
+      ],
+      "risk_tags": ["llm_format", "core_path"],
+      "test_tasks": [
+        "正常：单轮数学问题生成回答，content array 正确传递",
+        "边界：retrieved_chunks 为空时 user message 仍为合法 content array",
+        "边界：无历史对话时 messages 仅包含 system + user 两条",
+        "正常：多轮对话（3 轮历史）历史消息正确注入",
+        "正常：流式路径 generate_node_stream 输出与非流式一致",
+        "回归：生成回答仍包含引用来源（书名+章节+页码），满足架构不变量",
+        "失败分支：LLM 返回空内容时不崩溃"
+      ],
+      "smoke_required": true,
+      "files": ["backend/app/agent/nodes/generate.py", "backend/app/agent/llm.py", "backend/app/agent/nodes/chitchat.py", "backend/app/agent/nodes/rewrite.py", "backend/app/agent/nodes/intent.py"],
+      "planning_notes": "决策已确认：system message + content array，不加 XML 标签。glm-5.1 已验证支持 content array text part 边界识别。"
+    },
+    {
+      "id": "B02",
+      "phase": 1,
+      "module": "observability",
+      "name": "Langfuse 可观测性集成",
+      "description": "集成 Langfuse SDK，为 LLM 调用和图节点添加 @observe 装饰器，实现 trace 可视化和成本监控。支持 Langfuse Cloud 和自建两种部署方式。",
+      "verification": "L3",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "langfuse SDK 安装并在 app/main.py lifespan 中初始化",
+        "llm.py 的 call_llm 添加 @observe 装饰器，LLM 调用 trace 可在 Langfuse UI 查看",
+        "generate.py / retrieve.py / assess.py / intent.py 节点函数添加 @observe 装饰器",
+        "Langfuse UI 可查看完整 trace 链路（从请求入口到 LLM 调用到最终回答）",
+        "成本数据（token 用量）在 Langfuse 中可查",
+        "环境变量 LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY / LANGFUSE_HOST 通过 config.py 管理"
+      ],
+      "risk_tags": ["network", "config", "startup"],
+      "test_tasks": [
+        "正常：SDK 使用有效 env vars 初始化成功，trace 上传到 Langfuse",
+        "边界：缺少 LANGFUSE env vars 时不崩溃，graceful 降级（日志 warning）",
+        "异常：Langfuse 服务不可达时不影响正常 LLM 调用（超时降级）"
+      ],
+      "smoke_required": true,
+      "files": ["backend/requirements.txt", "backend/app/config.py", "backend/app/main.py", "backend/app/agent/llm.py", "backend/app/agent/nodes/generate.py", "backend/app/agent/nodes/retrieve.py", "backend/app/agent/nodes/assess.py", "backend/app/agent/nodes/intent.py", "deploy/docker-compose.yml"],
+      "planning_notes": "决策已确认选用 Langfuse（非 LangSmith/Phoenix）。成本监控通过 Langfuse 内置功能覆盖。"
+    },
+    {
+      "id": "S01",
+      "phase": 2,
+      "module": "evals",
+      "name": "Golden Dataset 标准答案补齐",
+      "description": "为 golden_dataset.json 中的每条样本添加 reference_answer 字段。用户使用更强模型（如 GPT-4o）基于教材内容生成标准答案，并经人工抽样验证质量。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "golden_dataset.json 每条样本新增 reference_answer 字段（非空字符串）",
+        "随机抽检 10 条 reference_answer，人工确认内容准确",
+        "B05 的 evaluate_rag() 能使用该字段运行 Answer Correctness 评估"
+      ],
+      "risk_tags": ["external_data"],
+      "test_tasks": [
+        "正常：所有 reference_answer 字段非空且为字符串",
+        "边界：抽检 10 条内容与教材一致",
+        "正常：B05 evaluate_rag() 使用补齐后的数据集成功运行"
+      ],
+      "smoke_required": true,
+      "files": ["backend/evals/golden_dataset.json"],
+      "planning_notes": "用户手动执行任务。用更强模型生成标准答案，人工抽样验证。完成后 B05 才能运行。"
+    },
+    {
+      "id": "B03",
+      "phase": 2,
+      "module": "evals",
+      "name": "检索质量指标补充 Precision@K / Recall@K / NDCG@K",
+      "description": "在 evaluate_retrieval() 中新增 Precision@K、Recall@K、NDCG@K 三个指标，基于 golden_dataset 的 relevant_chunk_ids 计算。更新 evaluate.py CLI 输出展示新指标。评估报告支持生成中文 HTML 格式报告。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "evaluate_retrieval() 返回结果新增 precision_at_5、recall_at_5、ndcg_at_5 字段",
+        "evaluate.py CLI 输出包含新指标行",
+        "对 golden_dataset 的 100 条数学问题（排除 8 条 chitchat）全部计算新指标",
+        "各指标值在合理范围内（0-1），无 NaN",
+        "evaluate.py --html 生成中文 HTML 报告，包含检索质量指标表格"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：golden_dataset 正常数据，三个指标在 0-1 范围内",
+        "边界：某问题检索结果为空时，Precision@5=0, Recall@5=0, NDCG@5=0，无 NaN",
+        "边界：relevant_chunk_ids 为空时跳过该问题或返回 0，不除零",
+        "正常：--html 输出包含中文检索质量指标表格"
+      ],
+      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
+      "planning_notes": "基于现有 relevant_chunk_ids 字段精确匹配计算，不需要额外标注数据。评估报告需要支持 --html 参数生成中文 HTML 报告，包含所有评估层级指标的可视化展示。"
+    },
+    {
+      "id": "B04",
+      "phase": 2,
+      "module": "evals",
+      "name": "引用准确率评估实现",
+      "description": "基于 golden_dataset 的 citation_accuracy_rule 字段，实现引用准确率检查逻辑。检查系统返回的 citation（书名/章节/页码）是否匹配预期。评估结果写入 HTML 报告。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "evaluate_decisions() 或新函数 evaluate_citations() 实现引用准确率检查",
+        "对 golden_dataset 中有 citation_accuracy_rule 的条目逐条验证",
+        "输出 citation_accuracy 指标和 per_sample 详情",
+        "evaluate.py CLI 输出包含 Citation Accuracy 行",
+        "evaluate.py --html 生成的中文 HTML 报告包含引用准确率表格"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：citation 与 citation_accuracy_rule 匹配时标记为准确",
+        "边界：系统返回空 citations 时，该条目标记为引用缺失",
+        "边界：golden_dataset 条目缺少 citation_accuracy_rule 时跳过，不影响其他条目",
+        "异常：citation 书名/页码与规则不匹配时标记为不准确",
+        "正常：--html 输出包含中文引用准确率表格"
+      ],
+      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
+      "planning_notes": "golden_dataset 已有 citation_accuracy_rule 字段（如 '必修第一册 p50-55'）。需要从 SSE done 事件的 citations 字段提取实际引用进行比对。"
+    },
+    {
+      "id": "B05",
+      "phase": 2,
+      "module": "evals",
+      "name": "Answer Correctness 评估实现",
+      "description": "在 evaluate_rag() 中新增 Answer Correctness 指标（Ragas AnswerCorrectness 或自定义实现），对比模型回答与标准答案的语义+事实接近程度。评估结果写入 HTML 报告。",
+      "verification": "L1",
+      "depends_on": ["S01"],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "evaluate_rag() 新增 answer_correctness 指标计算",
+        "golden_dataset.json 中需要 reference_answer 字段（用户手动添加）",
+        "evaluate.py CLI 输出包含 Answer Correctness 行",
+        "指标值在合理范围内（0-1），无 NaN",
+        "evaluate.py --html 生成的中文 HTML 报告包含 Answer Correctness 表格",
+        "golden_dataset.json 缺少 reference_answer 字段时 fail-fast 并提示用户补齐"
+      ],
+      "risk_tags": ["external_data"],
+      "test_tasks": [
+        "正常：golden_dataset 含 reference_answer 时正确计算 Answer Correctness",
+        "异常：golden_dataset 缺少 reference_answer 时 fail-fast 报错并退出",
+        "正常：--html 输出包含 Answer Correctness 指标"
+      ],
+      "smoke_required": true,
+      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
+      "planning_notes": "前置条件：用户需在 golden_dataset.json 中添加 reference_answer 字段。决策已确认用户手动生成标准答案（用更强模型），不是自动生成。如果 Ragas AnswerCorrectness 与 glm-5.1 不兼容（类似 answer_relevancy 的问题），则使用自定义实现。external_data 风险：若用户未添加 reference_answer，B05 无法运行评估，但不阻塞其他任务。"
+    },
+    {
+      "id": "B06",
+      "phase": 3,
+      "module": "api",
+      "name": "用户反馈 API（点赞/踩）",
+      "description": "新增 POST /api/conversations/{conversation_id}/messages/{message_id}/feedback 接口，存储用户对 assistant 消息的反馈（positive/negative）。新建 feedback 数据库表。",
+      "verification": "L2",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "POST /api/conversations/{conv_id}/messages/{msg_id}/feedback 接受 {rating: 'positive'|'negative'} 并存储",
+        "GET /api/conversations/{conv_id}/messages/{msg_id}/feedback 返回已有反馈，无反馈时返回 200 + 完整 null payload（id=null, rating=null, created_at=null，conversation_id 和 message_id 为实际值）",
+        "feedback 表结构：id, conversation_id, message_id, rating, created_at",
+        "无效 rating 返回 422，不存在的会话/消息返回 404",
+        "同一消息重复提交反馈为更新（upsert）",
+        "GET /api/conversations/{id}/messages 返回每条消息的 id 字段"
+      ],
+      "risk_tags": ["network"],
+      "test_tasks": [
+        "正常：POST positive 反馈存储成功，GET 返回正确",
+        "边界：同一消息第二次 POST 不同 rating，更新为最新值",
+        "边界：GET 尚未反馈的消息返回 200 + 完整 null payload（id=null, rating=null, created_at=null, conversation_id 和 message_id 为请求路径中的实际值）",
+        "异常：POST 无效 rating（如 'neutral'）返回 422",
+        "异常：POST 到不存在的 conversation_id 返回 404",
+        "异常：GET 不存在的 conversation_id 返回 404",
+        "异常：GET 不存在的 message_id 返回 404"
+      ],
+      "smoke_required": true,
+      "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
+      "files": ["backend/app/api/routes/feedback.py", "backend/app/api/db.py"],
+      "planning_notes": ""
+    },
+    {
+      "id": "F01",
+      "phase": 3,
+      "module": "frontend",
+      "name": "用户反馈 UI（消息气泡点赞/踩按钮）",
+      "description": "在 assistant 消息气泡底部添加点赞/踩按钮，点击后调用反馈 API，展示当前反馈状态。",
+      "verification": "F1",
+      "depends_on": ["B06"],
+      "status": "pending",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "assistant 消息气泡底部显示 👍👎 两个按钮",
+        "点击后调用 POST /api/conversations/{id}/messages/{id}/feedback",
+        "已反馈的消息高亮显示当前选择状态",
+        "切换会话或刷新页面后，通过 GET /feedback 恢复已有反馈状态",
+        "POST /feedback 调用失败时显示 toast 提示，按钮状态不变",
+        "GET /feedback 调用失败时静默降级，按钮保持未选中状态（不弹 toast）",
+        "按钮不影响消息内容复制和引用卡片展示"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：点击👍按钮，调用 POST 成功，按钮高亮",
+        "正常：切换为👎，POST 更新成功，高亮切换",
+        "正常：切换会话再切回，GET 恢复已反馈状态",
+        "正常：刷新页面后，GET 恢复已有反馈状态",
+        "正常：首次进入无反馈消息，GET 返回 null payload，按钮保持未选中",
+        "异常：POST 失败时显示 toast 提示，按钮状态不变",
+        "异常：GET /feedback 请求失败时按钮保持未选中状态（不弹 toast，静默降级）"
+      ],
+      "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
+      "files": ["frontend/src/components/Chat/MessageBubble.tsx", "frontend/src/services/api.ts"],
+      "planning_notes": ""
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "by_status": {
+      "pending": 8,
+      "in_progress": 0,
+      "completed": 0,
+      "blocked": 0,
+      "cancelled": 0
+    },
+    "by_priority": {
+      "P0": 4,
+      "P1": 4
+    },
+    "by_phase": {
+      "1": 2,
+      "2": 4,
+      "3": 2
+    }
+  },
   "updated_at": "2026-05-12T00:00:00+0800"
 }
