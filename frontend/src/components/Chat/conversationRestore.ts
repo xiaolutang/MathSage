@@ -14,26 +14,43 @@ export function needsAssistantRestore(messages: Message[]): boolean {
   return lastMessage.content.trim().length === 0
 }
 
+/** Snapshot of local state at stop time, used for reconcile polling. */
+export interface StopSnapshot {
+  /** Total message count in local state at stop time */
+  messageCount: number
+  /** Content of the last local assistant message at stop time */
+  lastAssistantContent: string
+  /** Citation count of the last local assistant message at stop time */
+  lastAssistantCitationCount: number
+}
+
 /**
  * Check if the backend has finished persisting the assistant reply after a stop.
  *
- * The backend creates a pending assistant row (empty content) and then fills it
- * in-place (finalize). So the server message count stays the same — only the
- * last assistant message's content changes from empty to non-empty.
+ * Three signals indicate completion:
+ * 1. Server has at least as many messages as local (backend persisted the current turn)
+ * 2. The last server assistant message has non-empty content
+ * 3. Either content changed OR citations appeared (handles "same text, new metadata")
  *
  * @param serverMessages - Messages fetched from server during reconcile polling
- * @param localLastAssistantContent - Content of the last local assistant message at stop time
+ * @param snapshot - Local state snapshot captured at stop time
  */
 export function isReplyPersistedAfterStop(
   serverMessages: Message[],
-  localLastAssistantContent: string,
+  snapshot: StopSnapshot,
 ): boolean {
-  if (serverMessages.length === 0) return false
+  // Server hasn't persisted the current turn yet (fewer messages than local)
+  if (serverMessages.length < snapshot.messageCount) return false
+
   const lastServer = serverMessages[serverMessages.length - 1]
   if (lastServer.role !== 'assistant' || lastServer.content.trim().length === 0) return false
 
-  // Local placeholder was empty → any non-empty server content means done
-  if (localLastAssistantContent.trim().length === 0) return true
-  // Local had partial content (tokens before stop) → content must differ
-  return lastServer.content !== localLastAssistantContent
+  // Content changed → done
+  if (lastServer.content !== snapshot.lastAssistantContent) return true
+
+  // Same content but citations appeared → done (stop after last token, before citation event)
+  const serverCitationCount = lastServer.citations?.length ?? 0
+  if (serverCitationCount > snapshot.lastAssistantCitationCount) return true
+
+  return false
 }

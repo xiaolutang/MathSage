@@ -5,6 +5,7 @@ import { toMessage } from './useConversations'
 import {
   needsAssistantRestore,
   isReplyPersistedAfterStop,
+  type StopSnapshot,
   RESTORE_POLL_INTERVAL_MS,
   RESTORE_POLL_TIMEOUT_MS,
 } from '../components/Chat/conversationRestore'
@@ -116,21 +117,20 @@ export function useUrlConversationLoader({
   // --- Effect 2: Reconcile after stop generation ---
   // When user stops generation, backend continues and persists the reply.
   // Poll current conversation until the persisted reply appears.
-  // Must NOT use needsAssistantRestore() for the success check because
-  // if the backend hasn't written any rows yet, the server returns [] and
-  // needsAssistantRestore([]) returns false, which would prematurely stop polling.
-  // Instead, we track the message count at stop time and consider reconcile
-  // done only when the server has more messages AND the last assistant message
-  // has non-empty content.
+  // Uses StopSnapshot (message count + content + citation count) to avoid
+  // false positives (stale server state) and false negatives (same content, new citations).
   useEffect(() => {
     if (!needsReconcile || !conversationId) return
 
     let cancelled = false
     setIsRestoringReply(true)
-    // Snapshot: last local assistant message content at stop time
-    // Backend fills in the pending assistant row in-place (same count, content changes)
+    // Snapshot: local state at stop time
     const localLastAssistant = [...messages].reverse().find(m => m.role === 'assistant')
-    const localLastContent = localLastAssistant?.content ?? ''
+    const snapshot: StopSnapshot = {
+      messageCount: messages.length,
+      lastAssistantContent: localLastAssistant?.content ?? '',
+      lastAssistantCitationCount: localLastAssistant?.citations?.length ?? 0,
+    }
 
     const pollForReply = async () => {
       const deadline = Date.now() + RESTORE_POLL_TIMEOUT_MS
@@ -144,7 +144,7 @@ export function useUrlConversationLoader({
           const serverMessages = resp.messages.map(toMessage)
           if (cancelled) return
 
-          if (isReplyPersistedAfterStop(serverMessages, localLastContent)) {
+          if (isReplyPersistedAfterStop(serverMessages, snapshot)) {
             loadConversation(conversationId, serverMessages)
             setIsRestoringReply(false)
             return
