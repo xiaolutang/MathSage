@@ -154,7 +154,10 @@ export function useUrlConversationLoader({
     }
 
     pollForReply()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+      setIsRestoringReply(false) // Reset when reconcile is cancelled (clear/switch/navigate)
+    }
   }, [needsReconcile, conversationId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return { isRestoringReply }
