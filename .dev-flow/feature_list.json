@@ -136,12 +136,9 @@
         "evaluate.py --html 生成中文 HTML 报告，包含检索质量指标表格"
       ],
       "risk_tags": [],
-      "test_tasks": [
-        "正常：golden_dataset 正常数据，三个指标在 0-1 范围内",
-        "边界：某问题检索结果为空时，Precision@5=0, Recall@5=0, NDCG@5=0，无 NaN",
-        "边界：relevant_chunk_ids 为空时跳过该问题或返回 0，不除零",
-        "正常：--html 输出包含中文检索质量指标表格"
-      ],
+      "status": "completed",
+      "commit": "426ce39",
+      "summary": "检索质量指标补充完成：Precision@5/Recall@5/NDCG@K，--html 中文报告，32 测试通过",
       "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
       "planning_notes": "基于现有 relevant_chunk_ids 字段精确匹配计算，不需要额外标注数据。评估报告需要支持 --html 参数生成中文 HTML 报告，包含所有评估层级指标的可视化展示。"
     },
@@ -271,9 +268,9 @@
   "summary": {
     "total": 8,
     "by_status": {
-      "pending": 6,
+      "pending": 5,
       "in_progress": 0,
-      "completed": 2,
+      "completed": 3,
       "blocked": 0,
       "cancelled": 0
     },

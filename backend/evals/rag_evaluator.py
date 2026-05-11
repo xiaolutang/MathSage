@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -860,4 +861,229 @@ def evaluate_followup(
             "follow_up_positive_cases": sum(1 for c in followup_data if not c["category"].startswith("negative")),
             "negative_cases": sum(1 for c in followup_data if c["category"].startswith("negative")),
         },
+    }
+
+
+# ---------------------------------------------------------------------------
+# Level 5: 引用准确率评估
+# ---------------------------------------------------------------------------
+
+
+def _parse_citation_rule(rule: str) -> list[dict[str, Any]]:
+    """解析 citation_accuracy_rule 字符串，提取书名和页码范围。
+
+    支持格式：
+      - "应引用必修第一册50-55页的函数定义部分"
+      - "应引用必修第一册110-120页的对数函数部分和选择性必修第二册95-110页的导数应用部分"
+      - "应引用必修第一册50-60页的函数部分和120-135页的数列部分"（同一册多页码范围）
+      - "应引用选择性必修第三册68页的期望定义..."
+
+    Returns:
+        列表，每项含 book (str), page_start (int), page_end (int)
+    """
+    results = []
+    last_book = None
+
+    # 按 "和" 或 "以及" 分割多引用规则
+    segments = re.split(r"和|以及", rule)
+
+    for seg in segments:
+        # 匹配：书名 + 可选空格 + 起始页码 + "-"结束页码 + "页"
+        pattern = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*[-–—]\s*(\d+)\s*页"
+        m = re.search(pattern, seg)
+        if m:
+            book_prefix = m.group(1)
+            book_vol = m.group(2)
+            last_book = f"{book_prefix}{book_vol}"
+            results.append({
+                "book": last_book,
+                "page_start": int(m.group(3)),
+                "page_end": int(m.group(4)),
+            })
+            continue
+
+        # 单页码模式：书名 + 页码 + "页"
+        pattern_single = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*页"
+        m = re.search(pattern_single, seg)
+        if m:
+            book_prefix = m.group(1)
+            book_vol = m.group(2)
+            last_book = f"{book_prefix}{book_vol}"
+            results.append({
+                "book": last_book,
+                "page_start": int(m.group(3)),
+                "page_end": int(m.group(3)),
+            })
+            continue
+
+        # 无书名片段：继承前一个书名（如 "120-135页的数列部分"）
+        if last_book:
+            pattern_bare = r"(\d+)\s*[-–—]\s*(\d+)\s*页"
+            m = re.search(pattern_bare, seg)
+            if m:
+                results.append({
+                    "book": last_book,
+                    "page_start": int(m.group(1)),
+                    "page_end": int(m.group(2)),
+                })
+                continue
+
+            pattern_bare_single = r"(\d+)\s*页"
+            m = re.search(pattern_bare_single, seg)
+            if m:
+                results.append({
+                    "book": last_book,
+                    "page_start": int(m.group(1)),
+                    "page_end": int(m.group(1)),
+                })
+                continue
+
+    return results
+
+
+def _check_citation_match(
+    citation: dict[str, Any],
+    rule_entry: dict[str, Any],
+) -> bool:
+    """检查单个 citation 是否匹配单条规则。
+
+    比对逻辑：
+      - 书名包含关系（rule 中的书名是简称，需被 citation.source_book 包含）
+      - 页码是否在规则范围内
+
+    Args:
+        citation: 系统返回的引用 {"source_book": ..., "page": ...}
+        rule_entry: 解析后的规则 {"book": ..., "page_start": ..., "page_end": ...}
+
+    Returns:
+        是否匹配
+    """
+    source_book = citation.get("source_book", "")
+    page = citation.get("page")
+
+    # 页码缺失则不匹配
+    if page is None:
+        return False
+
+    # 书名包含关系检查
+    rule_book = rule_entry["book"]
+    if rule_book not in source_book:
+        return False
+
+    # 页码范围检查
+    page_start = rule_entry["page_start"]
+    page_end = rule_entry["page_end"]
+    if page_start <= page <= page_end:
+        return True
+
+    return False
+
+
+def evaluate_citations(
+    golden_data: list[dict[str, Any]],
+    rag_citations: list[list[dict[str, Any]]],
+) -> dict[str, Any]:
+    """引用准确率评估：检查系统返回的 citations 是否匹配预期。
+
+    对 golden_dataset 中有 citation_accuracy_rule 的条目逐条验证。
+    缺少 citation_accuracy_rule 的条目自动跳过。
+
+    Args:
+        golden_data: golden_dataset 数据列表
+        rag_citations: RAG 系统返回的 citations 列表（每条样本一个 list）
+
+    Returns:
+        包含 citation_accuracy, per_sample, summary 的字典
+    """
+    per_sample = []
+    total_evaluated = 0
+    accurate_count = 0
+    missing_count = 0
+    inaccurate_count = 0
+
+    for i, item in enumerate(golden_data):
+        rule_str = item.get("citation_accuracy_rule")
+
+        # 跳过无规则的条目
+        if not rule_str:
+            continue
+
+        total_evaluated += 1
+
+        # 解析规则
+        rule_entries = _parse_citation_rule(rule_str)
+        if not rule_entries:
+            # 规则无法解析，跳过
+            logger.warning("无法解析 citation_accuracy_rule: %s", rule_str)
+            continue
+
+        # 获取系统返回的 citations
+        citations = rag_citations[i] if i < len(rag_citations) else []
+
+        if not citations:
+            # 系统返回空 citations → 引用缺失
+            per_sample.append({
+                "id": item.get("id", f"sample_{i}"),
+                "question": item.get("question", ""),
+                "rule": rule_str,
+                "status": "missing",
+                "reason": "系统返回空 citations",
+                "matched_rules": [],
+                "unmatched_rules": [r["book"] + f" p{r['page_start']}-{r['page_end']}" for r in rule_entries],
+            })
+            missing_count += 1
+            continue
+
+        # 逐条规则检查：每条规则至少需要有一个 citation 匹配
+        matched_rules = []
+        unmatched_rules = []
+
+        for rule_entry in rule_entries:
+            found = False
+            for cit in citations:
+                if _check_citation_match(cit, rule_entry):
+                    found = True
+                    break
+
+            rule_label = rule_entry["book"] + f" p{rule_entry['page_start']}-{rule_entry['page_end']}"
+            if found:
+                matched_rules.append(rule_label)
+            else:
+                unmatched_rules.append(rule_label)
+
+        if not unmatched_rules:
+            # 所有规则都有匹配 → 准确
+            per_sample.append({
+                "id": item.get("id", f"sample_{i}"),
+                "question": item.get("question", ""),
+                "rule": rule_str,
+                "status": "accurate",
+                "reason": "所有引用规则均已匹配",
+                "matched_rules": matched_rules,
+                "unmatched_rules": [],
+            })
+            accurate_count += 1
+        else:
+            # 部分或全部规则未匹配 → 不准确
+            per_sample.append({
+                "id": item.get("id", f"sample_{i}"),
+                "question": item.get("question", ""),
+                "rule": rule_str,
+                "status": "inaccurate",
+                "reason": f"未匹配规则: {', '.join(unmatched_rules)}",
+                "matched_rules": matched_rules,
+                "unmatched_rules": unmatched_rules,
+            })
+            inaccurate_count += 1
+
+    accuracy = accurate_count / total_evaluated if total_evaluated > 0 else 0.0
+
+    return {
+        "citation_accuracy": round(accuracy, 4),
+        "total_evaluated": total_evaluated,
+        "accurate_count": accurate_count,
+        "inaccurate_count": inaccurate_count,
+        "missing_count": missing_count,
+        "skipped_count": len(golden_data) - total_evaluated,
+        "per_sample": per_sample,
     }

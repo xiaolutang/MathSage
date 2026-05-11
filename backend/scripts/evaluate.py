@@ -29,6 +29,7 @@ if BACKEND_DIR not in sys.path:
 
 from app.config import settings
 from evals.rag_evaluator import (
+    evaluate_citations,
     evaluate_decisions,
     evaluate_intent,
     evaluate_rag,
@@ -51,8 +52,8 @@ def setup_logging(verbose: bool = False) -> None:
 def get_rag_responses(
     questions: list[str],
     rag_endpoint: str,
-) -> tuple[list[str], list[list[str]]]:
-    """调用 RAG 系统（SSE 流式接口）获取回答和上下文。
+) -> tuple[list[str], list[list[str]], list[list[dict]]]:
+    """调用 RAG 系统（SSE 流式接口）获取回答、上下文和引用。
 
     解析 /api/chat 返回的 SSE 事件流，提取 token 事件中的内容和
     citation 事件中的引用信息。
@@ -62,17 +63,19 @@ def get_rag_responses(
         rag_endpoint: RAG API 端点
 
     Returns:
-        (answers, contexts) 元组
+        (answers, contexts, citations) 元组
     """
     import httpx
 
     answers = []
     contexts = []
+    all_citations = []
 
     for question in questions:
         try:
             answer_parts: list[str] = []
             retrieved_contexts: list[str] = []
+            sample_citations: list[dict] = []
 
             with httpx.stream(
                 "POST",
@@ -96,6 +99,11 @@ def get_rag_responses(
                                 content = event_data.get("content", "")
                                 if content:
                                     answer_parts.append(content)
+                            elif event_type == "citation":
+                                # 从 citation 事件提取引用信息
+                                cits = event_data.get("citations", [])
+                                if cits:
+                                    sample_citations = cits
                             elif event_type == "done":
                                 # 从 done 事件提取检索到的 chunk 文本
                                 ctx = event_data.get("retrieved_contexts", [])
@@ -113,13 +121,15 @@ def get_rag_responses(
             answer = "".join(answer_parts) if answer_parts else ""
             answers.append(answer)
             contexts.append(retrieved_contexts if retrieved_contexts else [])
+            all_citations.append(sample_citations)
 
         except Exception as e:
             logging.warning("获取问题 %s 的回答失败: %s", question[:30], e)
             answers.append("")
             contexts.append([])
+            all_citations.append([])
 
-    return answers, contexts
+    return answers, contexts, all_citations
 
 
 def _get_predicted_intents(
@@ -196,7 +206,7 @@ def main() -> int:
 
     # 获取 RAG 回答
     questions = [item["question"] for item in golden_data]
-    rag_answers, rag_contexts = get_rag_responses(questions, args.rag_endpoint)
+    rag_answers, rag_contexts, rag_citations = get_rag_responses(questions, args.rag_endpoint)
 
     # 收集 RAG 系统的意图预测（从 SSE error/done 事件推断）
     predicted_intents = _get_predicted_intents(golden_data, rag_answers)
@@ -235,6 +245,10 @@ def main() -> int:
     # Level 3: 决策质量
     decision_results = evaluate_decisions(golden_data, predicted_intents, rag_answers)
     results["level_3_decisions"] = decision_results
+
+    # Level 5: 引用准确率
+    citation_results = evaluate_citations(golden_data, rag_citations)
+    results["level_5_citations"] = citation_results
 
     # 添加元数据
     results["metadata"] = {
@@ -276,6 +290,12 @@ def main() -> int:
         ld = results["level_3_decisions"]
         print(f"  Reject Accuracy: {ld.get('reject_accuracy', 'N/A')}")
         print(f"  Formula Detection: {ld.get('formula_detection_rate', 'N/A')}")
+    print("\n--- Level 5: 引用准确率 ---")
+    if "level_5_citations" in results:
+        lc = results["level_5_citations"]
+        print(f"  Citation Accuracy: {lc.get('citation_accuracy', 'N/A')}")
+        print(f"  评估样本数: {lc.get('total_evaluated', 'N/A')} (准确: {lc.get('accurate_count', 0)}, 不准确: {lc.get('inaccurate_count', 0)}, 缺失: {lc.get('missing_count', 0)})")
+        print(f"  跳过(无规则): {lc.get('skipped_count', 'N/A')}")
     print("\n--- 按类别分组 ---")
     if "grouped_scores" in results and "by_category" in results.get("grouped_scores", {}):
         for cat, scores in results["grouped_scores"]["by_category"].items():
@@ -306,6 +326,7 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
     lr = results.get("level_1_retrieval", {})
     li = results.get("level_1_intent", {})
     ld = results.get("level_3_decisions", {})
+    lc = results.get("level_5_citations", {})
     avg_scores = results.get("avg_scores", {})
 
     # 构建 Level 2 指标表格行
@@ -378,6 +399,38 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
             <td><div style="background:{bar_color};height:18px;width:{bar_width:.1f}%;border-radius:3px;"></div></td>
           </tr>"""
 
+    # 构建引用准确率表格行
+    citation_rows = ""
+    status_style = {
+        "accurate": "color: #4caf50; font-weight: bold;",
+        "inaccurate": "color: #f44336; font-weight: bold;",
+        "missing": "color: #ff9800; font-weight: bold;",
+    }
+    status_cn = {
+        "accurate": "准确",
+        "inaccurate": "不准确",
+        "missing": "引用缺失",
+    }
+    for sample in lc.get("per_sample", []):
+        status = sample.get("status", "")
+        style = status_style.get(status, "")
+        cn_label = status_cn.get(status, status)
+        matched = ", ".join(sample.get("matched_rules", [])) or "-"
+        unmatched = ", ".join(sample.get("unmatched_rules", [])) or "-"
+        reason = sample.get("reason", "")
+        question_short = sample.get("question", "")[:40]
+        if len(sample.get("question", "")) > 40:
+            question_short += "..."
+        citation_rows += f"""
+          <tr>
+            <td>{sample.get('id', '')}</td>
+            <td title="{sample.get('question', '')}">{question_short}</td>
+            <td style="{style}">{cn_label}</td>
+            <td>{matched}</td>
+            <td>{unmatched}</td>
+            <td>{reason}</td>
+          </tr>"""
+
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -440,6 +493,19 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
   <table>
     <thead><tr><th>指标</th><th>值</th><th>可视化</th></tr></thead>
     <tbody>{decision_rows}</tbody>
+  </table>
+
+  <h2>Level 5：引用准确率</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="value">{lc.get('citation_accuracy', 0):.4f}</div><div class="label">引用准确率</div></div>
+    <div class="summary-card"><div class="value">{lc.get('accurate_count', 0)}</div><div class="label">准确</div></div>
+    <div class="summary-card"><div class="value">{lc.get('inaccurate_count', 0)}</div><div class="label">不准确</div></div>
+    <div class="summary-card"><div class="value">{lc.get('missing_count', 0)}</div><div class="label">引用缺失</div></div>
+  </div>
+  <p>评估样本数：{lc.get('total_evaluated', 'N/A')}（跳过无规则：{lc.get('skipped_count', 'N/A')}）</p>
+  <table>
+    <thead><tr><th>样本ID</th><th>问题</th><th>状态</th><th>匹配规则</th><th>未匹配规则</th><th>说明</th></tr></thead>
+    <tbody>{citation_rows}</tbody>
   </table>
 </div>
 </body>

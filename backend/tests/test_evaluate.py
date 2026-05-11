@@ -263,6 +263,7 @@ class TestEvaluateCLI:
         # 生成对应数量的 mock 回答
         mock_answers = [f"answer_{i}" for i in range(n)]
         mock_contexts = [[f"context_{i}"] for i in range(n)]
+        mock_citations = [[] for _ in range(n)]
         mock_scores = {
             "answer_relevancy": [0.85] * n,
             "faithfulness": [0.80] * n,
@@ -283,7 +284,7 @@ class TestEvaluateCLI:
                 str(output_path),
             ]
             with mock.patch("sys.argv", test_args):
-                with mock.patch.object(eval_module, "get_rag_responses", return_value=(mock_answers, mock_contexts)):
+                with mock.patch.object(eval_module, "get_rag_responses", return_value=(mock_answers, mock_contexts, mock_citations)):
                     with mock.patch("evals.rag_evaluator.ragas_evaluate", return_value=_make_mock_ragas_result(mock_scores)):
                         eval_module.main()
 
@@ -300,6 +301,7 @@ class TestEvaluateCLI:
 
         mock_answers = [f"answer_{i}" for i in range(n)]
         mock_contexts = [[f"context_{i}"] for i in range(n)]
+        mock_citations = [[] for _ in range(n)]
         mock_scores = {
             "answer_relevancy": [0.85] * n,
             "faithfulness": [0.80] * n,
@@ -314,7 +316,7 @@ class TestEvaluateCLI:
 
         test_args = ["evaluate.py", "--dataset", str(GOLDEN_DATASET_PATH)]
         with mock.patch("sys.argv", test_args):
-            with mock.patch.object(eval_module, "get_rag_responses", return_value=(mock_answers, mock_contexts)):
+            with mock.patch.object(eval_module, "get_rag_responses", return_value=(mock_answers, mock_contexts, mock_citations)):
                 with mock.patch("evals.rag_evaluator.ragas_evaluate", return_value=_make_mock_ragas_result(mock_scores)):
                     eval_module.main()
 
@@ -394,4 +396,256 @@ class TestEvaluationResultFormat:
         assert "by_difficulty" in formatted["grouped_scores"]
         assert "math_concept" in formatted["grouped_scores"]["by_intent"]
         assert "easy" in formatted["grouped_scores"]["by_difficulty"]
+
+
+class TestEvaluateCitations:
+    """测试 evaluate_citations() 引用准确率评估。"""
+
+    def test_accurate_when_citation_matches_rule(self):
+        """citation 与 citation_accuracy_rule 匹配时标记为准确。"""
+        from evals.rag_evaluator import evaluate_citations
+
+        golden_data = [
+            {
+                "id": "q001",
+                "question": "什么是函数？",
+                "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分",
+            },
+        ]
+        rag_citations = [
+            [
+                {
+                    "source_book": "必修第一册",
+                    "chapter": "第一章",
+                    "section": "函数",
+                    "page": 52,
+                    "chunk_type": "definition",
+                    "preview": "函数的定义...",
+                }
+            ]
+        ]
+
+        result = evaluate_citations(golden_data, rag_citations)
+
+        assert result["citation_accuracy"] == 1.0
+        assert result["accurate_count"] == 1
+        assert result["inaccurate_count"] == 0
+        assert result["missing_count"] == 0
+        assert result["per_sample"][0]["status"] == "accurate"
+
+    def test_missing_when_empty_citations(self):
+        """系统返回空 citations 时，该条目标记为引用缺失。"""
+        from evals.rag_evaluator import evaluate_citations
+
+        golden_data = [
+            {
+                "id": "q001",
+                "question": "什么是函数？",
+                "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分",
+            },
+        ]
+        rag_citations = [[]]
+
+        result = evaluate_citations(golden_data, rag_citations)
+
+        assert result["citation_accuracy"] == 0.0
+        assert result["missing_count"] == 1
+        assert result["per_sample"][0]["status"] == "missing"
+
+    def test_skip_when_no_rule(self):
+        """golden_dataset 条目缺少 citation_accuracy_rule 时跳过。"""
+        from evals.rag_evaluator import evaluate_citations
+
+        golden_data = [
+            {
+                "id": "q_chitchat",
+                "question": "你好",
+                "citation_accuracy_rule": None,
+            },
+            {
+                "id": "q001",
+                "question": "什么是函数？",
+                "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分",
+            },
+        ]
+        rag_citations = [
+            [],
+            [{"source_book": "必修第一册", "chapter": "第一章", "section": "函数", "page": 53, "chunk_type": "text", "preview": "..."}],
+        ]
+
+        result = evaluate_citations(golden_data, rag_citations)
+
+        assert result["total_evaluated"] == 1
+        assert result["skipped_count"] == 1
+        assert result["accurate_count"] == 1
+
+    def test_inaccurate_when_book_page_mismatch(self):
+        """citation 书名/页码与规则不匹配时标记为不准确。"""
+        from evals.rag_evaluator import evaluate_citations
+
+        golden_data = [
+            {
+                "id": "q001",
+                "question": "什么是函数？",
+                "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分",
+            },
+        ]
+        # 书名不匹配 + 页码不在范围内
+        rag_citations = [
+            [
+                {
+                    "source_book": "必修第二册",
+                    "chapter": "第一章",
+                    "section": "概率",
+                    "page": 180,
+                    "chunk_type": "definition",
+                    "preview": "概率的定义...",
+                }
+            ]
+        ]
+
+        result = evaluate_citations(golden_data, rag_citations)
+
+        assert result["citation_accuracy"] == 0.0
+        assert result["inaccurate_count"] == 1
+        assert result["per_sample"][0]["status"] == "inaccurate"
+
+    def test_multi_rule_citation(self):
+        """多引用规则（含"和"分隔）时正确匹配。"""
+        from evals.rag_evaluator import evaluate_citations
+
+        golden_data = [
+            {
+                "id": "q_cross",
+                "question": "函数与数列结合",
+                "citation_accuracy_rule": "应引用必修第一册50-60页的函数部分和选择性必修第二册95-110页的导数应用部分",
+            },
+        ]
+        rag_citations = [
+            [
+                {"source_book": "必修第一册", "chapter": "第一章", "section": "函数", "page": 55, "chunk_type": "text", "preview": "..."},
+                {"source_book": "选择性必修第二册", "chapter": "第三章", "section": "导数应用", "page": 100, "chunk_type": "text", "preview": "..."},
+            ]
+        ]
+
+        result = evaluate_citations(golden_data, rag_citations)
+
+        assert result["citation_accuracy"] == 1.0
+        assert result["per_sample"][0]["status"] == "accurate"
+        assert len(result["per_sample"][0]["matched_rules"]) == 2
+
+    def test_parse_citation_rule_various_formats(self):
+        """解析各种格式的 citation_accuracy_rule。"""
+        from evals.rag_evaluator import _parse_citation_rule
+
+        # 标准范围格式
+        rules1 = _parse_citation_rule("应引用必修第一册50-55页的函数定义部分")
+        assert len(rules1) == 1
+        assert rules1[0]["book"] == "必修第一册"
+        assert rules1[0]["page_start"] == 50
+        assert rules1[0]["page_end"] == 55
+
+        # 选择性必修格式
+        rules2 = _parse_citation_rule("应引用选择性必修第一册89页的椭圆部分")
+        assert len(rules2) == 1
+        assert rules2[0]["book"] == "选择性必修第一册"
+        assert rules2[0]["page_start"] == 89
+        assert rules2[0]["page_end"] == 89
+
+        # 多引用（含"和"）
+        rules3 = _parse_citation_rule("应引用必修第一册110-120页的对数函数部分和选择性必修第二册95-110页的导数应用部分")
+        assert len(rules3) == 2
+        assert rules3[0]["book"] == "必修第一册"
+        assert rules3[1]["book"] == "选择性必修第二册"
+
+    def test_check_citation_match_book_containment(self):
+        """书名匹配使用包含关系。"""
+        from evals.rag_evaluator import _check_citation_match
+
+        rule_entry = {"book": "必修第一册", "page_start": 50, "page_end": 55}
+
+        # rule 中的书名被 source_book 包含
+        assert _check_citation_match({"source_book": "必修第一册", "page": 52}, rule_entry) is True
+        # 不包含则不匹配
+        assert _check_citation_match({"source_book": "必修第二册", "page": 52}, rule_entry) is False
+        # 页码不在范围
+        assert _check_citation_match({"source_book": "必修第一册", "page": 60}, rule_entry) is False
+
+    def test_html_report_includes_citation_table(self):
+        """--html 输出包含中文引用准确率表格。"""
+        scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
+        sys.path.insert(0, str(scripts_dir))
+        import evaluate as eval_module
+
+        # 手动构建包含 citation 结果的 results 字典
+        results = {
+            "metadata": {"evaluated_at": "2026-01-01", "dataset": "test.json", "rag_endpoint": "http://localhost:8000"},
+            "level_1_retrieval": {"hit_rate_at_5": 0.8, "mrr": 0.7, "precision_at_5": 0.6, "recall_at_5": 0.5, "ndcg_at_5": 0.75, "evaluated_samples": 10, "skipped_chitchat_or_empty": 2},
+            "level_1_intent": {"accuracy": 0.9, "macro_avg": {"precision": 0.85, "recall": 0.88, "f1": 0.86}, "per_class": {}},
+            "level_3_decisions": {"reject_accuracy": 0.8, "normal_handling_accuracy": 0.95, "formula_detection_rate": 0.7},
+            "level_5_citations": {
+                "citation_accuracy": 0.85,
+                "total_evaluated": 10,
+                "accurate_count": 8,
+                "inaccurate_count": 1,
+                "missing_count": 1,
+                "skipped_count": 5,
+                "per_sample": [
+                    {"id": "q001", "question": "什么是函数？", "status": "accurate", "rule": "应引用必修第一册50-55页", "matched_rules": ["必修第一册 p50-55"], "unmatched_rules": [], "reason": "所有引用规则均已匹配"},
+                    {"id": "q002", "question": "什么是集合？", "status": "inaccurate", "rule": "应引用必修第一册1-8页", "matched_rules": [], "unmatched_rules": ["必修第一册 p1-8"], "reason": "未匹配规则: 必修第一册 p1-8"},
+                    {"id": "q003", "question": "导数的定义？", "status": "missing", "rule": "应引用选择性必修第二册70-85页", "matched_rules": [], "unmatched_rules": ["选择性必修第二册 p70-85"], "reason": "系统返回空 citations"},
+                ],
+            },
+            "avg_scores": {"faithfulness": 0.8, "context_recall": 0.75},
+        }
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            html_path = Path(tmpdir) / "report.html"
+            eval_module._generate_html_report(results, html_path)
+
+            assert html_path.exists()
+            html_content = html_path.read_text(encoding="utf-8")
+            # 验证包含中文引用准确率标题
+            assert "引用准确率" in html_content
+            assert "Level 5" in html_content
+            assert "准确" in html_content
+            assert "不准确" in html_content
+            assert "引用缺失" in html_content
+            assert "样本ID" in html_content
+            assert "q001" in html_content
+
+    def test_parse_same_book_multiple_ranges(self):
+        """同一册多页码范围（如 '必修第一册50-60页和120-135页'）。"""
+        from evals.rag_evaluator import _parse_citation_rule
+
+        rules = _parse_citation_rule(
+            "应引用必修第一册50-60页的函数部分和120-135页的数列部分"
+        )
+        assert len(rules) == 2
+        assert rules[0]["book"] == "必修第一册"
+        assert rules[0]["page_start"] == 50
+        assert rules[0]["page_end"] == 60
+        assert rules[1]["book"] == "必修第一册"
+        assert rules[1]["page_start"] == 120
+        assert rules[1]["page_end"] == 135
+
+    def test_parse_rule_with_yiji_separator(self):
+        """支持"以及"分隔词。"""
+        from evals.rag_evaluator import _parse_citation_rule
+
+        rules = _parse_citation_rule(
+            "应引用选择性必修第一册73-74页的直线参数方程部分以及109-123页的圆锥曲线标准方程部分"
+        )
+        assert len(rules) == 2
+        assert rules[0]["book"] == "选择性必修第一册"
+        assert rules[0]["page_start"] == 73
+        assert rules[1]["book"] == "选择性必修第一册"
+        assert rules[1]["page_start"] == 109
+
+    def test_parse_rule_empty_result(self):
+        """无法解析时返回空列表。"""
+        from evals.rag_evaluator import _parse_citation_rule
+
+        rules = _parse_citation_rule("无法匹配的文本")
+        assert rules == []
 
