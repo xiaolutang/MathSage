@@ -44,17 +44,6 @@ export default function AppLayout() {
     }
   }, [remove, activeId, navigate])
 
-  // Listen for conversation:created events from ChatWindow to refresh sidebar
-  useEffect(() => {
-    const handleCreated = () => {
-      refresh()
-    }
-    window.addEventListener('conversation:created', handleCreated)
-    return () => {
-      window.removeEventListener('conversation:created', handleCreated)
-    }
-  }, [refresh])
-
   // Close sidebar on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -88,7 +77,7 @@ export default function AppLayout() {
           onDeleteConversation={handleDeleteConversation}
         />
         <main className="flex-1 flex flex-col overflow-hidden min-w-0">
-          <Outlet />
+          <Outlet context={{ onConversationCreated: refresh }} />
         </main>
       </div>
     </div>

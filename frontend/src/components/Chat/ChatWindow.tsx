@@ -1,5 +1,5 @@
 import { useRef, useEffect, useCallback, useState } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useOutletContext } from 'react-router-dom'
 import { useChat, useUrlConversationLoader } from '../../hooks'
 import { MessageList } from './MessageList'
 import { ImageModal } from './ImageModal'
@@ -215,15 +215,14 @@ export default function ChatWindow() {
   }, [conversationId, urlConversationId, navigate])
 
   // Notify sidebar to refresh list after response completes
+  const { onConversationCreated } = useOutletContext<{ onConversationCreated?: () => void }>()
   const prevLoadingRef = useRef(isLoading)
   useEffect(() => {
     if (prevLoadingRef.current && !isLoading && conversationId && messages.length > 0) {
-      window.dispatchEvent(new CustomEvent('conversation:created', {
-        detail: { conversationId },
-      }))
+      onConversationCreated?.()
     }
     prevLoadingRef.current = isLoading
-  }, [isLoading, conversationId, messages.length])
+  }, [isLoading, conversationId, messages.length, onConversationCreated])
 
   return (
     <div className="flex flex-col h-full w-full">
