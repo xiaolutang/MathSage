@@ -8,9 +8,9 @@ CONTRACT-003: GET /api/health
 Response: {"status": "healthy"|"degraded", "chroma_connected": bool, "llm_available": bool, "chunk_count": int}
 
 资源所有权：
-  Chroma 和 Embedding 实例由 FastAPI lifespan 管理（app.state.vector_store）。
-  Health 端点只读取 lifespan 管理的实例状态，不自行创建资源，
-  确保健康检查反映的是应用运行时的真实状态。
+  ChromaVectorStore（app.state.chroma_store）和 RAG 组件（app.state.rag_*）
+  均由 FastAPI lifespan 管理。chroma_store 与 HybridRetriever 解耦，
+  确保 health check 只检测 Chroma 连接状态，不受 BM25/retriever 构建影响。
 
 设计决策：
   health_check 使用同步 handler（def 而非 async def），让 FastAPI 自动
@@ -39,9 +39,9 @@ def check_chroma(request: Request) -> tuple[bool, int]:
     """
     检测 Chroma 向量库连接状态。
 
-    直接使用 lifespan 管理的 vector_store 实例（app.state.vector_store），
-    不创建新的资源实例。如果 lifespan 初始化失败（vector_store 为 None），
-    则报告不可达，反映应用的真实运行时状态。
+    使用 lifespan 管理的独立 chroma_store 实例（app.state.chroma_store）。
+    此实例与 HybridRetriever 解耦，即使 BM25/retriever 构建失败，
+    Chroma 健康状态仍可独立检查。
 
     Args:
         request: FastAPI Request 对象，用于访问 app.state。
@@ -52,13 +52,13 @@ def check_chroma(request: Request) -> tuple[bool, int]:
         chunk_count: 向量库中的文档数量，不可达时为 0。
     """
     try:
-        vector_store = getattr(request.app.state, "vector_store", None)
+        chroma_store = getattr(request.app.state, "chroma_store", None)
 
-        if vector_store is None:
-            logger.warning("Chroma health check: vector_store not initialized (lifespan failure)")
+        if chroma_store is None:
+            logger.warning("Chroma health check: chroma_store not initialized (lifespan failure)")
             return False, 0
 
-        chunk_count = vector_store.count()
+        chunk_count = chroma_store.count()
         return True, chunk_count
     except Exception as exc:
         logger.warning("Chroma health check failed: %s", exc)

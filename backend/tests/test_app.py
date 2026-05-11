@@ -227,33 +227,17 @@ class TestHealthEndpoint:
 # ===========================================================================
 
 class TestLifespan:
-    """测试 lifespan 管理：启动时初始化 embedding 和 vector store。"""
+    """测试 lifespan 管理：启动时通过 registry 初始化 RAG 组件。"""
 
-    def test_lifespan_initializes_embedding(self):
-        """lifespan 启动时应初始化 embedding 实例并存入 app.state。"""
-        with mock.patch("app.rag.embeddings.DashScopeEmbeddingWrapper") as mock_emb_cls, \
-             mock.patch("app.rag.vector_store.ChromaVectorStore") as mock_vs_cls:
-            mock_instance = mock.MagicMock()
-            mock_emb_cls.return_value = mock_instance
-            mock_vs_cls.return_value = mock.MagicMock()
-
-            import importlib
-            import app.main as main_mod
-            importlib.reload(main_mod)
-            app = main_mod.create_app()
-
-            with TestClient(app):
-                # 验证 embedding 实例被初始化并存入 app.state
-                assert app.state.embedding is not None
-                mock_emb_cls.assert_called_once()
-
-    def test_lifespan_initializes_vector_store(self):
-        """lifespan 启动时应初始化 vector store 实例并存入 app.state。"""
-        with mock.patch("app.rag.embeddings.DashScopeEmbeddingWrapper") as mock_emb_cls, \
-             mock.patch("app.rag.vector_store.ChromaVectorStore") as mock_vs_cls:
-            mock_instance = mock.MagicMock()
-            mock_vs_cls.return_value = mock_instance
-            mock_emb_cls.return_value = mock.MagicMock()
+    def test_lifespan_initializes_embedder(self):
+        """lifespan 启动时应初始化 rag_embedder 实例并存入 app.state。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
 
             import importlib
             import app.main as main_mod
@@ -261,16 +245,18 @@ class TestLifespan:
             app = main_mod.create_app()
 
             with TestClient(app):
-                # 验证 vector store 实例被初始化并存入 app.state
-                assert app.state.vector_store is not None
-                mock_vs_cls.assert_called_once()
+                assert app.state.rag_embedder is not None
+                mock_build_emb.assert_called_once()
 
-    def test_lifespan_handles_embedding_init_failure(self):
-        """embedding 初始化失败时应优雅降级，app.state.embedding 为 None。"""
-        with mock.patch("app.rag.embeddings.DashScopeEmbeddingWrapper") as mock_emb_cls, \
-             mock.patch("app.rag.vector_store.ChromaVectorStore") as mock_vs_cls:
-            mock_emb_cls.side_effect = RuntimeError("API unavailable")
-            mock_vs_cls.return_value = mock.MagicMock()
+    def test_lifespan_initializes_retriever(self):
+        """lifespan 启动时应初始化 rag_retriever 实例并存入 app.state。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
 
             import importlib
             import app.main as main_mod
@@ -278,16 +264,78 @@ class TestLifespan:
             app = main_mod.create_app()
 
             with TestClient(app):
-                # embedding 初始化失败后应设为 None，不影响服务启动
-                assert app.state.embedding is None
-                assert app.state.vector_store is not None
+                assert app.state.rag_retriever is not None
+                mock_build_retriever.assert_called_once()
+
+    def test_lifespan_initializes_reranker(self):
+        """lifespan 启动时应初始化 rag_reranker 实例并存入 app.state。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_chroma.return_value = mock.MagicMock()
+
+            import importlib
+            import app.main as main_mod
+            importlib.reload(main_mod)
+            app = main_mod.create_app()
+
+            with TestClient(app):
+                assert app.state.rag_reranker is not None
+                mock_build_reranker.assert_called_once()
+
+    def test_lifespan_initializes_chroma_store(self):
+        """lifespan 启动时应初始化独立的 chroma_store 实例。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_chroma.return_value = mock.MagicMock()
+
+            import importlib
+            import app.main as main_mod
+            importlib.reload(main_mod)
+            app = main_mod.create_app()
+
+            with TestClient(app):
+                assert app.state.chroma_store is not None
+                mock_build_chroma.assert_called_once()
+
+    def test_lifespan_handles_embedder_init_failure(self):
+        """embedder 初始化失败时应优雅降级，app.state.rag_embedder 为 None。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.side_effect = RuntimeError("API unavailable")
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
+
+            import importlib
+            import app.main as main_mod
+            importlib.reload(main_mod)
+            app = main_mod.create_app()
+
+            with TestClient(app):
+                # embedder 初始化失败后应设为 None，不影响服务启动
+                assert app.state.rag_embedder is None
+                assert app.state.rag_retriever is not None
 
     def test_lifespan_cleanup_on_shutdown(self):
         """lifespan 关闭时应清理 app.state 中的资源。"""
-        with mock.patch("app.rag.embeddings.DashScopeEmbeddingWrapper") as mock_emb_cls, \
-             mock.patch("app.rag.vector_store.ChromaVectorStore") as mock_vs_cls:
-            mock_emb_cls.return_value = mock.MagicMock()
-            mock_vs_cls.return_value = mock.MagicMock()
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever.return_value = mock.MagicMock()
 
             import importlib
             import app.main as main_mod
@@ -297,8 +345,10 @@ class TestLifespan:
             with TestClient(app):
                 pass
             # 退出 context manager 后，资源应被清理
-            assert app.state.embedding is None
-            assert app.state.vector_store is None
+            assert app.state.rag_embedder is None
+            assert app.state.rag_reranker is None
+            assert app.state.rag_retriever is None
+            assert app.state.chroma_store is None
 
 
 # ===========================================================================

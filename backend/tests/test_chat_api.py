@@ -701,3 +701,69 @@ class TestConversationTitle:
                 assert title_arg == "短消息"
         finally:
             _restore_graph(original)
+
+
+# ---------------------------------------------------------------------------
+# 7. RAG 组件注入测试
+# ---------------------------------------------------------------------------
+
+
+class TestRAGComponentInjection:
+    """验证 lifespan 创建的 RAG 组件被注入到 graph config。"""
+
+    def test_app_state_rag_components_injected_into_graph_config(self):
+        """lifespan 创建的 RAG 组件应传进 graph.invoke 的 config。"""
+        mock_retriever = mock.MagicMock()
+        mock_reranker = mock.MagicMock()
+        mock_embedder = mock.MagicMock()
+        mock_chroma = mock.MagicMock()
+
+        import importlib
+        import app.config as config_mod
+        import app.main as main_mod
+
+        test_env = {
+            "NEWAPI_API_KEY": "sk-test-key",
+            "DASHSCOPE_API_KEY": "sk-test-dashscope",
+            "CORS_ORIGINS": '["http://localhost:5173","http://localhost:3000"]',
+        }
+        with mock.patch.dict(os.environ, test_env, clear=True), \
+             mock.patch("app.rag.registry.build_embedder", return_value=mock_embedder), \
+             mock.patch("app.rag.registry.build_reranker", return_value=mock_reranker), \
+             mock.patch("app.rag.registry.build_hybrid_retriever", return_value=mock_retriever), \
+             mock.patch("app.rag.registry.build_chroma_store", return_value=mock_chroma):
+
+            importlib.reload(config_mod)
+            importlib.reload(main_mod)
+            app = main_mod.create_app()
+
+            # 设置 mock graph
+            mock_graph = mock.MagicMock()
+            mock_graph.invoke.return_value = _mock_graph_invoke_result()
+            import app.api.routes.chat as chat_mod
+            original_graph = chat_mod._compiled_graph
+            chat_mod._compiled_graph = mock_graph
+
+            try:
+                # 必须用 context manager 触发 lifespan startup
+                with TestClient(app, raise_server_exceptions=False) as client:
+                    # 先确认 lifespan 确实将 mock 组件写入了 app.state
+                    assert app.state.rag_retriever is mock_retriever
+
+                    response = client.post(
+                        "/api/chat",
+                        json={"message": "test", "conversation_id": "conv-inject-1"},
+                    )
+                    assert response.status_code == 200
+
+                    invoke_call = mock_graph.invoke.call_args
+                    config = invoke_call[0][1]
+                    configurable = config["configurable"]
+
+                    # 验证 lifespan 创建的 RAG 组件被注入到 graph config
+                    assert configurable.get("rag_retriever") is mock_retriever
+                    assert configurable.get("rag_reranker") is mock_reranker
+                    assert configurable.get("rag_embedder") is mock_embedder
+                    assert configurable["thread_id"] == "conv-inject-1"
+            finally:
+                chat_mod._compiled_graph = original_graph

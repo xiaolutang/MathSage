@@ -210,43 +210,80 @@ class TestHealthResponseFormat:
 class TestCheckChroma:
     """测试 check_chroma 函数。"""
 
-    def test_reuses_app_state_vector_store(self):
-        """check_chroma 应优先复用 app.state.vector_store。"""
+    def test_reuses_app_state_chroma_store(self):
+        """check_chroma 应直接使用 app.state.chroma_store 检查 Chroma。"""
         from app.api.routes.health import check_chroma
 
         mock_request = mock.MagicMock()
-        mock_vs = mock.MagicMock()
-        mock_vs.count.return_value = 100
-        mock_request.app.state.vector_store = mock_vs
+        mock_store = mock.MagicMock()
+        mock_store.count.return_value = 100
+        mock_request.app.state.chroma_store = mock_store
 
         connected, count = check_chroma(mock_request)
         assert connected is True
         assert count == 100
-        mock_vs.count.assert_called_once()
+        mock_store.count.assert_called_once()
 
-    def test_returns_false_when_no_state(self):
-        """app.state.vector_store 为 None 时应返回 (False, 0)，不创建新实例。"""
+    def test_returns_false_when_no_chroma_store(self):
+        """app.state.chroma_store 为 None 时应返回 (False, 0)，不创建新实例。"""
         from app.api.routes.health import check_chroma
 
         mock_request = mock.MagicMock()
-        mock_request.app.state.vector_store = None
+        mock_request.app.state.chroma_store = None
 
         connected, count = check_chroma(mock_request)
         assert connected is False
         assert count == 0
 
     def test_returns_false_on_count_failure(self):
-        """vector_store.count() 抛异常时返回 (False, 0)。"""
+        """chroma_store.count() 抛异常时返回 (False, 0)。"""
         from app.api.routes.health import check_chroma
 
         mock_request = mock.MagicMock()
-        mock_vs = mock.MagicMock()
-        mock_vs.count.side_effect = Exception("Connection lost")
-        mock_request.app.state.vector_store = mock_vs
+        mock_store = mock.MagicMock()
+        mock_store.count.side_effect = Exception("Connection lost")
+        mock_request.app.state.chroma_store = mock_store
 
         connected, count = check_chroma(mock_request)
         assert connected is False
         assert count == 0
+
+
+class TestHealthIndependentOfRetriever:
+    """验证 health check 独立于 HybridRetriever 构建。"""
+
+    def test_chroma_healthy_when_retriever_fails(self):
+        """retriever 构建失败但 Chroma 可达时，health 应报告 chroma_connected=True。"""
+        test_env = {
+            "NEWAPI_API_KEY": "sk-test-key",
+            "DASHSCOPE_API_KEY": "sk-test-dashscope",
+            "CORS_ORIGINS": '["http://localhost:5173"]',
+        }
+        with mock.patch.dict(os.environ, test_env, clear=True):
+            import importlib
+            import app.config as config_mod
+            importlib.reload(config_mod)
+
+            # retriever 构建失败，但 chroma_store 成功
+            with mock.patch("app.rag.registry.build_embedder", return_value=mock.MagicMock()), \
+                 mock.patch("app.rag.registry.build_reranker", return_value=mock.MagicMock()), \
+                 mock.patch("app.rag.registry.build_hybrid_retriever", side_effect=RuntimeError("BM25 failed")), \
+                 mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma, \
+                 mock.patch("app.api.routes.health.check_llm", return_value=True):
+                mock_store = mock.MagicMock()
+                mock_store.count.return_value = 50
+                mock_build_chroma.return_value = mock_store
+
+                import app.main as main_mod
+                importlib.reload(main_mod)
+                app = main_mod.create_app()
+
+                with TestClient(app, raise_server_exceptions=False) as client:
+                    response = client.get("/api/health")
+                    data = response.json()
+                    # Chroma 独立可达，不受 retriever 失败影响
+                    assert data["chroma_connected"] is True
+                    assert data["chunk_count"] == 50
 
 
 class TestCheckLLM:

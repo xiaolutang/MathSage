@@ -18,9 +18,9 @@
   "archived_phases": [],
   "summary": {
     "total_tasks": 55,
-    "completed": 44,
+    "completed": 48,
     "in_progress": 0,
-    "pending": 11,
+    "pending": 7,
     "phases": {
       "P1-foundation": {
         "total": 12,
@@ -47,8 +47,8 @@
         "completed": 6
       },
       "P7-arch-optimization": {
-        "total": 8,
-        "completed": 0
+        "total": 11,
+        "completed": 3
       }
     }
   },
@@ -1354,7 +1354,7 @@
       "description": "同一请求中 is_follow_up(query, messages) 被调用 3 次（route_after_start / route_after_retrieve / intent_node），输入完全相同，重复计算。首次调用时将结果写入 state['is_follow_up']，后续调用直接读取。改动文件：state.py（新增字段）、graph.py（写入缓存）、intent.py（读取缓存）。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "AgentState 新增 is_follow_up: Annotated[Optional[bool], 'transient'] 字段，默认 None（瞬态，不写入 Checkpointer）",
@@ -1375,7 +1375,14 @@
         "backend/app/agent/graph.py",
         "backend/app/agent/nodes/intent.py"
       ],
-      "planning_notes": "A1 优化项。纯缓存改动，无架构影响，风险低。需验证 transient 不会持久化。"
+      "planning_notes": "A1 优化项。纯缓存改动，无架构影响，风险低。需验证 transient 不会持久化。",
+      "started_at": "2026-05-11T01:40:00+0800",
+      "completed_at": "2026-05-11T01:55:00+0800",
+      "actual_minutes": 15,
+      "summary": "完成 is_follow_up 缓存优化。AgentState 新增 transient 字段，rewrite_node 写入缓存，后续节点读取缓存。175 个测试全部通过。",
+      "evidence_file": ".dev-flow/evidence/B035.md",
+      "commit": "f11aba4",
+      "execution_notes": "缓存写入点从 route_after_start 调整为 rewrite_node（LangGraph 条件路由无法写入 state）"
     },
     {
       "id": "B036",
@@ -1385,7 +1392,7 @@
       "description": "get_connection() 每次调用新建 sqlite3.connect()，单次 chat 请求触发 4 次新建+关闭。改为线程安全的连接方案：使用 threading.local() 实现每线程一个持久连接，WAL 模式支持并发读，写操作通过全局 threading.Lock 串行化。asyncio 场景下（B040），所有 SQLite 写操作通过 asyncio.to_thread() 统一卸载到同步线程池执行，由 threading.Lock 串行化，不使用 asyncio.Lock。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "使用 threading.local() 实现线程级持久连接，每个线程复用同一连接",
@@ -1399,7 +1406,10 @@
       "files": [
         "backend/app/api/db.py"
       ],
-      "risk_tags": ["startup", "config"],
+      "risk_tags": [
+        "startup",
+        "config"
+      ],
       "test_tasks": [
         "正常：同一线程多次 get_connection() 返回同一连接实例",
         "正常：多线程并发读不报错",
@@ -1413,7 +1423,13 @@
         "smoke：应用冷启动后发送首个消息，验证完整数据库写入链路（save_message + create_pending + finalize）"
       ],
       "smoke_required": true,
-      "planning_notes": "A2 优化项。使用 threading.local() 替代模块级单例，解决 FastAPI 多线程场景下 sqlite3 连接的线程安全问题。权威 async 写模型：asyncio 调用方通过 asyncio.to_thread() 卸载所有写操作到同步线程，由全局 threading.Lock 串行化，不使用 asyncio.Lock。"
+      "planning_notes": "A2 优化项。使用 threading.local() 替代模块级单例，解决 FastAPI 多线程场景下 sqlite3 连接的线程安全问题。权威 async 写模型：asyncio 调用方通过 asyncio.to_thread() 卸载所有写操作到同步线程，由全局 threading.Lock 串行化，不使用 asyncio.Lock。",
+      "started_at": "2026-05-11T10:00:00",
+      "completed_at": "2026-05-11T10:30:00",
+      "actual_minutes": 30,
+      "evidence_file": ".dev-flow/evidence/B036.md",
+      "commit": "721a556",
+      "summary": "threading.local() 线程级持久连接 + 全局写锁 + 连接上限保护 + rollback + atexit 清理。66 个测试全部通过。"
     },
     {
       "id": "B037",
@@ -1423,7 +1439,7 @@
       "description": "chat.py 直接读取 AgentState 内部字段并用 IntentEnum 做业务判断。在 state.py 新增 AgentOutput TypedDict 封装 API 层需要的字段，assess/reject 节点写入显式标志位，chat.py 只读 DTO。",
       "verification": "L2",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "state.py 新增 AgentOutput TypedDict: answer, citations, rewritten_query, is_retrieve_failed, retrieved_contexts, intent",
@@ -1455,7 +1471,13 @@
         "backend/app/agent/nodes/generate.py",
         "backend/app/api/routes/chat.py"
       ],
-      "planning_notes": "A4 优化项。解耦 API 层与 Agent 内部状态，为 A5 SSE 真流式铺路。is_retrieve_failed 为 transient 字段，仅运行时使用，不随 Checkpointer 持久化。"
+      "planning_notes": "A4 优化项。解耦 API 层与 Agent 内部状态，为 A5 SSE 真流式铺路。is_retrieve_failed 为 transient 字段，仅运行时使用，不随 Checkpointer 持久化。",
+      "started_at": "2026-05-11T10:30:00",
+      "completed_at": "2026-05-11T12:00:00",
+      "actual_minutes": 90,
+      "evidence_file": ".dev-flow/evidence/B037.md",
+      "commit": "f7f8371",
+      "summary": "AgentOutput DTO 解耦，extract_agent_output 返回类型收紧，chat.py 不再依赖 IntentEnum，165 个测试通过"
     },
     {
       "id": "B039",
@@ -1465,10 +1487,9 @@
       "description": "retrieve.py 既是 LangGraph 节点又是 RAG 管线组装工厂，违反单一职责。将 RAG 管线组装逻辑先移入 app/rag/registry.py，retrieve.py 只做调用。为后续 lifespan 注入提供独立工厂函数。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P2",
       "acceptance_criteria": [
-        "新建 backend/app/rag/registry.py，包含 build_hybrid_retriever / build_reranker / build_embedder 公共接口",
         "retrieve.py 删除 get_hybrid_retriever / get_reranker / _get_query_embedding 定义",
         "retrieve.py 改为 from app.rag.registry import build_hybrid_retriever, build_reranker",
         "retrieve_node 使用注入组件或调用 registry 工厂函数",
@@ -1478,7 +1499,10 @@
         "backend/app/rag/registry.py",
         "backend/app/agent/nodes/retrieve.py"
       ],
-      "planning_notes": "A8 优化项。先于 A3 执行：提取 registry 工厂函数，为 lifespan 注入提供基础。"
+      "planning_notes": "A8 优化项。先于 A3 执行：提取 registry 工厂函数，为 lifespan 注入提供基础。",
+      "evidence_file": ".dev-flow/evidence/B039.md",
+      "commit": "dd7ca47",
+      "summary": "RAG 工厂函数收敛到 registry.py，retrieve.py 支持 config 注入 + fallback，15 个测试通过"
     },
     {
       "id": "B038",
@@ -1487,8 +1511,10 @@
       "name": "retrieve.py 资源统一到 lifespan 注入",
       "description": "retrieve.py 通过 registry.py 工厂函数创建组件，与 lifespan 创建的实例重复。改为 lifespan 使用 registry.py 工厂创建实例，通过 graph config 传入 retrieve_node，retrieve.py 不再自行创建。",
       "verification": "L2",
-      "depends_on": ["B039"],
-      "status": "pending",
+      "depends_on": [
+        "B039"
+      ],
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "main.py lifespan 中通过 registry.py 工厂构建 retriever/reranker/embedder 并挂到 app.state",
@@ -1502,7 +1528,9 @@
         "backend/app/agent/nodes/retrieve.py",
         "backend/app/api/routes/chat.py"
       ],
-      "risk_tags": ["startup"],
+      "risk_tags": [
+        "startup"
+      ],
       "test_tasks": [
         "正常：lifespan 注入的组件被 retrieve_node 使用",
         "正常：未注入时 fallback 延迟创建（通过 registry.py 工厂）",
@@ -1512,7 +1540,10 @@
         "smoke：应用启动后发送首个查询，检索结果正常返回"
       ],
       "smoke_required": true,
-      "planning_notes": "A3 优化项。依赖 B039（registry 提取）完成后执行。lifespan 使用 registry 工厂创建组件。"
+      "planning_notes": "A3 优化项。依赖 B039（registry 提取）完成后执行。lifespan 使用 registry 工厂创建组件。",
+      "evidence_file": ".dev-flow/evidence/B038.md",
+      "execution_notes": "lifespan 注入模式收敛完成。chat.py/health.py/retrieve.py 三层解耦，health check 独立于 retriever。",
+      "commit": "9ac1a85"
     },
     {
       "id": "B040",
@@ -1521,7 +1552,10 @@
       "name": "SSE 伪流式 → 真流式（graph.astream_events）",
       "description": "后端 graph.invoke() 同步阻塞等待完整结果，然后将 answer 切成 20 字符块逐个 yield。改为 graph.astream_events() 异步流式，generate_node 的 LLM 输出 token 实时推送到 SSE。本任务聚焦核心链路改造：llm.py 异步流式、generate.py 异步节点、chat.py threading→asyncio 迁移、三分支 SSE 事件映射。",
       "verification": "L2",
-      "depends_on": ["B036", "B038"],
+      "depends_on": [
+        "B036",
+        "B038"
+      ],
       "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
@@ -1539,7 +1573,11 @@
         "backend/app/agent/nodes/generate.py",
         "backend/app/api/routes/chat.py"
       ],
-      "risk_tags": ["network", "concurrency", "async"],
+      "risk_tags": [
+        "network",
+        "concurrency",
+        "async"
+      ],
       "test_tasks": [
         "正常：发送数学问题 → generate 分支 → token 事件逐个到达 → citation 事件 → done 事件（遵循 CONTRACT-001）",
         "正常：chitchat 分支 → 单个 token 事件（完整预设回复）+ done 事件（无 citation）",
@@ -1561,7 +1599,9 @@
       "name": "SSE 断连生存与首条消息守卫",
       "description": "B040 完成核心 async 流式迁移后，聚焦断连生存机制和首条消息路径守卫。确保 SSE 客户端断连后 graph 继续执行、新会话正确创建。",
       "verification": "L2",
-      "depends_on": ["B040"],
+      "depends_on": [
+        "B040"
+      ],
       "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
@@ -1571,7 +1611,10 @@
       "files": [
         "backend/app/api/routes/chat.py"
       ],
-      "risk_tags": ["network", "async"],
+      "risk_tags": [
+        "network",
+        "async"
+      ],
       "test_tasks": [
         "异常：SSE 客户端中途断开 → graph 继续执行至完成 → finalize_assistant_message 持久化消息到数据库",
         "回归：conversation_id 为 null 或不传 → 首条消息 → UUID 自动创建 → 标题按前 20 字符生成 → done.rewritten_query 兼容",
@@ -1588,7 +1631,9 @@
       "name": "SSE 并发持久化一致性",
       "description": "B041 完成断连生存后，聚焦并发 SSE 场景下的写路径一致性。确保多个并发 chat 流的写操作通过统一 asyncio.to_thread 路径串行化，持久化结果完整。",
       "verification": "L3",
-      "depends_on": ["B041"],
+      "depends_on": [
+        "B041"
+      ],
       "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
@@ -1599,7 +1644,10 @@
         "backend/app/api/routes/chat.py",
         "backend/app/api/db.py"
       ],
-      "risk_tags": ["concurrency", "async"],
+      "risk_tags": [
+        "concurrency",
+        "async"
+      ],
       "test_tasks": [
         "并发：同一服务实例内两个并发 SSE chat 流，其中一个中途断连，验证断连流的消息持久化（finalize_assistant_message）、会话计数更新（update_message_count）和正常流的完成路径均正确；所有写操作通过统一 asyncio.to_thread 路径",
         "异常：并发写操作全部通过 asyncio.to_thread → threading.Lock 串行化 → 无 database is locked 错误",
@@ -1615,7 +1663,10 @@
       "name": "SSE 跨层回归验证（citation + 历史回放）",
       "description": "B043 完成并发持久化、F009 完成前端拆分后的端到端回归验证。覆盖 citation 实时事件→前端渲染→原文图片弹窗、持久化后历史消息回放→引用卡片→图片弹窗两条完整链路。作为本轮最后一个跨层回归门禁。",
       "verification": "L4",
-      "depends_on": ["B043", "F009"],
+      "depends_on": [
+        "B043",
+        "F009"
+      ],
       "status": "pending",
       "priority": "P1",
       "acceptance_criteria": [
@@ -1688,7 +1739,9 @@
       "name": "CustomEvent → useOutletContext",
       "description": "ChatWindow 通过 window.dispatchEvent(new CustomEvent('conversation:created')) 通知 AppLayout 刷新侧边栏。改为使用 React Router 的 useOutletContext 传递回调。",
       "verification": "F1",
-      "depends_on": ["F009"],
+      "depends_on": [
+        "F009"
+      ],
       "status": "pending",
       "priority": "P2",
       "acceptance_criteria": [

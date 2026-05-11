@@ -62,6 +62,7 @@ def assess_node(state: dict[str, Any]) -> dict[str, Any]:
         return {
             "should_retry": False,
             "retry_count": retry_count,
+            "is_retrieve_failed": False,
         }
 
     # score 未达标，检查是否还能重试
@@ -106,6 +107,7 @@ def assess_node(state: dict[str, Any]) -> dict[str, Any]:
         "retry_count": retry_count,
         "answer": _FAIL_ANSWER,
         "intent": IntentEnum.RETRIEVE_FAILED,
+        "is_retrieve_failed": True,
     }
 
 

@@ -110,6 +110,8 @@ class TestAgentStateFields:
             "rewritten_query",
             "retrieved_chunks",
             "retrieval_score",
+            "is_follow_up",
+            "is_retrieve_failed",
             "intent",
             "intent_confidence",
             "should_retry",
@@ -180,6 +182,7 @@ class TestAgentStateDefaults:
         assert state["retrieved_chunks"] == []
         assert state["retrieval_score"] == 0.0
         assert state["is_follow_up"] is None
+        assert state["is_retrieve_failed"] is False
         assert state["intent"] is None
         assert state["intent_confidence"] == 0.0
         assert state["should_retry"] is False

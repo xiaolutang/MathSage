@@ -74,6 +74,20 @@ def build_hybrid_retriever() -> Any:
     return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
 
 
+def build_chroma_store() -> Any:
+    """构建独立的 ChromaVectorStore 实例。
+
+    供 health check 使用，与 HybridRetriever 解耦。
+    如果 retriever/BM25 构建失败，Chroma 健康状态仍可独立检查。
+
+    Returns:
+        ChromaVectorStore 实例。
+    """
+    from app.rag.vector_store import ChromaVectorStore
+
+    return ChromaVectorStore(collection_name=settings.CHROMA_COLLECTION_NAME)
+
+
 def get_query_embedding(embedder: Any, query: str) -> list[float]:
     """生成 query 的嵌入向量。
 

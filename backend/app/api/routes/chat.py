@@ -40,7 +40,7 @@ import threading
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
@@ -220,7 +220,7 @@ def _run_graph_and_persist(
             loop.call_soon_threadsafe(async_event.set)
 
 
-async def _sse_event_generator(message: str, conversation_id: str):
+async def _sse_event_generator(message: str, conversation_id: str, app_state: object):
     """生成 SSE 事件的异步生成器。
 
     graph 执行在 threading.Thread 中运行，与 SSE 连接完全解耦。
@@ -228,7 +228,14 @@ async def _sse_event_generator(message: str, conversation_id: str):
     生成器通过 queue.Queue + asyncio.sleep 轮询获取结果。
     """
     graph = _get_graph()
-    config = {"configurable": {"thread_id": conversation_id}}
+    config: dict = {"configurable": {"thread_id": conversation_id}}
+
+    # 注入 lifespan 创建的 RAG 组件到 graph config
+    if app_state is not None:
+        for key in ("rag_retriever", "rag_reranker", "rag_embedder"):
+            component = getattr(app_state, key, None)
+            if component is not None:
+                config["configurable"][key] = component
 
     try:
         state = default_agent_state(query=message)
@@ -328,7 +335,7 @@ async def _sse_event_generator(message: str, conversation_id: str):
 
 
 @router.post("/chat")
-async def chat(request: ChatRequest):
+async def chat(chat_request: ChatRequest, request: Request):
     """Chat 端点。
 
     接收用户消息，通过 LangGraph Agent 处理。
@@ -337,7 +344,8 @@ async def chat(request: ChatRequest):
     SSE 事件流包含 token / citation / done / error 四种事件类型。
 
     Args:
-        request: Chat 请求体，包含 message 和可选的 conversation_id。
+        chat_request: Chat 请求体，包含 message 和可选的 conversation_id。
+        request: FastAPI Request 对象，用于获取 app.state 中的 RAG 组件。
 
     Returns:
         EventSourceResponse (SSE 流式响应)。
@@ -346,14 +354,14 @@ async def chat(request: ChatRequest):
         HTTPException 422: message 为空（Pydantic 验证）。
     """
     # 解析或生成 conversation_id
-    conversation_id = request.conversation_id
+    conversation_id = chat_request.conversation_id
     if not conversation_id:
         conversation_id = str(uuid.uuid4())
 
     # 初始化会话元数据（新会话自动生成标题）
-    await asyncio.to_thread(init_conversation, conversation_id, request.message)
+    await asyncio.to_thread(init_conversation, conversation_id, chat_request.message)
 
     # SSE 流式响应
     return EventSourceResponse(
-        _sse_event_generator(request.message, conversation_id)
+        _sse_event_generator(chat_request.message, conversation_id, request.app.state)
     )

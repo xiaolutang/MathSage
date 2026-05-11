@@ -24,8 +24,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
 from app.api.routes import health, chat, conversations, images
-from app.rag.embeddings import DashScopeEmbeddingWrapper
-from app.rag.vector_store import ChromaVectorStore
+from app.rag import registry as rag_registry
 
 logger = logging.getLogger(__name__)
 
@@ -47,21 +46,37 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """
     logger.info("Application startup: initializing resources...")
 
-    # 初始化 Embedding 实例
+    # 初始化 Embedding 实例（通过 registry 工厂）
     try:
-        app.state.embedding = DashScopeEmbeddingWrapper()
+        app.state.rag_embedder = rag_registry.build_embedder()
         logger.info("Embedding instance initialized successfully")
     except Exception as exc:
         logger.error("Failed to initialize embedding: %s", exc)
-        app.state.embedding = None
+        app.state.rag_embedder = None
 
-    # 初始化 VectorStore 实例
+    # 初始化 Reranker 实例
     try:
-        app.state.vector_store = ChromaVectorStore()
-        logger.info("VectorStore instance initialized successfully")
+        app.state.rag_reranker = rag_registry.build_reranker()
+        logger.info("Reranker instance initialized successfully")
     except Exception as exc:
-        logger.error("Failed to initialize vector store: %s", exc)
-        app.state.vector_store = None
+        logger.error("Failed to initialize reranker: %s", exc)
+        app.state.rag_reranker = None
+
+    # 初始化 HybridRetriever 实例
+    try:
+        app.state.rag_retriever = rag_registry.build_hybrid_retriever()
+        logger.info("HybridRetriever instance initialized successfully")
+    except Exception as exc:
+        logger.error("Failed to initialize retriever: %s", exc)
+        app.state.rag_retriever = None
+
+    # 初始化独立的 ChromaVectorStore（供 health check 使用）
+    try:
+        app.state.chroma_store = rag_registry.build_chroma_store()
+        logger.info("ChromaVectorStore instance initialized successfully")
+    except Exception as exc:
+        logger.error("Failed to initialize chroma_store: %s", exc)
+        app.state.chroma_store = None
 
     logger.info("Application startup complete")
 
@@ -69,8 +84,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Shutdown
     logger.info("Application shutdown: cleaning up resources...")
-    app.state.embedding = None
-    app.state.vector_store = None
+    app.state.rag_embedder = None
+    app.state.rag_reranker = None
+    app.state.rag_retriever = None
+    app.state.chroma_store = None
     logger.info("Application shutdown complete")
 
 
