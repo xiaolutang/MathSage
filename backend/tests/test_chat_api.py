@@ -1272,6 +1272,67 @@ class TestDisconnectSafety:
         finally:
             _restore_graph(original, db_patches)
 
+    @pytest.mark.asyncio
+    async def test_graph_persists_after_consumer_cancel(self):
+        """SSE 消费者中途被取消后，graph task 继续运行至完成并调用 finalize。
+
+        验证断连生存的核心保证：客户端断连不影响后端持久化。
+        通过直接迭代 _sse_event_generator 并取消消费者 task 模拟断连。
+        """
+        import app.api.routes.chat as chat_mod
+
+        events = _make_generate_events(tokens=["t1", "t2", "t3"], answer="完整回答")
+        mock_graph, original, db_patches = _setup_mock_graph(events)
+
+        finalize_event = asyncio.Event()
+        original_fn = chat_mod.finalize_assistant_message_strict
+
+        def track_finalize(*args, **kwargs):
+            finalize_event.set()
+
+        chat_mod.finalize_assistant_message_strict = mock.MagicMock(
+            side_effect=track_finalize,
+        )
+
+        try:
+            app = _create_test_app()
+            gen = chat_mod._sse_event_generator(
+                "test", "conv-dc-persist", app.state,
+            )
+
+            first_event = asyncio.Event()
+
+            async def consume_until_cancel():
+                """消费事件，收到第一个后标记，等待被取消。"""
+                async for _ in gen:
+                    first_event.set()
+                    # 保持运行直到被取消
+                    await asyncio.sleep(0.1)
+
+            consumer = asyncio.create_task(consume_until_cancel())
+
+            # 等待至少一个事件被消费
+            await asyncio.wait_for(first_event.wait(), timeout=15)
+
+            # 取消消费者（模拟 SSE 断连）
+            consumer.cancel()
+            try:
+                await consumer
+            except (asyncio.CancelledError, StopAsyncIteration, Exception):
+                pass
+
+            # 等待 graph task 完成 finalize（断连后仍应持久化）
+            await asyncio.wait_for(finalize_event.wait(), timeout=15)
+
+            # finalize 必须被调用（断连后持久化完成）
+            assert finalize_event.is_set()
+            chat_mod.finalize_assistant_message_strict.assert_called_once()
+            call_args = chat_mod.finalize_assistant_message_strict.call_args
+            assert call_args[0][0] == "conv-dc-persist"
+        finally:
+            chat_mod.finalize_assistant_message_strict = original_fn
+            _restore_graph(original, db_patches)
+
 
 # ---------------------------------------------------------------------------
 # 10. 有界队列与 backpressure 测试
