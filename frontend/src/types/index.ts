@@ -1,6 +1,8 @@
 // Message types for chat communication
 export interface Message {
   id: string
+  /** Backend database integer ID (set when loaded from API, null for streaming messages). */
+  dbId?: number | null
   role: 'user' | 'assistant'
   content: string
   citations?: Citation[]

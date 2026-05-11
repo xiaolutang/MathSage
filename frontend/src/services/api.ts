@@ -158,6 +158,7 @@ export interface ConversationResponse {
 
 export interface MessagesResponse {
   messages: Array<{
+    id: number
     role: string
     content: string
     created_at: string
@@ -184,4 +185,41 @@ export function deleteConversation(
   return fetchJSON<{ status: string }>(`/conversations/${conversationId}`, {
     method: 'DELETE',
   })
+}
+
+// ---------------------------------------------------------------------------
+// Feedback API (CONTRACT-005)
+// ---------------------------------------------------------------------------
+
+export interface FeedbackResponse {
+  id: number | null
+  conversation_id: string
+  message_id: number
+  rating: 'positive' | 'negative' | null
+  created_at: string | null
+}
+
+/** Submit feedback (positive/negative) for a message. Upserts on conflict. */
+export function submitFeedback(
+  conversationId: string,
+  messageId: number,
+  rating: 'positive' | 'negative',
+): Promise<FeedbackResponse> {
+  return fetchJSON<FeedbackResponse>(
+    `/conversations/${conversationId}/messages/${messageId}/feedback`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ rating }),
+    },
+  )
+}
+
+/** Get existing feedback for a message. Returns null rating when no feedback exists. */
+export function getFeedback(
+  conversationId: string,
+  messageId: number,
+): Promise<FeedbackResponse> {
+  return fetchJSON<FeedbackResponse>(
+    `/conversations/${conversationId}/messages/${messageId}/feedback`,
+  )
 }

@@ -11,10 +11,12 @@ export function MessageList({
   messages,
   isLoading,
   onViewImage,
+  conversationId,
 }: {
   messages: Message[]
   isLoading: boolean
   onViewImage?: (citation: Citation) => void
+  conversationId: string | null
 }) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const prevMessageCountRef = useRef(messages.length)
@@ -38,7 +40,12 @@ export function MessageList({
   return (
     <div className="max-w-3xl mx-auto">
       {messages.map((message) => (
-        <MessageItem key={message.id} message={message} onViewImage={onViewImage} />
+        <MessageItem
+          key={message.id}
+          message={message}
+          onViewImage={onViewImage}
+          conversationId={conversationId}
+        />
       ))}
       {showTyping && <TypingIndicator />}
       <div ref={messagesEndRef} />

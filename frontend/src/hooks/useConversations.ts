@@ -17,6 +17,7 @@ export function sanitizeCitations(raw: unknown): Citation[] {
 
 /** Convert API response message to local Message type. */
 export function toMessage(msg: {
+  id?: number
   role: string
   content: string
   created_at: string
@@ -24,6 +25,7 @@ export function toMessage(msg: {
 }): Message {
   return {
     id: generateId(),
+    dbId: msg.id ?? null,
     role: msg.role as 'user' | 'assistant',
     content: msg.content,
     citations: sanitizeCitations(msg.citations),

@@ -248,6 +248,7 @@ export default function ChatWindow() {
             messages={messages}
             isLoading={isLoading || isRestoringReply}
             onViewImage={handleViewImage}
+            conversationId={conversationId}
           />
         </div>
       )}

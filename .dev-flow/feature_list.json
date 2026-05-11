@@ -232,7 +232,10 @@
       "smoke_required": true,
       "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
       "files": ["backend/app/api/routes/feedback.py", "backend/app/api/db.py"],
-      "planning_notes": ""
+      "planning_notes": "",
+      "status": "completed",
+      "commit": "169b640",
+      "summary": "用户反馈 API 完成：POST/GET feedback，upsert，级联删除，10 测试通过"
     },
     {
       "id": "F01",
@@ -271,9 +274,9 @@
   "summary": {
     "total": 8,
     "by_status": {
-      "pending": 4,
+      "pending": 3,
       "in_progress": 0,
-      "completed": 4,
+      "completed": 5,
       "blocked": 0,
       "cancelled": 0
     },
