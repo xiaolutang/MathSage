@@ -34,6 +34,7 @@ from app.agent.nodes.chitchat import (
 from app.agent.prompts.intent import intent_prompt
 from app.agent.state import IntentEnum, REJECT_MESSAGE, extract_and_format_history, extract_query, format_chunks
 from app.config import settings
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
@@ -242,6 +243,7 @@ def _regex_fallback(text: str) -> tuple[IntentEnum, float]:
     return _FALLBACK_INTENT, 0.0
 
 
+@observe(name="intent-node")
 def intent_node(state: dict[str, Any]) -> dict[str, Any]:
     """意图分类节点。
 

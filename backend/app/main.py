@@ -25,6 +25,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import settings
 from app.api.routes import health, chat, conversations, images
 from app.rag import registry as rag_registry
+from app.langfuse import init_langfuse, shutdown_langfuse
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,12 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
       - 清理资源
     """
     logger.info("Application startup: initializing resources...")
+
+    # 初始化 Langfuse 可观测性 SDK（graceful 降级，失败不阻塞启动）
+    try:
+        init_langfuse()
+    except Exception as exc:
+        logger.warning("Langfuse initialization failed (non-blocking): %s", exc)
 
     # 初始化 Embedding 实例（通过 registry 工厂）
     try:
@@ -84,6 +91,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Shutdown
     logger.info("Application shutdown: cleaning up resources...")
+
+    # 关闭 Langfuse SDK（flush 待发送的 trace）
+    try:
+        shutdown_langfuse()
+    except Exception as exc:
+        logger.warning("Langfuse shutdown error (non-blocking): %s", exc)
+
     app.state.rag_embedder = None
     app.state.rag_reranker = None
     app.state.rag_retriever = None

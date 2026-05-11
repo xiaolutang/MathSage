@@ -18,6 +18,7 @@ from typing import Any
 
 from app.agent.state import AgentState, IntentEnum
 from app.config import settings
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,7 @@ _SYNONYM_HINT = "（请尝试使用同义词或相关术语扩展搜索）"
 _BROADEN_HINT = "（请尝试放宽搜索范围，涵盖更广泛的相关主题）"
 
 
+@observe(name="assess-node")
 def assess_node(state: dict[str, Any]) -> dict[str, Any]:
     """评估检索质量，决定是继续、重试还是放弃。
 

@@ -35,6 +35,7 @@ from app.agent.llm import call_llm_messages
 from app.agent.prompts.system import SYSTEM_INSTRUCTION
 from app.agent.state import Citation, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE, extract_history
 from app.config import settings
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
@@ -208,6 +209,7 @@ def _build_constraint_section(has_retrieved_context: bool, has_history: bool) ->
 4. **不足时明确说明**：如果检索到的内容不足以完整回答问题，只回答有依据的部分，并明确告知"以上内容基于检索到的教材片段，可能不够完整"。"""
 
 
+@observe(name="generate-node")
 def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     """答案生成节点。
 
@@ -249,6 +251,7 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@observe(name="generate-node-stream")
 async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
     """异步流式答案生成节点（B040）。
 
@@ -307,6 +310,7 @@ async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@observe(name="reject-node")
 def reject_node(state: dict[str, Any]) -> dict[str, Any]:
     """拒绝回答节点。
 

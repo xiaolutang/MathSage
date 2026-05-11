@@ -16,10 +16,12 @@ from app.agent.llm import call_llm
 from app.agent.prompts.rewrite import rewrite_prompt
 from app.agent.state import extract_and_format_history, extract_query
 from app.config import settings
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
 
+@observe(name="rewrite-node")
 def rewrite_node(state: dict[str, Any]) -> dict[str, Any]:
     """Query Rewrite 节点。
 

@@ -81,6 +81,11 @@ class Settings(BaseSettings):
     MAX_RETRY_COUNT: int = 2
     RETRIEVAL_SCORE_THRESHOLD: float = 0.6
 
+    # ---- Langfuse 可观测性配置 ----
+    LANGFUSE_PUBLIC_KEY: str = ""
+    LANGFUSE_SECRET_KEY: str = ""
+    LANGFUSE_HOST: str = "https://cloud.langfuse.com"
+
     # ---- API 服务配置 ----
     API_HOST: str = "0.0.0.0"
     API_PORT: int = 8000
@@ -172,6 +177,11 @@ class Settings(BaseSettings):
                 f"RETRIEVAL_TOP_K ({self.RETRIEVAL_TOP_K})"
             )
         return self
+
+    @property
+    def langfuse_enabled(self) -> bool:
+        """判断 Langfuse 是否已配置（PUBLIC_KEY 和 SECRET_KEY 非空）。"""
+        return bool(self.LANGFUSE_PUBLIC_KEY and self.LANGFUSE_SECRET_KEY)
 
 
 settings = Settings()

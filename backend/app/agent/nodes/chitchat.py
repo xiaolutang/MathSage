@@ -16,6 +16,8 @@ import logging
 import re
 from typing import Any
 
+from langfuse import observe
+
 from langchain_core.messages import AIMessage
 
 from app.agent.state import IntentEnum, extract_query
@@ -110,6 +112,7 @@ def _get_preset_response(query: str) -> str | None:
 # ---------------------------------------------------------------------------
 
 
+@observe(name="chitchat-node")
 def chitchat_node(state: dict[str, Any]) -> dict[str, Any]:
     """Chitchat 处理节点。
 

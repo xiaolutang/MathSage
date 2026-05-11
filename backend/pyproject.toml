@@ -24,6 +24,8 @@ dependencies = [
     "jieba>=0.42",
     # Evaluation
     "ragas==0.4.3",
+    # Observability
+    "langfuse>=2.0",
     # Configuration
     "pydantic>=2.7",
     "pydantic-settings>=2.5",

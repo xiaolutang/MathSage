@@ -23,6 +23,7 @@ from typing import Any
 
 from app.config import settings
 from app.rag.registry import build_hybrid_retriever, build_reranker, build_embedder, get_query_embedding
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +93,7 @@ def _get_embedder(config: dict[str, Any] | None = None) -> Any:
     return _cached_embedder
 
 
+@observe(name="retrieve-node")
 def retrieve_node(state: dict[str, Any], config: dict[str, Any] | None = None) -> dict[str, Any]:
     """Retrieve 节点：调用混合检索 + Reranker，返回 chunks 和 score。
 

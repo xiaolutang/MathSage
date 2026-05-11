@@ -19,6 +19,7 @@ from collections.abc import AsyncGenerator
 from openai import APIConnectionError, APIError, APIStatusError, OpenAI
 
 from app.config import settings
+from langfuse import observe
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +54,7 @@ def _is_retryable(exc: Exception) -> bool:
     return False
 
 
+@observe(name="llm-call", as_type="generation")
 def _call_llm_with_retry(
     messages: list[dict],
     *,
