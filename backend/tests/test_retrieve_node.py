@@ -21,8 +21,19 @@ from app.rag.retrievers.hybrid import HybridResult
 from app.rag.retrievers.reranker import RerankResult
 
 
-# 全局 mock embedding 调用，避免真实 DashScope API 调用
-patch("app.agent.nodes.retrieve._get_query_embedding", return_value=[0.1] * 1024).start()
+# Scoped fixture：mock 底层工厂函数，避免真实 DashScope API 调用
+@pytest.fixture(autouse=True)
+def _mock_rag_builders():
+    """自动 mock build_embedder，生命周期与测试函数一致。
+
+    不 mock _get_embedder，使 config 注入测试能正常验证优先级。
+    """
+    mock_embedder = MagicMock()
+    mock_embedder.get_text_embedding.return_value = [0.1] * 1024
+    p = patch("app.agent.nodes.retrieve.build_embedder", return_value=mock_embedder)
+    p.start()
+    yield
+    p.stop()
 
 
 # ---------------------------------------------------------------------------
@@ -75,8 +86,8 @@ def _make_rerank_results(count: int, scores: list[float] = None) -> list[RerankR
 class TestRetrieveNodeNormal:
     """正常检索场景。"""
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_returns_chunks_and_score(self, mock_get_retriever, mock_get_reranker):
         """正常检索应返回 retrieved_chunks 列表和 retrieval_score 浮点数。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -106,8 +117,8 @@ class TestRetrieveNodeNormal:
         assert isinstance(result["retrieved_chunks"], list)
         assert isinstance(result["retrieval_score"], float)
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_score_is_top3_mean(self, mock_get_retriever, mock_get_reranker):
         """retrieval_score 应为 top-3 reranker score 的均值。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -133,8 +144,8 @@ class TestRetrieveNodeNormal:
         expected_score = (0.95 + 0.85 + 0.75) / 3
         assert abs(result["retrieval_score"] - expected_score) < 1e-6
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_retriever_called_with_rewritten_query(self, mock_get_retriever, mock_get_reranker):
         """应使用 state['rewritten_query'] 调用 HybridRetriever.retrieve()。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -159,8 +170,8 @@ class TestRetrieveNodeNormal:
             query_embedding=[0.1] * 1024,
         )
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_reranker_called_with_top5(self, mock_get_retriever, mock_get_reranker):
         """应调用 DashScopeReranker.rerank() 获取 top-5 重排结果。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -185,8 +196,8 @@ class TestRetrieveNodeNormal:
         call_kwargs = mock_reranker.rerank.call_args
         assert call_kwargs[1]["top_n"] == 5
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_retrieved_chunks_is_reranked_results(self, mock_get_retriever, mock_get_reranker):
         """retrieved_chunks 应为 reranker 返回的结果列表。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -212,8 +223,8 @@ class TestRetrieveNodeNormal:
 class TestRetrieveNodeScoreCalculation:
     """retrieval_score 计算逻辑测试。"""
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_fewer_than_3_rerank_results(self, mock_get_retriever, mock_get_reranker):
         """reranker 返回少于 3 条结果时，用实际数量计算均值。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -237,8 +248,8 @@ class TestRetrieveNodeScoreCalculation:
         expected_score = (0.9 + 0.8) / 2
         assert abs(result["retrieval_score"] - expected_score) < 1e-6
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_no_rerank_results_score_zero(self, mock_get_retriever, mock_get_reranker):
         """reranker 返回空列表时，retrieval_score 应为 0。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -263,8 +274,8 @@ class TestRetrieveNodeScoreCalculation:
 class TestRetrieveNodeException:
     """检索异常场景。"""
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_retriever_exception_score_zero(self, mock_get_retriever, mock_get_reranker):
         """HybridRetriever 检索异常时 retrieval_score = 0，不抛异常。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -285,8 +296,8 @@ class TestRetrieveNodeException:
         assert result["retrieval_score"] == 0.0
         assert result["retrieved_chunks"] == []
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_reranker_exception_score_zero(self, mock_get_retriever, mock_get_reranker):
         """DashScopeReranker 异常时 retrieval_score = 0，不抛异常。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -308,8 +319,8 @@ class TestRetrieveNodeException:
         assert result["retrieval_score"] == 0.0
         assert result["retrieved_chunks"] == []
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_network_error_score_zero(self, mock_get_retriever, mock_get_reranker):
         """网络异常（ConnectionError）时 retrieval_score = 0，不抛异常。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -329,8 +340,8 @@ class TestRetrieveNodeException:
         assert result["retrieval_score"] == 0.0
         assert result["retrieved_chunks"] == []
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_timeout_error_score_zero(self, mock_get_retriever, mock_get_reranker):
         """超时异常时 retrieval_score = 0，不抛异常。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -354,8 +365,8 @@ class TestRetrieveNodeException:
 class TestRetrieveNodeEdgeCases:
     """边界情况测试。"""
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_empty_rewritten_query(self, mock_get_retriever, mock_get_reranker):
         """rewritten_query 为空字符串时，应正常处理。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -376,8 +387,8 @@ class TestRetrieveNodeEdgeCases:
         assert result["retrieval_score"] == 0.0
         assert result["retrieved_chunks"] == []
 
-    @patch("app.agent.nodes.retrieve.get_reranker")
-    @patch("app.agent.nodes.retrieve.get_hybrid_retriever")
+    @patch("app.agent.nodes.retrieve._get_reranker")
+    @patch("app.agent.nodes.retrieve._get_retriever")
     def test_retriever_returns_empty(self, mock_get_retriever, mock_get_reranker):
         """HybridRetriever 返回空列表时，应正常处理。"""
         from app.agent.nodes.retrieve import retrieve_node
@@ -397,3 +408,71 @@ class TestRetrieveNodeEdgeCases:
 
         assert result["retrieval_score"] == 0.0
         assert result["retrieved_chunks"] == []
+
+
+class TestRetrieveNodeConfigInjection:
+    """config 注入组件测试。"""
+
+    def test_uses_injected_retriever_from_config(self):
+        """config 中注入的 rag_retriever/rag_reranker/rag_embedder 应优先使用。"""
+        from app.agent.nodes.retrieve import retrieve_node
+
+        injected_retriever = MagicMock()
+        injected_retriever.retrieve.return_value = _make_hybrid_results(20)
+
+        injected_reranker = MagicMock()
+        injected_reranker.rerank.return_value = _make_rerank_results(5)
+
+        # 注入的 embedder 使用唯一的返回值，以区分于 autouse fixture 的 mock
+        injected_embedder = MagicMock()
+        injected_embedder.get_text_embedding.return_value = [0.2] * 1024
+
+        config = {"configurable": {
+            "rag_retriever": injected_retriever,
+            "rag_reranker": injected_reranker,
+            "rag_embedder": injected_embedder,
+        }}
+
+        state = default_agent_state(query="什么是导数？")
+        state["rewritten_query"] = "导数的定义"
+
+        result = retrieve_node(state, config=config)
+
+        # 验证使用的是注入的组件
+        injected_retriever.retrieve.assert_called_once()
+        injected_reranker.rerank.assert_called_once()
+        # 关键验证：注入的 embedder 被实际调用
+        injected_embedder.get_text_embedding.assert_called_once_with("导数的定义")
+        assert result["retrieval_score"] > 0.0
+
+    def test_fallback_to_builder_without_config(self):
+        """无 config 时应通过 _get_retriever 等 fallback 创建组件。"""
+        import app.agent.nodes.retrieve as retrieve_mod
+        from app.agent.nodes.retrieve import _get_retriever, _get_reranker, _get_embedder
+
+        # 清除模块级缓存，确保 fallback 路径被触发
+        retrieve_mod._cached_retriever = None
+        retrieve_mod._cached_reranker = None
+        retrieve_mod._cached_embedder = None
+
+        # 无 config → 调用 fallback builder
+        with patch("app.agent.nodes.retrieve.build_hybrid_retriever") as mock_build:
+            mock_build.return_value = MagicMock()
+            retriever = _get_retriever(config=None)
+            assert retriever is mock_build.return_value
+
+        # 再次清除缓存
+        retrieve_mod._cached_reranker = None
+        retrieve_mod._cached_embedder = None
+
+        with patch("app.agent.nodes.retrieve.build_reranker") as mock_build:
+            mock_build.return_value = MagicMock()
+            reranker = _get_reranker(config=None)
+            assert reranker is mock_build.return_value
+
+        retrieve_mod._cached_embedder = None
+
+        with patch("app.agent.nodes.retrieve.build_embedder") as mock_build:
+            mock_build.return_value = MagicMock()
+            embedder = _get_embedder(config=None)
+            assert embedder is mock_build.return_value

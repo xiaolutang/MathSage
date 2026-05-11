@@ -10,6 +10,10 @@ Retrieve 节点模块。
   3. 调用 DashScopeReranker.rerank(query, candidates, top_n=5) 重排
   4. retrieval_score = top-3 reranker score 均值
   5. 检索异常时返回空 chunks 和 retrieval_score=0.0，不抛异常
+
+组件获取策略：
+  - 优先使用注入的组件（通过 graph config 传入）
+  - 无注入时通过 registry.py 工厂函数延迟创建
 """
 
 from __future__ import annotations
@@ -18,75 +22,82 @@ import logging
 from typing import Any
 
 from app.config import settings
+from app.rag.registry import build_hybrid_retriever, build_reranker, build_embedder, get_query_embedding
 
 logger = logging.getLogger(__name__)
 
 # retrieval_score 计算使用的 top-N 均值
 _SCORE_TOP_N = 3
 
-# 模块级单例缓存，避免每次请求重建 retriever/reranker/embedder
+# 模块级单例缓存（fallback 场景：无注入时延迟创建）
 _cached_retriever: Any | None = None
 _cached_reranker: Any | None = None
 _cached_embedder: Any | None = None
 
 
-def _get_query_embedding(query: str) -> list[float]:
-    """生成 query 的嵌入向量。缓存 embedder 实例。"""
-    global _cached_embedder
-    from app.rag.embeddings import DashScopeEmbeddingWrapper
+def _get_retriever(config: dict[str, Any] | None = None) -> Any:
+    """获取 HybridRetriever 实例。
 
-    if _cached_embedder is None:
-        _cached_embedder = DashScopeEmbeddingWrapper()
-    return _cached_embedder.get_text_embedding(query)
+    优先使用 config 注入的组件，无注入时通过 registry 延迟创建。
 
-
-def get_hybrid_retriever() -> Any:
-    """获取 HybridRetriever 单例。
-
-    首次调用时构建（含 BM25 索引），后续复用。
-    延迟导入以避免循环依赖，同时方便测试 mock。
+    Args:
+        config: LangGraph config 字典，可能包含注入的 retriever。
 
     Returns:
         HybridRetriever 实例。
     """
     global _cached_retriever
-    if _cached_retriever is not None:
-        return _cached_retriever
-
-    from app.rag.retrievers.hybrid import HybridRetriever
-    from app.rag.vector_store import ChromaVectorStore
-    from app.rag.retrievers.bm25 import BM25Retriever
-
-    dense = ChromaVectorStore(
-        collection_name=settings.CHROMA_COLLECTION_NAME,
-    )
-
-    # BM25 需要文档列表构建索引，从 Chroma 加载全量文档
-    all_docs = dense.get_all_documents()
-    bm25_docs = [{"chunk_id": d["id"], "text": d["text"], "metadata": d["metadata"]} for d in all_docs]
-    bm25 = BM25Retriever(documents=bm25_docs)
-
-    _cached_retriever = HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
+    if config and "rag_retriever" in config.get("configurable", {}):
+        return config["configurable"]["rag_retriever"]
+    if _cached_retriever is None:
+        _cached_retriever = build_hybrid_retriever()
     return _cached_retriever
 
 
-def get_reranker() -> Any:
-    """获取 DashScopeReranker 单例。缓存实例。"""
+def _get_reranker(config: dict[str, Any] | None = None) -> Any:
+    """获取 DashScopeReranker 实例。
+
+    优先使用 config 注入的组件，无注入时通过 registry 延迟创建。
+
+    Args:
+        config: LangGraph config 字典，可能包含注入的 reranker。
+
+    Returns:
+        DashScopeReranker 实例。
+    """
     global _cached_reranker
-    if _cached_reranker is not None:
-        return _cached_reranker
-
-    from app.rag.retrievers.reranker import DashScopeReranker
-
-    _cached_reranker = DashScopeReranker(api_key=settings.DASHSCOPE_API_KEY)
+    if config and "rag_reranker" in config.get("configurable", {}):
+        return config["configurable"]["rag_reranker"]
+    if _cached_reranker is None:
+        _cached_reranker = build_reranker()
     return _cached_reranker
 
 
-def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
+def _get_embedder(config: dict[str, Any] | None = None) -> Any:
+    """获取 embedder 实例。
+
+    优先使用 config 注入的组件，无注入时通过 registry 延迟创建。
+
+    Args:
+        config: LangGraph config 字典，可能包含注入的 embedder。
+
+    Returns:
+        embedder 实例。
+    """
+    global _cached_embedder
+    if config and "rag_embedder" in config.get("configurable", {}):
+        return config["configurable"]["rag_embedder"]
+    if _cached_embedder is None:
+        _cached_embedder = build_embedder()
+    return _cached_embedder
+
+
+def retrieve_node(state: dict[str, Any], config: dict[str, Any] | None = None) -> dict[str, Any]:
     """Retrieve 节点：调用混合检索 + Reranker，返回 chunks 和 score。
 
     Args:
         state: AgentState 字典，包含 rewritten_query 等字段。
+        config: LangGraph config 字典（可选），可能包含注入的 RAG 组件。
 
     Returns:
         包含 retrieved_chunks(list) 和 retrieval_score(float) 的字典。
@@ -95,12 +106,13 @@ def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
     query: str = state.get("rewritten_query", "")
 
     try:
-        # 1. 生成 query embedding（用于 Dense 检索）
-        query_embedding = _get_query_embedding(query)
+        # 1. 获取组件（优先注入，fallback 延迟创建）
+        retriever = _get_retriever(config)
+        reranker = _get_reranker(config)
+        embedder = _get_embedder(config)
 
-        # 2. 获取检索器和重排器
-        retriever = get_hybrid_retriever()
-        reranker = get_reranker()
+        # 2. 生成 query embedding
+        query_embedding = get_query_embedding(embedder, query)
 
         # 3. 混合检索
         hybrid_results = retriever.retrieve(
@@ -114,7 +126,7 @@ def retrieve_node(state: dict[str, Any]) -> dict[str, Any]:
             top_n=settings.RERANK_TOP_K,
         )
 
-        # 4. 计算 retrieval_score（top-3 reranker score 均值）
+        # 5. 计算 retrieval_score（top-3 reranker score 均值）
         if not reranked:
             logger.warning("Reranker 返回空结果，retrieval_score=0.0")
             return {
