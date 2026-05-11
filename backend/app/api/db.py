@@ -152,6 +152,18 @@ def ensure_conversations_db() -> None:
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id)
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                conversation_id TEXT NOT NULL,
+                message_id INTEGER NOT NULL,
+                rating TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (conversation_id) REFERENCES conversations(id),
+                FOREIGN KEY (message_id) REFERENCES messages(id),
+                UNIQUE(conversation_id, message_id)
+            )
+        """)
         conn.commit()
     finally:
         conn.close()
@@ -423,7 +435,7 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
     with get_connection() as conn:
         # 单次查询：LEFT JOIN 检查会话存在性并获取消息
         cursor = conn.execute(
-            "SELECT c.id, m.role, m.content, m.citations, m.created_at "
+            "SELECT c.id, m.id, m.role, m.content, m.citations, m.created_at "
             "FROM conversations c "
             "LEFT JOIN messages m ON m.conversation_id = c.id "
             "WHERE c.id = ? "
@@ -438,14 +450,14 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
 
     messages = []
     for row in rows:
-        # row: (conversation_id, role, content, citations, created_at)
-        # LEFT JOIN: 无消息时 role 为 NULL
+        # row: (conversation_id, msg_id, role, content, citations, created_at)
+        # LEFT JOIN: 无消息时 msg_id 为 NULL
         if row[1] is None:
             continue
-        msg = {"role": row[1], "content": row[2], "created_at": row[4]}
-        if row[3] is not None:
+        msg = {"id": row[1], "role": row[2], "content": row[3], "created_at": row[5]}
+        if row[4] is not None:
             try:
-                msg["citations"] = json.loads(row[3])
+                msg["citations"] = json.loads(row[4])
             except json.JSONDecodeError:
                 msg["citations"] = []
         messages.append(msg)
@@ -453,9 +465,13 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
 
 
 def delete_conversation_data(conversation_id: str) -> bool:
-    """删除会话的所有消息和元数据。返回 False 表示会话不存在。"""
+    """删除会话的所有消息、反馈和元数据。返回 False 表示会话不存在。"""
     with get_connection() as conn:
         with _write_lock:
+            conn.execute(
+                "DELETE FROM feedback WHERE conversation_id = ?",
+                (conversation_id,),
+            )
             conn.execute(
                 "DELETE FROM messages WHERE conversation_id = ?",
                 (conversation_id,),

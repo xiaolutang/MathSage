@@ -168,7 +168,10 @@
         "正常：--html 输出包含中文引用准确率表格"
       ],
       "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
-      "planning_notes": "golden_dataset 已有 citation_accuracy_rule 字段（如 '必修第一册 p50-55'）。需要从 SSE done 事件的 citations 字段提取实际引用进行比对。"
+      "planning_notes": "golden_dataset 已有 citation_accuracy_rule 字段（如 '必修第一册 p50-55'）。需要从 SSE done 事件的 citations 字段提取实际引用进行比对。",
+      "status": "completed",
+      "commit": "d5ddf9e",
+      "summary": "引用准确率评估完成：evaluate_citations() + --html 中文报告，11 测试通过"
     },
     {
       "id": "B05",
@@ -268,9 +271,9 @@
   "summary": {
     "total": 8,
     "by_status": {
-      "pending": 5,
+      "pending": 4,
       "in_progress": 0,
-      "completed": 3,
+      "completed": 4,
       "blocked": 0,
       "cancelled": 0
     },

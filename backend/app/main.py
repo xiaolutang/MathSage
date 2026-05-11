@@ -23,7 +23,7 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import settings
-from app.api.routes import health, chat, conversations, images
+from app.api.routes import health, chat, conversations, images, feedback
 from app.rag import registry as rag_registry
 from app.langfuse import init_langfuse, shutdown_langfuse
 
@@ -136,6 +136,7 @@ def create_app() -> FastAPI:
     application.include_router(chat.router, prefix="/api")
     application.include_router(conversations.router, prefix="/api")
     application.include_router(images.router, prefix="/api")
+    application.include_router(feedback.router, prefix="/api")
 
     # ---- 全局异常处理器 ----
 
