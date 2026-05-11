@@ -31,9 +31,9 @@ from typing import Any
 
 from langchain_core.messages import AIMessage
 
-from app.agent.llm import call_llm
-from app.agent.prompts.system import system_prompt
-from app.agent.state import Citation, extract_and_format_history, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE
+from app.agent.llm import call_llm_messages
+from app.agent.prompts.system import SYSTEM_INSTRUCTION
+from app.agent.state import Citation, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE, extract_history
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -126,36 +126,13 @@ def _extract_citations(chunks: list) -> list[Citation]:
     return citations
 
 
-def _build_prompt(state: dict[str, Any]) -> tuple[str, list]:
-    """从 AgentState 组装 4 通道 prompt。
+def _build_messages(state: dict[str, Any]) -> tuple[list[dict], list]:
+    """从 AgentState 组装标准多轮 messages 列表。
 
-    Args:
-        state: AgentState 字典。
-
-    Returns:
-        (prompt 文本, retrieved_chunks 列表) 元组。
-    """
-    query = extract_query(state)
-    chunks: list = state.get("retrieved_chunks", [])
-    messages: list = state.get("messages", [])
-    history_text = extract_and_format_history(
-        messages, max_turns=settings.MAX_HISTORY_TURNS, human_label="学生", ai_label="助教",
-    )
-    chunks_text = format_chunks(chunks, "（未检索到相关教材内容。）")
-    prompt = system_prompt(
-        history=history_text,
-        query=query,
-        chunks=chunks_text,
-        has_retrieved_context=bool(chunks),
-    )
-    return prompt, chunks
-
-
-def _build_messages(state: dict[str, Any]) -> tuple[list, list]:
-    """从 AgentState 组装 LangChain messages 列表（供流式调用使用）。
-
-    与 _build_prompt 逻辑相同，但输出格式为 LangChain BaseMessage 列表，
-    以支持 async_call_llm_stream（基于 ChatOpenAI）的输入格式。
+    输出 OpenAI chat.completions 原生格式（list[dict]），包含：
+    - system message: 角色指令、核心约束、输出格式、引用规范
+    - 历史消息: user/assistant 交替注入
+    - 当前 user message: content array 分离参考资料和用户问题
 
     Args:
         state: AgentState 字典。
@@ -163,11 +140,72 @@ def _build_messages(state: dict[str, Any]) -> tuple[list, list]:
     Returns:
         (messages 列表, retrieved_chunks 列表) 元组。
     """
-    from langchain_core.messages import HumanMessage
+    query = extract_query(state)
+    chunks: list = state.get("retrieved_chunks", [])
+    state_messages: list = state.get("messages", [])
 
-    prompt_text, chunks = _build_prompt(state)
-    messages = [HumanMessage(content=prompt_text)]
+    # 1. system message: 角色指令 + 核心约束 + 输出格式 + 引用规范 + 场景边界约束
+    # 根据是否有检索结果决定使用追问模式约束还是标准约束
+    has_context = bool(chunks)
+    has_history = bool(state_messages and len(state_messages) > 1)
+    system_text = SYSTEM_INSTRUCTION + "\n\n" + _build_constraint_section(has_context, has_history)
+
+    messages: list[dict] = [
+        {"role": "system", "content": system_text},
+    ]
+
+    # 2. 历史消息注入（排除最后一条当前 query，取最近 max_turns 轮）
+    history = extract_history(state_messages, max_turns=settings.MAX_HISTORY_TURNS)
+    for msg in history:
+        if msg.type == "human":
+            messages.append({"role": "user", "content": msg.content})
+        elif msg.type == "ai":
+            messages.append({"role": "assistant", "content": msg.content})
+
+    # 3. 当前 user message: content array 分离参考资料和问题
+    chunks_text = format_chunks(chunks, "（未检索到相关教材内容。）")
+    user_content: list[dict] = [
+        {"type": "text", "text": f"参考资料：\n{chunks_text}"},
+        {"type": "text", "text": f"问题：{query}"},
+    ]
+    messages.append({"role": "user", "content": user_content})
+
     return messages, chunks
+
+
+def _build_constraint_section(has_retrieved_context: bool, has_history: bool) -> str:
+    """构建核心约束文本。
+
+    Args:
+        has_retrieved_context: 是否有检索到的上下文。
+        has_history: 是否有对话历史。
+
+    Returns:
+        约束部分文本。
+    """
+    is_followup_mode = has_history and not has_retrieved_context
+
+    if is_followup_mode:
+        return """## 核心约束（追问模式）
+
+用户正在基于之前的对话进行追问。虽然本次检索未返回新的教材内容，但对话历史中已包含充分的讨论上下文。
+
+1. **基于对话历史回答**：根据之前的对话内容，直接回答用户的追问。你之前已经给出了基于教材的回答，现在需要针对追问做补充或解释。
+2. **保持上下文连贯**：你的回答必须体现对之前讨论的理解，不能当作独立新问题处理。
+3. **引用之前的来源**：如果之前提到了引用编号，继续使用相同的编号。
+4. **常见追问类型处理**：
+   - "举个例子" → 基于之前讨论的概念给出具体例子
+   - "详细说说/再解释" → 对之前的回答做更详细的展开
+   - "确认/对吗" → 确认或纠正之前给出的内容
+   - "补充" → 在之前回答基础上补充相关信息
+   - 代词追问（"它"、"这个"）→ 根据上下文消解代词后回答"""
+    else:
+        return """## 核心约束（必须遵守）
+
+1. **仅使用检索到的教材内容**：你的回答中每一个事实、定义、定理、公式、解题步骤都必须能在「参考资料」中找到依据。
+2. **禁止引入外部知识**：不要使用参考资料中未提及的概念、定理或公式，即使你认为自己知道。
+3. **逐条对应**：每个重要论断后紧跟引用编号 [1]、[2] 等，指向提供该信息的教材片段。
+4. **不足时明确说明**：如果检索到的内容不足以完整回答问题，只回答有依据的部分，并明确告知"以上内容基于检索到的教材片段，可能不够完整"。"""
 
 
 def generate_node(state: dict[str, Any]) -> dict[str, Any]:
@@ -182,11 +220,11 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     Returns:
         更新后的状态字典，包含 messages（追加 AI 回复）、answer、citations 字段。
     """
-    prompt, chunks = _build_prompt(state)
+    messages, chunks = _build_messages(state)
 
-    # 调用 LLM
+    # 调用 LLM（标准多轮 messages 格式）
     try:
-        llm_response = call_llm(prompt)
+        llm_response = call_llm_messages(messages)
 
         if not llm_response:
             logger.warning("LLM 返回空响应")
@@ -226,12 +264,26 @@ async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
         更新后的状态字典，包含 messages（追加 AI 回复）、answer、citations 字段。
     """
     from app.agent.llm import async_call_llm_stream
+    from langchain_core.messages import HumanMessage, SystemMessage
 
-    messages, chunks = _build_messages(state)
+    messages_dict, chunks = _build_messages(state)
+
+    # 将 list[dict] 转换为 LangChain messages（async_call_llm_stream 需要）
+    lc_messages = []
+    for msg in messages_dict:
+        role = msg["role"]
+        content = msg["content"]
+        if role == "system":
+            lc_messages.append(SystemMessage(content=content))
+        elif role == "assistant":
+            lc_messages.append(AIMessage(content=content))
+        else:
+            # user message: content 可能是 str 或 content array
+            lc_messages.append(HumanMessage(content=content))
 
     try:
         answer_parts: list[str] = []
-        async for token in async_call_llm_stream(messages):
+        async for token in async_call_llm_stream(lc_messages):
             answer_parts.append(token)
 
         answer = "".join(answer_parts)

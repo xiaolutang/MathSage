@@ -35,7 +35,7 @@
       "description": "将 generate.py 的 _build_prompt() 从单字符串拼接改为标准多轮 messages 格式：system message 承载角色指令，user message 使用 content array 分离参考资料和用户问题。决策记录见 .dev-flow/decisions/2026-05-12--prompt-format-refactoring.md",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
+      "status": "in_progress",
       "priority": "P0",
       "acceptance_criteria": [
         "_build_prompt() 返回 list[dict] 格式的 messages，包含 system 和 user 两条消息",

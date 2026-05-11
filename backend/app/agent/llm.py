@@ -53,27 +53,16 @@ def _is_retryable(exc: Exception) -> bool:
     return False
 
 
-def call_llm(
-    prompt: str,
+def _call_llm_with_retry(
+    messages: list[dict],
     *,
     temperature: float = 0.7,
     max_tokens: int = 4096,
 ) -> str:
-    """带重试的阻塞式 LLM 调用。
+    """带重试的阻塞式 LLM 调用（内部实现）。
 
     对 429/5xx/网络错误自动重试（指数退避），最多 3 次。
     非重试类错误（如 400 参数错误）直接抛出。
-
-    Args:
-        prompt: 完整 prompt 文本。
-        temperature: 采样温度。
-        max_tokens: 最大输出 token 数。
-
-    Returns:
-        LLM 返回的文本。
-
-    Raises:
-        最后一次重试的异常（重试耗尽时）。
     """
     client = _get_client()
     last_exc: Exception | None = None
@@ -82,7 +71,7 @@ def call_llm(
         try:
             response = client.chat.completions.create(
                 model=settings.LLM_MODEL,
-                messages=[{"role": "user", "content": prompt}],
+                messages=messages,
                 temperature=temperature,
                 max_tokens=max_tokens,
             )
@@ -102,6 +91,58 @@ def call_llm(
                 raise
 
     raise last_exc  # type: ignore[misc]
+
+
+def call_llm(
+    prompt: str,
+    *,
+    temperature: float = 0.7,
+    max_tokens: int = 4096,
+) -> str:
+    """带重试的阻塞式 LLM 调用（单 prompt 字符串）。
+
+    将 prompt 包装为单条 user message 后调用 _call_llm_with_retry。
+    供 rewrite/intent/assess 等非多轮场景使用。
+
+    Args:
+        prompt: 完整 prompt 文本。
+        temperature: 采样温度。
+        max_tokens: 最大输出 token 数。
+
+    Returns:
+        LLM 返回的文本。
+    """
+    return _call_llm_with_retry(
+        [{"role": "user", "content": prompt}],
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+
+
+def call_llm_messages(
+    messages: list[dict],
+    *,
+    temperature: float = 0.7,
+    max_tokens: int = 4096,
+) -> str:
+    """带重试的阻塞式 LLM 调用（标准多轮 messages 格式）。
+
+    接受 list[dict] 格式的 messages（OpenAI chat.completions 原生格式），
+    直接传给 chat.completions.create()。用于 generate 节点的多轮对话场景。
+
+    Args:
+        messages: OpenAI 格式消息列表，每项为 {"role": ..., "content": ...}。
+        temperature: 采样温度。
+        max_tokens: 最大输出 token 数。
+
+    Returns:
+        LLM 返回的文本。
+    """
+    return _call_llm_with_retry(
+        messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
 
 
 def check_llm_reachable(*, timeout: float = 5.0) -> bool:
