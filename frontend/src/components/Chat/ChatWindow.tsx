@@ -174,6 +174,7 @@ export default function ChatWindow() {
     loadConversation,
     newConversation,
     needsReconcile,
+    clearReconcile,
   } = useChat()
 
   const { conversationId: urlConversationId } = useParams()
@@ -189,6 +190,7 @@ export default function ChatWindow() {
     loadConversation,
     newConversation,
     navigate,
+    onReconcileFailed: clearReconcile,
   })
 
   // ImageModal state

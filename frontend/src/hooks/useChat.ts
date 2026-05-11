@@ -192,6 +192,11 @@ export function useChat() {
     resetChatState()
   }, [abortAndClear, resetChatState])
 
+  /** Clear reconcile flag when polling times out — user can continue chatting. */
+  const clearReconcile = useCallback(() => {
+    setNeedsReconcile(false)
+  }, [])
+
   return {
     messages,
     isLoading,
@@ -204,5 +209,6 @@ export function useChat() {
     clearMessages,
     loadConversation,
     newConversation,
+    clearReconcile,
   }
 }

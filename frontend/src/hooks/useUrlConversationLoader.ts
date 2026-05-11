@@ -18,6 +18,7 @@ interface UseUrlConversationLoaderParams {
   loadConversation: (id: string, messages: Message[]) => void
   newConversation: () => void
   navigate: (path: string, options?: { replace?: boolean }) => void
+  onReconcileFailed?: () => void
 }
 
 /**
@@ -36,6 +37,7 @@ export function useUrlConversationLoader({
   loadConversation,
   newConversation,
   navigate,
+  onReconcileFailed,
 }: UseUrlConversationLoaderParams) {
   const [isRestoringReply, setIsRestoringReply] = useState(false)
 
@@ -150,7 +152,12 @@ export function useUrlConversationLoader({
         }
       }
 
-      if (!cancelled) setIsRestoringReply(false)
+      if (!cancelled) {
+        setIsRestoringReply(false)
+        // Reconcile timed out — backend never persisted the reply.
+        // Must clear needsReconcile so the user can continue chatting.
+        onReconcileFailed?.()
+      }
     }
 
     pollForReply()

@@ -273,6 +273,27 @@ def _cleanup_pending_placeholder(
             )
 
 
+def _rollback_empty_conversation(conversation_id: str) -> None:
+    """回滚无消息的空 conversation 行。
+
+    在 SSE 早期取消或异常时，如果用户消息未成功保存，
+    conversation 行已由 init_conversation_strict 创建但无任何 message，
+    需要清理以避免留下孤立会话。
+    """
+    try:
+        with get_connection() as conn:
+            with _write_lock:
+                # 仅删除无消息的空 conversation
+                conn.execute(
+                    """DELETE FROM conversations WHERE id = ?
+                    AND NOT EXISTS (SELECT 1 FROM messages WHERE conversation_id = ? LIMIT 1)""",
+                    (conversation_id, conversation_id),
+                )
+                conn.commit()
+    except Exception:
+        logger.exception("Failed to rollback empty conversation %s", conversation_id)
+
+
 async def _persist_assistant_message(
     conversation_id: str,
     assistant_message_id: Optional[int],
@@ -565,8 +586,12 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
         # 注：graph_task_started 在 create_task() 之后立即设为 True，
         # 中间无 await，因此正常情况下此分支仅在 setup await 被取消时触发
         # 使用同步调用避免 await 在已取消的 task 中被 re-cancel
-        if not graph_task_started and assistant_message_id is not None:
-            _cleanup_pending_placeholder(conversation_id, assistant_message_id)
+        if not graph_task_started:
+            if assistant_message_id is not None:
+                _cleanup_pending_placeholder(conversation_id, assistant_message_id)
+            # 用户消息未保存 → 回滚空 conversation 行
+            if not user_message_saved:
+                _rollback_empty_conversation(conversation_id)
         raise
 
     except Exception as e:
@@ -575,6 +600,8 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
         # 避免用户消息保存失败时创建孤立的 assistant 错误消息
         if user_message_saved:
             _cleanup_pending_placeholder(conversation_id, assistant_message_id)
+        else:
+            _rollback_empty_conversation(conversation_id)
         yield _build_sse_event("error", {
             "type": "error",
             "message": _AGENT_ERROR_MSG,

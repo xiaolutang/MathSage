@@ -62,11 +62,20 @@ def cleanup_checkpoints(conversation_id: str, checkpoint_db: str) -> None:
 
         conn = sqlite3.connect(checkpoint_db, check_same_thread=False)
         try:
-            # 批量删除：直接用 SQL 删除该 thread_id 的所有 checkpoint 数据
+            # 批量删除：清理该 thread_id 的所有 checkpoint 相关数据
             cursor = conn.execute(
                 "DELETE FROM checkpoints WHERE thread_id = ?",
                 (conversation_id,),
             )
+            # SqliteSaver 还会写入 writes 和 checkpoint_blobs 表
+            for table in ("writes", "checkpoint_blobs"):
+                try:
+                    conn.execute(
+                        f"DELETE FROM {table} WHERE thread_id = ?",
+                        (conversation_id,),
+                    )
+                except Exception:
+                    pass  # 表可能不存在（旧版本 SqliteSaver）
             conn.commit()
             deleted = cursor.rowcount
             if deleted > 0:

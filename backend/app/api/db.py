@@ -38,30 +38,6 @@ _write_lock = threading.Lock()
 _all_conns_lock = threading.Lock()
 _all_conns: list[sqlite3.Connection] = []
 
-# 连接数上限阈值：超过此值时关闭最早的一半连接
-_MAX_CONN_THRESHOLD = 20
-
-
-def _trim_conns_if_needed() -> None:
-    """当 _all_conns 中的连接数超过阈值时，关闭最早的一半连接。
-
-    保护机制：即使 chat.py 仍用 threading.Thread 创建大量短命线程，
-    也不会无限积累连接。被关闭的连接可能已被其所属线程释放，
-    也可能是滞留连接——无论哪种情况都需要清理。
-    """
-    if len(_all_conns) <= _MAX_CONN_THRESHOLD:
-        return
-    trim_count = len(_all_conns) // 2
-    to_close = _all_conns[:trim_count]
-    _all_conns[:trim_count] = []
-    logger.info("Connection pool exceeded threshold (%d), closing %d oldest connections",
-                _MAX_CONN_THRESHOLD, trim_count)
-    for conn in to_close:
-        try:
-            conn.close()
-        except Exception:
-            pass
-
 
 def _close_all_conns() -> None:
     """atexit 清理函数：关闭所有已注册的线程本地连接。
@@ -122,7 +98,6 @@ def _get_or_create_conn() -> sqlite3.Connection:
     _local.conn_db_path = db_path
     with _all_conns_lock:
         _all_conns.append(conn)
-        _trim_conns_if_needed()
     return conn
 
 
