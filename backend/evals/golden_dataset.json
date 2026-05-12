@@ -2328,6 +2328,13 @@
           68,
           90
         ]
+      },
+      {
+        "book": "选择性必修第二册",
+        "page_range": [
+          63,
+          84
+        ]
       }
     ],
     "intent": "math_concept",
@@ -2337,17 +2344,28 @@
       "选择性必修第三册::第七章::p68_s0::parent",
       "选择性必修第三册::_uncovered_p88_0::parent",
       "选择性必修第三册::0.05::p89_s4::parent",
-      "选择性必修第三册::_uncovered_p90_0::parent"
+      "选择性必修第三册::_uncovered_p90_0::parent",
+      "选择性必修第二册::_root::p63::parent",
+      "选择性必修第二册::_root::p65::parent",
+      "选择性必修第二册::_root::p66::parent",
+      "选择性必修第二册::_root::p73::parent",
+      "选择性必修第二册::_root::p84::parent"
     ],
     "source_pages": [
+      63,
+      64,
+      65,
       68,
+      72,
+      73,
+      84,
       88,
       89,
       90
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应说明离散型随机变量期望的定义，并说明连续型随机变量的概率可由密度曲线下的面积表示",
-    "citation_accuracy_rule": "应引用选择性必修第三册68页的期望定义以及88-90页关于连续型随机变量、密度曲线和面积表示概率的内容"
+    "citation_accuracy_rule": "应引用选择性必修第三册68页的期望定义以及88-90页关于连续型随机变量、密度曲线的内容，同时引用选择性必修第二册63-84页导数的概念及其运算（体现微积分思想）"
   },
   {
     "id": "q081",
@@ -2404,6 +2422,13 @@
           109,
           123
         ]
+      },
+      {
+        "book": "必修第二册",
+        "page_range": [
+          1,
+          45
+        ]
       }
     ],
     "intent": "math_reasoning",
@@ -2413,9 +2438,17 @@
       "选择性必修第一册::_root::p73::child::1",
       "选择性必修第一册::_root::p74::parent",
       "选择性必修第一册::_root::p109::parent",
-      "选择性必修第一册::_root::p110::parent"
+      "选择性必修第一册::_root::p110::parent",
+      "必修第二册::_root::p1::parent",
+      "必修第二册::_root::p15::parent",
+      "必修第二册::_root::p30::parent",
+      "必修第二册::_root::p45::parent"
     ],
     "source_pages": [
+      1,
+      15,
+      30,
+      45,
       73,
       74,
       109,
@@ -2423,7 +2456,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应能给出直线参数方程 x=x₀+mt, y=y₀+nt，并说明教材主要用标准方程研究圆锥曲线",
-    "citation_accuracy_rule": "应引用选择性必修第一册73-74页的直线参数方程部分和109-123页的圆锥曲线标准方程部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册73-74页的直线参数方程和109-123页的圆锥曲线标准方程，以及必修第二册平面向量相关内容（参数方程的方向向量基础）"
   },
   {
     "id": "q083",

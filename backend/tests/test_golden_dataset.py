@@ -29,17 +29,17 @@ _DATASET_PATH = os.path.join(
     os.path.dirname(__file__), "..", "evals", "golden_dataset.json"
 )
 
-# 合法意图集合（含边界类）
-VALID_INTENTS = {"math_concept", "math_reasoning", "math_image", "out_of_scope"}
+# 合法意图集合（含边界类和 chitchat）
+VALID_INTENTS = {"math_concept", "math_reasoning", "math_image", "out_of_scope", "chitchat"}
 
 # 合法难度集合
 VALID_DIFFICULTIES = {"easy", "medium", "hard"}
 
 # 合法类别集合
-VALID_CATEGORIES = {"概念", "推理", "看图", "跨册", "边界"}
+VALID_CATEGORIES = {"概念", "推理", "看图", "跨册", "边界", "chitchat"}
 
 # 类别目标分布
-CATEGORY_TARGETS = {"概念": 35, "推理": 25, "看图": 15, "跨册": 10, "边界": 15}
+CATEGORY_TARGETS = {"概念": 35, "推理": 25, "看图": 15, "跨册": 10, "边界": 15, "chitchat": 8}
 
 
 def _load_dataset() -> list[dict]:
@@ -67,11 +67,11 @@ class TestDatasetCount:
         data = _load_dataset()
         assert isinstance(data, list), "数据集应为 JSON 数组"
 
-    def test_dataset_count_is_100(self):
-        """验收标准 1：数据条数 = 100。"""
+    def test_dataset_count_is_108(self):
+        """验收标准 1：数据条数 = 108（100 数学 + 8 chitchat）。"""
         data = _load_dataset()
-        assert len(data) == 100, (
-            f"数据条数 = {len(data)}, 期望 100"
+        assert len(data) == 108, (
+            f"数据条数 = {len(data)}, 期望 108"
         )
 
     def test_dataset_not_empty(self):
@@ -132,8 +132,8 @@ class TestItemFormat:
             assert isinstance(sources, list), (
                 f"expected_sources 应为数组: {item.get('id', '?')}"
             )
-            # 边界类的 expected_sources 允许为空
-            if item.get("category") != "边界":
+            # 边界类和 chitchat 的 expected_sources 允许为空
+            if item.get("category") not in ("边界", "chitchat"):
                 assert len(sources) > 0, (
                     f"非边界类 expected_sources 不能为空: {item.get('id', '?')}"
                 )
@@ -227,8 +227,8 @@ class TestNewFields:
             assert isinstance(item["relevant_chunk_ids"], list), (
                 f"relevant_chunk_ids 应为数组: {item.get('id', '?')}"
             )
-            # 边界类允许为空
-            if item.get("category") != "边界":
+            # 边界类和 chitchat 允许为空
+            if item.get("category") not in ("边界", "chitchat"):
                 assert len(item["relevant_chunk_ids"]) > 0, (
                     f"非边界类 relevant_chunk_ids 不能为空: {item.get('id', '?')}"
                 )
@@ -274,14 +274,14 @@ class TestNewFields:
                 )
 
     def test_boundary_items_have_empty_sources(self, dataset):
-        """边界类条目的 expected_sources 和 relevant_chunk_ids 为空。"""
+        """边界类和 chitchat 条目的 expected_sources 和 relevant_chunk_ids 为空。"""
         for item in dataset:
-            if item.get("category") == "边界":
+            if item.get("category") in ("边界", "chitchat"):
                 assert len(item["expected_sources"]) == 0, (
-                    f"边界类 expected_sources 应为空: {item.get('id', '?')}"
+                    f"{item.get('category')}类 expected_sources 应为空: {item.get('id', '?')}"
                 )
                 assert len(item["relevant_chunk_ids"]) == 0, (
-                    f"边界类 relevant_chunk_ids 应为空: {item.get('id', '?')}"
+                    f"{item.get('category')}类 relevant_chunk_ids 应为空: {item.get('id', '?')}"
                 )
 
     def test_boundary_items_have_out_of_scope_intent(self, dataset):
@@ -293,6 +293,17 @@ class TestNewFields:
                 )
                 assert item["expected_intent"] == "out_of_scope", (
                     f"边界类 expected_intent 应为 out_of_scope: {item.get('id', '?')}"
+                )
+
+    def test_chitchat_items_have_chitchat_intent(self, dataset):
+        """chitchat 条目的 intent 和 expected_intent 为 chitchat。"""
+        for item in dataset:
+            if item.get("category") == "chitchat":
+                assert item["intent"] == "chitchat", (
+                    f"chitchat 类 intent 应为 chitchat: {item.get('id', '?')}"
+                )
+                assert item["expected_intent"] == "chitchat", (
+                    f"chitchat 类 expected_intent 应为 chitchat: {item.get('id', '?')}"
                 )
 
     def test_cross_book_items_have_multiple_sources(self, dataset):
@@ -352,6 +363,13 @@ class TestCategoryDistribution:
             f"边界类条数 = {count}, 期望 {CATEGORY_TARGETS['边界']}"
         )
 
+    def test_chitchat_count(self, dataset):
+        """chitchat 类 = 8 条。"""
+        count = sum(1 for item in dataset if item["category"] == "chitchat")
+        assert count == CATEGORY_TARGETS["chitchat"], (
+            f"chitchat 类条数 = {count}, 期望 {CATEGORY_TARGETS['chitchat']}"
+        )
+
 
 # ---------------------------------------------------------------------------
 # 意图覆盖度测试
@@ -394,10 +412,17 @@ class TestIntentCoverage:
         )
 
     def test_all_valid_intents_covered(self, dataset):
-        """四种意图全部覆盖。"""
+        """五种意图全部覆盖。"""
         intents = {item["intent"] for item in dataset}
         assert VALID_INTENTS.issubset(intents), (
             f"意图覆盖不完整: {intents}, 期望包含 {VALID_INTENTS}"
+        )
+
+    def test_chitchat_gte_5(self, dataset):
+        """chitchat 意图 >= 5 条。"""
+        count = sum(1 for item in dataset if item["intent"] == "chitchat")
+        assert count >= 5, (
+            f"chitchat 条数 = {count}, 期望 >= 5"
         )
 
 

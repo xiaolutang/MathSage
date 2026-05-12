@@ -62,10 +62,11 @@ class TestAssessNodeProceed:
 
 
 class TestAssessNodeRetry:
-    """score < 0.6 且 retry_count < 2 时应 retry。"""
+    """score < threshold 且 retry_count < max 时应 retry。"""
 
     def test_score_below_threshold_retry_count_0(self):
-        """score < 0.6, retry_count=0 → should_retry=True, retry_count=1。"""
+        """score < threshold, retry_count=0 → should_retry=True, retry_count=1。"""
+        from unittest.mock import patch
         from app.agent.nodes.assess import assess_node
 
         state = _make_state(
@@ -73,27 +74,35 @@ class TestAssessNodeRetry:
             retry_count=0,
             rewritten_query="导数的定义",
         )
-        result = assess_node(state)
+        with patch("app.agent.nodes.assess.settings") as mock_settings:
+            mock_settings.RETRIEVAL_SCORE_THRESHOLD = 0.6
+            mock_settings.MAX_RETRY_COUNT = 2
+            result = assess_node(state)
 
         assert result["should_retry"] is True
         assert result["retry_count"] == 1
 
     def test_score_below_threshold_retry_count_1(self):
-        """score < 0.6, retry_count=1 → should_retry=True, retry_count=2。"""
+        """score < threshold, retry_count=1 → should_retry=True, retry_count=2。"""
+        from unittest.mock import patch
         from app.agent.nodes.assess import assess_node
 
         state = _make_state(
-            retrieval_score=0.4,
+            retrieval_score=0.3,
             retry_count=1,
             rewritten_query="导数的定义",
         )
-        result = assess_node(state)
+        with patch("app.agent.nodes.assess.settings") as mock_settings:
+            mock_settings.RETRIEVAL_SCORE_THRESHOLD = 0.6
+            mock_settings.MAX_RETRY_COUNT = 2
+            result = assess_node(state)
 
         assert result["should_retry"] is True
         assert result["retry_count"] == 2
 
     def test_retry_strategy_synonym_on_first_retry(self):
         """第 1 次重试时，rewritten_query 应追加同义词提示。"""
+        from unittest.mock import patch
         from app.agent.nodes.assess import assess_node
 
         state = _make_state(
@@ -102,7 +111,10 @@ class TestAssessNodeRetry:
             rewritten_query="导数的定义",
             original_query="导数的定义",
         )
-        result = assess_node(state)
+        with patch("app.agent.nodes.assess.settings") as mock_settings:
+            mock_settings.RETRIEVAL_SCORE_THRESHOLD = 0.6
+            mock_settings.MAX_RETRY_COUNT = 2
+            result = assess_node(state)
 
         # rewritten_query 应包含同义词扩展提示
         assert "同义" in result["rewritten_query"] or "synonym" in result["rewritten_query"].lower()
@@ -110,15 +122,19 @@ class TestAssessNodeRetry:
 
     def test_retry_strategy_broaden_on_second_retry(self):
         """第 2 次重试时，rewritten_query 应追加放宽范围提示。"""
+        from unittest.mock import patch
         from app.agent.nodes.assess import assess_node
 
         state = _make_state(
-            retrieval_score=0.4,
+            retrieval_score=0.3,
             retry_count=1,
             rewritten_query="导数的定义",
             original_query="导数的定义",
         )
-        result = assess_node(state)
+        with patch("app.agent.nodes.assess.settings") as mock_settings:
+            mock_settings.RETRIEVAL_SCORE_THRESHOLD = 0.6
+            mock_settings.MAX_RETRY_COUNT = 2
+            result = assess_node(state)
 
         # rewritten_query 应包含放宽范围提示
         assert "范围" in result["rewritten_query"] or "broaden" in result["rewritten_query"].lower() or "放宽" in result["rewritten_query"]

@@ -81,11 +81,11 @@ class TestConfigNormal:
         s = _make_settings()
         assert s.NEWAPI_BASE_URL == "http://localhost:3000/v1"
         assert s.LLM_MODEL == "glm-5.1"
-        assert s.LLM_VISION_MODEL == "glm-4v"
         assert s.LLM_MAX_TOKENS == 4096
         assert s.LLM_TEMPERATURE == 0.7
-        assert s.EMBEDDING_MODEL == "text-embedding-v4"
-        assert s.EMBEDDING_DIMENSION == 1024
+        assert s.EMBEDDING_MODEL == "tongyi-embedding-vision-flash"
+        assert s.EMBEDDING_DIMENSION == 768
+        assert s.OCR_MODEL == "qwen3.5-omni-plus"
         assert s.CHROMA_COLLECTION_NAME == "math_textbook"
         assert s.MAX_HISTORY_TURNS == 10
         assert s.RETRIEVAL_TOP_K == 20
@@ -383,11 +383,11 @@ class TestEnvExampleDrift:
 
         defaults = {
             "LLM_MODEL": "glm-5.1",
-            "LLM_VISION_MODEL": "glm-4v",
             "LLM_MAX_TOKENS": "4096",
             "LLM_TEMPERATURE": "0.7",
-            "EMBEDDING_MODEL": "text-embedding-v4",
-            "EMBEDDING_DIMENSION": "1024",
+            "EMBEDDING_MODEL": "tongyi-embedding-vision-flash",
+            "EMBEDDING_DIMENSION": "768",
+            "OCR_MODEL": "qwen3.5-omni-plus",
             "API_PORT": "8000",
             "CHUNK_SIZE": "512",
             "CHUNK_OVERLAP": "50",

@@ -389,7 +389,7 @@ class TestGenerateNodeBehavior:
             "is_retrieve_failed": False,
         }
 
-        with patch("app.agent.nodes.generate.call_llm", return_value="函数是映射关系"):
+        with patch("app.agent.nodes.generate.call_llm_messages", return_value="函数是映射关系"):
             result = generate_node(state)
 
         assert "is_retrieve_failed" not in result
@@ -464,7 +464,7 @@ class TestEndToEndFlow:
         assert state["is_retrieve_failed"] is False
 
         # generate
-        with patch("app.agent.nodes.generate.call_llm", return_value="函数是映射关系"):
+        with patch("app.agent.nodes.generate.call_llm_messages", return_value="函数是映射关系"):
             gen_result = generate_node(state)
         state.update(gen_result)
 
