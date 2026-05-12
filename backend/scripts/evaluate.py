@@ -269,6 +269,13 @@ def main() -> int:
     if "avg_scores" in results:
         for metric, score in results["avg_scores"].items():
             print(f"  {metric}: {score:.4f}")
+    # 单独输出 Answer Correctness（便于快速查看）
+    if "avg_scores" in results and "answer_correctness" in results.get("avg_scores", {}):
+        ac = results["avg_scores"]["answer_correctness"]
+        ac_valid = sum(1 for s in results.get("scores", {}).get("answer_correctness", [])
+                       if isinstance(s, (int, float)) and s == s)
+        ac_total = len(results.get("scores", {}).get("answer_correctness", []))
+        print(f"\n  ** Answer Correctness: {ac:.4f} (有效样本: {ac_valid}/{ac_total}) **")
     print("\n--- Level 1: 检索质量 ---")
     if "level_1_retrieval" in results:
         lr = results["level_1_retrieval"]
@@ -337,6 +344,7 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
             "context_recall": "上下文召回",
             "answer_relevancy": "回答相关性",
             "context_precision": "上下文精度",
+            "answer_correctness": "回答正确性",
         }.get(metric, metric)
         bar_width = max(0, min(100, score * 100)) if isinstance(score, (int, float)) else 0
         bar_color = "#4caf50" if bar_width >= 70 else "#ff9800" if bar_width >= 40 else "#f44336"
@@ -346,6 +354,50 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
             <td>{score:.4f}</td>
             <td><div style="background:{bar_color};height:18px;width:{bar_width:.1f}%;border-radius:3px;"></div></td>
           </tr>"""
+
+    # 构建 Answer Correctness 专属区域
+    ac_score = avg_scores.get("answer_correctness")
+    ac_scores_list = results.get("scores", {}).get("answer_correctness", [])
+    if ac_score is not None and ac_scores_list:
+        ac_valid = [s for s in ac_scores_list if isinstance(s, (int, float)) and s == s]
+        ac_bar_width = max(0, min(100, ac_score * 100))
+        ac_bar_color = "#4caf50" if ac_bar_width >= 70 else "#ff9800" if ac_bar_width >= 40 else "#f44336"
+
+        # 构建每条样本的详细表格
+        ac_detail_rows = ""
+        per_sample = results.get("per_sample", [])
+        for sample in per_sample:
+            ac_val = sample.get("answer_correctness")
+            if ac_val is None:
+                continue
+            ac_val_display = f"{ac_val:.1f}" if isinstance(ac_val, (int, float)) and ac_val == ac_val else "NaN"
+            question_short = sample.get("question", "")[:50]
+            if len(sample.get("question", "")) > 50:
+                question_short += "..."
+            ac_detail_bar = max(0, min(100, ac_val * 100)) if isinstance(ac_val, (int, float)) and ac_val == ac_val else 0
+            ac_detail_color = "#4caf50" if ac_detail_bar >= 70 else "#ff9800" if ac_detail_bar >= 40 else "#f44336"
+            ac_detail_rows += f"""
+            <tr>
+              <td>{sample.get('id', '')}</td>
+              <td title="{sample.get('question', '')}">{question_short}</td>
+              <td>{sample.get('intent', '')}</td>
+              <td>{ac_val_display}</td>
+              <td><div style="background:{ac_detail_color};height:14px;width:{ac_detail_bar:.1f}%;border-radius:2px;"></div></td>
+            </tr>"""
+
+        answer_correctness_section = f"""
+  <div class="summary-grid">
+    <div class="summary-card"><div class="value">{ac_score:.4f}</div><div class="label">Answer Correctness 平均分</div></div>
+    <div class="summary-card"><div class="value">{len(ac_valid)}</div><div class="label">有效样本数</div></div>
+    <div class="summary-card"><div class="value">{len(ac_scores_list)}</div><div class="label">总样本数</div></div>
+  </div>
+  <p>基于 LLM 对比模型回答与标准答案的语义+事实覆盖度打分（0-1），使用 ground_truth_answer 字段作为标准答案。</p>
+  <table>
+    <thead><tr><th>样本ID</th><th>问题</th><th>意图</th><th>分数</th><th>可视化</th></tr></thead>
+    <tbody>{ac_detail_rows}</tbody>
+  </table>"""
+    else:
+        answer_correctness_section = "<p>未计算 Answer Correctness（缺少 LLM 或 ground_truth_answer）</p>"
 
     # 构建检索质量指标表格行
     retrieval_metrics = [
@@ -481,6 +533,9 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
     <thead><tr><th>指标</th><th>值</th><th>可视化</th></tr></thead>
     <tbody>{level2_rows}</tbody>
   </table>
+
+  <h2>Level 2.5：Answer Correctness（回答正确性）</h2>
+  {answer_correctness_section}
 
   <h2>Level 1：意图分类</h2>
   <p>准确率：{li.get('accuracy', 0):.4f} | 宏平均 P/R/F1：{macro.get('precision', 0):.4f} / {macro.get('recall', 0):.4f} / {macro.get('f1', 0):.4f}</p>

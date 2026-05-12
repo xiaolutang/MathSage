@@ -116,7 +116,10 @@
       ],
       "smoke_required": true,
       "files": ["backend/evals/golden_dataset.json"],
-      "planning_notes": "用户手动执行任务。用更强模型生成标准答案，人工抽样验证。完成后 B05 才能运行。"
+      "planning_notes": "用户手动执行任务。用更强模型生成标准答案，人工抽样验证。完成后 B05 才能运行。",
+      "status": "completed",
+      "commit": null,
+      "summary": "用户已修改 ground_truth_answer 字段为完整标准答案，B05 直接使用该字段（不新增 reference_answer）"
     },
     {
       "id": "B03",
@@ -268,15 +271,18 @@
       ],
       "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
       "files": ["frontend/src/components/Chat/MessageBubble.tsx", "frontend/src/services/api.ts"],
-      "planning_notes": ""
+      "planning_notes": "",
+      "status": "completed",
+      "commit": "8597b53",
+      "summary": "用户反馈 UI 完成：assistant 消息气泡 👍👎 按钮，乐观更新 + 静默降级"
     }
   ],
   "summary": {
     "total": 8,
     "by_status": {
-      "pending": 3,
+      "pending": 1,
       "in_progress": 0,
-      "completed": 5,
+      "completed": 7,
       "blocked": 0,
       "cancelled": 0
     },

@@ -180,6 +180,97 @@ def _compute_context_precision(
     return scores
 
 
+def _compute_answer_correctness(
+    questions: list[str],
+    rag_answers: list[str],
+    ground_truth_answers: list[str],
+    llm: Any,
+) -> list[float]:
+    """自定义 Answer Correctness：用 LLM 评估模型回答与标准答案的语义+事实接近程度。
+
+    对每个样本，让 LLM 基于事实覆盖度打分（0-1）：
+    - 1.0：所有关键事实都被准确覆盖
+    - 0.5：部分关键事实被覆盖
+    - 0.0：完全无关或严重错误
+
+    Args:
+        questions: 问题列表
+        rag_answers: RAG 系统生成的回答列表
+        ground_truth_answers: 标准答案列表
+        llm: LangChain ChatLLM 实例
+
+    Returns:
+        每个样本的 answer_correctness 分数列表 [0, 1]
+    """
+    scores = []
+    for i, (question, rag_answer, gt_answer) in enumerate(
+        zip(questions, rag_answers, ground_truth_answers)
+    ):
+        # 空回答直接给 0 分
+        if not rag_answer or not rag_answer.strip():
+            scores.append(0.0)
+            continue
+
+        # 空标准答案跳过（给 NaN）
+        if not gt_answer or not gt_answer.strip():
+            scores.append(float("nan"))
+            continue
+
+        # 截断过长文本以避免超出 token 限制
+        rag_short = rag_answer[:1000] if len(rag_answer) > 1000 else rag_answer
+        gt_short = gt_answer[:1000] if len(gt_answer) > 1000 else gt_answer
+
+        prompt = (
+            "你是一个评估专家。请评估以下模型回答与标准答案的语义和事实接近程度。\n\n"
+            "评估标准：\n"
+            "- 1.0：模型回答完整且准确地覆盖了标准答案中的所有关键事实\n"
+            "- 0.8：模型回答覆盖了大部分关键事实，仅有少量遗漏或不精确\n"
+            "- 0.6：模型回答覆盖了约一半的关键事实\n"
+            "- 0.4：模型回答仅覆盖了少部分关键事实，或存在明显错误\n"
+            "- 0.2：模型回答仅有极少事实与标准答案相关\n"
+            "- 0.0：模型回答完全无关或严重错误\n\n"
+            f"问题：{question}\n\n"
+            f"标准答案：{gt_short}\n\n"
+            f"模型回答：{rag_short}\n\n"
+            "请只输出一个 0 到 1 之间的数字（保留一位小数），不要输出任何其他内容。"
+        )
+
+        try:
+            response = llm.invoke(prompt)
+            text = response.content if hasattr(response, "content") else str(response)
+            # 从 LLM 回复中提取数字
+            text = text.strip()
+            # 尝试直接解析为浮点数
+            score = float(text)
+            # 限制在 [0, 1] 范围内
+            score = max(0.0, min(1.0, score))
+            scores.append(round(score, 1))
+        except (ValueError, TypeError):
+            # 尝试从文本中提取第一个数字
+            import re as _re
+            match = _re.search(r"([0-9]*\.?[0-9]+)", text)
+            if match:
+                try:
+                    score = float(match.group(1))
+                    score = max(0.0, min(1.0, score))
+                    scores.append(round(score, 1))
+                except ValueError:
+                    logger.warning(
+                        "answer_correctness 解析失败 (sample %d): '%s'", i, text
+                    )
+                    scores.append(float("nan"))
+            else:
+                logger.warning(
+                    "answer_correctness 解析失败 (sample %d): '%s'", i, text
+                )
+                scores.append(float("nan"))
+        except Exception as e:
+            logger.warning("answer_correctness 计算失败 (sample %d): %s", i, e)
+            scores.append(float("nan"))
+
+    return scores
+
+
 def evaluate_rag(
     golden_data: list[dict[str, Any]],
     rag_answers: list[str],
@@ -187,10 +278,12 @@ def evaluate_rag(
     llm: Any = None,
     embeddings: Any = None,
 ) -> dict[str, Any]:
-    """运行混合评估：Ragas（faithfulness/context_recall）+ 自定义（answer_relevancy/context_precision）。
+    """运行混合评估：Ragas（faithfulness/context_recall）+ 自定义（answer_relevancy/context_precision/answer_correctness）。
 
     Ragas 内置的 AnswerRelevancy 和 ContextPrecision 依赖 instructor 结构化输出，
     glm-5.1 不兼容导致 NaN，因此用自定义实现替换。
+
+    Answer Correctness 使用自定义 LLM 打分实现，对比模型回答与标准答案的语义+事实接近程度。
 
     Args:
         golden_data: golden_dataset 数据列表
@@ -201,8 +294,25 @@ def evaluate_rag(
 
     Returns:
         包含 scores、avg_scores、per_sample、summary 的字典
+
+    Raises:
+        ValueError: golden_data 缺少 ground_truth_answer 字段时
     """
     questions = [item["question"] for item in golden_data]
+
+    # --- 0. Fail-fast 检查：ground_truth_answer 字段完整性 ---
+    missing_gt = [
+        item.get("id", f"sample_{i}")
+        for i, item in enumerate(golden_data)
+        if "ground_truth_answer" not in item
+    ]
+    if missing_gt:
+        raise ValueError(
+            f"golden_dataset 中以下样本缺少 ground_truth_answer 字段，"
+            f"无法计算 Answer Correctness: {missing_gt[:5]}"
+            f"{'...' if len(missing_gt) > 5 else ''} "
+            f"(共 {len(missing_gt)} 条)。请补全标准答案后重试。"
+        )
 
     # --- 1. Ragas 评估（faithfulness + context_recall）---
     dataset = build_evaluation_dataset(golden_data, rag_answers, rag_contexts)
@@ -234,6 +344,15 @@ def evaluate_rag(
         raw_scores["context_precision"] = cp_scores
     else:
         logger.warning("未提供 llm，跳过 context_precision")
+
+    # --- 4. 自定义 answer_correctness（LLM 事实覆盖度打分）---
+    if llm is not None:
+        logger.info("计算自定义 answer_correctness...")
+        gt_answers = [item["ground_truth_answer"] for item in golden_data]
+        ac_scores = _compute_answer_correctness(questions, rag_answers, gt_answers, llm)
+        raw_scores["answer_correctness"] = ac_scores
+    else:
+        logger.warning("未提供 llm，跳过 answer_correctness")
 
     # 格式化结果
     formatted = format_results(raw_scores, golden_data)

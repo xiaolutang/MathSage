@@ -221,18 +221,38 @@ class TestEvaluateRag:
         rag_answers = ["r1", "r2"]
         rag_contexts = [["c1"], ["c2"]]
 
+        # Mock embeddings 返回有效向量，使余弦相似度计算能得出非零值
+        mock_embeddings = mock.MagicMock()
+        mock_embeddings.embed_query.return_value = [1.0] * 8
+
+        # Mock LLM：context_precision 需要 "是"/"否"，answer_correctness 需要数字
+        # 使用 side_effect 依次返回不同响应
+        mock_llm = mock.MagicMock()
+        # 先被 _compute_context_precision 调用（2个样本各1个context = 2次，返回"是"）
+        # 再被 _compute_answer_correctness 调用（2次，返回"0.8"）
+        mock_llm.invoke.side_effect = [
+            mock.MagicMock(content="是"),  # context_precision sample 0
+            mock.MagicMock(content="是"),  # context_precision sample 1
+            mock.MagicMock(content="0.8"),  # answer_correctness sample 0
+            mock.MagicMock(content="0.8"),  # answer_correctness sample 1
+        ]
+
         result = evaluate_rag(
             golden_data=golden_data,
             rag_answers=rag_answers,
             rag_contexts=rag_contexts,
-            llm=mock.MagicMock(),
-            embeddings=mock.MagicMock(),
+            llm=mock_llm,
+            embeddings=mock_embeddings,
         )
 
         assert "avg_scores" in result
-        assert abs(result["avg_scores"]["answer_relevancy"] - 0.85) < 0.001
+        # 自定义 answer_relevancy 使用 embedding 余弦相似度，mock 返回相同向量 → 1.0
+        assert abs(result["avg_scores"]["answer_relevancy"] - 1.0) < 0.001
         assert abs(result["avg_scores"]["faithfulness"] - 0.80) < 0.001
-        assert abs(result["avg_scores"]["context_precision"] - 0.70) < 0.001
+        # 自定义 context_precision：mock LLM 返回 "是" → 1.0
+        assert abs(result["avg_scores"]["context_precision"] - 1.0) < 0.001
+        # answer_correctness 使用 LLM 打分
+        assert abs(result["avg_scores"]["answer_correctness"] - 0.8) < 0.001
 
 
 class TestEvaluateCLI:
@@ -649,3 +669,186 @@ class TestEvaluateCitations:
         rules = _parse_citation_rule("无法匹配的文本")
         assert rules == []
 
+
+class TestAnswerCorrectness:
+    """测试 Answer Correctness 评估。"""
+
+    @mock.patch("evals.rag_evaluator.ragas_evaluate")
+    def test_evaluate_rag_includes_answer_correctness(self, mock_ragas_eval):
+        """evaluate_rag() 结果应包含 answer_correctness 指标。"""
+        mock_ragas_eval.return_value = _make_mock_ragas_result({
+            "faithfulness": [0.80, 0.88],
+            "context_recall": [0.75, 0.82],
+        })
+
+        # Mock LLM：统一返回分数（context_precision 和 answer_correctness 都会用）
+        mock_llm = mock.MagicMock()
+        mock_llm.invoke.return_value = mock.MagicMock(content="0.8")
+
+        from evals.rag_evaluator import evaluate_rag
+
+        golden_data = [
+            {"id": "q001", "question": "什么是函数？", "ground_truth_answer": "函数是一种对应关系"},
+            {"id": "q002", "question": "什么是集合？", "ground_truth_answer": "集合是确定的对象的全体"},
+        ]
+        rag_answers = ["函数是一种特殊的对应关系", "集合是一些对象的全体"]
+        rag_contexts = [["函数上下文"], ["集合上下文"]]
+
+        result = evaluate_rag(
+            golden_data=golden_data,
+            rag_answers=rag_answers,
+            rag_contexts=rag_contexts,
+            llm=mock_llm,
+            embeddings=mock.MagicMock(),
+        )
+
+        assert "answer_correctness" in result["scores"]
+        assert "answer_correctness" in result["avg_scores"]
+        assert len(result["scores"]["answer_correctness"]) == 2
+        # 验证分数在 [0, 1] 范围内
+        for score in result["scores"]["answer_correctness"]:
+            assert 0.0 <= score <= 1.0
+        # 验证 avg_scores 是有效数值（非 NaN）
+        avg_ac = result["avg_scores"]["answer_correctness"]
+        assert avg_ac == avg_ac  # NaN != NaN
+
+    def test_fail_fast_when_missing_ground_truth_answer(self):
+        """golden_data 缺少 ground_truth_answer 时应 fail-fast 抛出 ValueError。"""
+        from evals.rag_evaluator import evaluate_rag
+
+        golden_data = [
+            {"id": "q001", "question": "什么是函数？"},
+            # 缺少 ground_truth_answer
+        ]
+        rag_answers = ["函数是一种对应关系"]
+        rag_contexts = [["上下文"]]
+
+        with pytest.raises(ValueError, match="ground_truth_answer"):
+            evaluate_rag(
+                golden_data=golden_data,
+                rag_answers=rag_answers,
+                rag_contexts=rag_contexts,
+                llm=mock.MagicMock(),
+                embeddings=mock.MagicMock(),
+            )
+
+    def test_answer_correctness_empty_answer_gets_zero(self):
+        """空回答应得 0 分。"""
+        from evals.rag_evaluator import _compute_answer_correctness
+
+        mock_llm = mock.MagicMock()
+        scores = _compute_answer_correctness(
+            questions=["什么是函数？"],
+            rag_answers=[""],
+            ground_truth_answers=["函数是一种对应关系"],
+            llm=mock_llm,
+        )
+
+        assert scores == [0.0]
+        # 空回答不应调用 LLM
+        mock_llm.invoke.assert_not_called()
+
+    def test_answer_correctness_empty_gt_gets_nan(self):
+        """空标准答案应得 NaN。"""
+        from evals.rag_evaluator import _compute_answer_correctness
+
+        mock_llm = mock.MagicMock()
+        scores = _compute_answer_correctness(
+            questions=["什么是函数？"],
+            rag_answers=["函数是..."],
+            ground_truth_answers=[""],
+            llm=mock_llm,
+        )
+
+        assert len(scores) == 1
+        assert scores[0] != scores[0]  # NaN 检测
+
+    def test_answer_correctness_parses_llm_score(self):
+        """应正确解析 LLM 返回的分数。"""
+        from evals.rag_evaluator import _compute_answer_correctness
+
+        mock_llm = mock.MagicMock()
+        mock_llm.invoke.return_value = mock.MagicMock(content="0.8")
+
+        scores = _compute_answer_correctness(
+            questions=["什么是函数？"],
+            rag_answers=["函数是一种特殊的对应关系"],
+            ground_truth_answers=["函数是一种对应关系"],
+            llm=mock_llm,
+        )
+
+        assert scores == [0.8]
+
+    def test_answer_correctness_clamps_to_01(self):
+        """分数超出 [0, 1] 范围时应被截断。"""
+        from evals.rag_evaluator import _compute_answer_correctness
+
+        mock_llm = mock.MagicMock()
+        mock_llm.invoke.return_value = mock.MagicMock(content="1.5")
+
+        scores = _compute_answer_correctness(
+            questions=["什么是函数？"],
+            rag_answers=["完美回答"],
+            ground_truth_answers=["标准答案"],
+            llm=mock_llm,
+        )
+
+        assert scores == [1.0]
+
+    def test_answer_correctness_handles_text_response(self):
+        """LLM 返回含文字的回复时应尝试提取数字。"""
+        from evals.rag_evaluator import _compute_answer_correctness
+
+        mock_llm = mock.MagicMock()
+        mock_llm.invoke.return_value = mock.MagicMock(
+            content="根据评估，这个回答的分数是 0.7"
+        )
+
+        scores = _compute_answer_correctness(
+            questions=["什么是函数？"],
+            rag_answers=["函数是..."],
+            ground_truth_answers=["标准答案"],
+            llm=mock_llm,
+        )
+
+        assert scores == [0.7]
+
+    def test_html_report_includes_answer_correctness(self):
+        """--html 输出应包含 Answer Correctness 区域。"""
+        scripts_dir = Path(__file__).resolve().parent.parent / "scripts"
+        sys.path.insert(0, str(scripts_dir))
+        import evaluate as eval_module
+
+        results = {
+            "metadata": {"evaluated_at": "2026-01-01", "dataset": "test.json", "rag_endpoint": "http://localhost:8000"},
+            "level_1_retrieval": {"hit_rate_at_5": 0.8, "mrr": 0.7, "precision_at_5": 0.6, "recall_at_5": 0.5, "ndcg_at_5": 0.75, "evaluated_samples": 10, "skipped_chitchat_or_empty": 2},
+            "level_1_intent": {"accuracy": 0.9, "macro_avg": {"precision": 0.85, "recall": 0.88, "f1": 0.86}, "per_class": {}},
+            "level_3_decisions": {"reject_accuracy": 0.8, "normal_handling_accuracy": 0.95, "formula_detection_rate": 0.7},
+            "level_5_citations": {"citation_accuracy": 0.85, "total_evaluated": 10, "accurate_count": 8, "inaccurate_count": 1, "missing_count": 1, "skipped_count": 5, "per_sample": []},
+            "avg_scores": {
+                "faithfulness": 0.8,
+                "context_recall": 0.75,
+                "answer_relevancy": 0.85,
+                "context_precision": 0.70,
+                "answer_correctness": 0.82,
+            },
+            "scores": {
+                "answer_correctness": [0.8, 0.9, 0.7, 0.85, 0.75, 0.9, 0.8, 0.95, 0.7, 0.8],
+            },
+            "per_sample": [
+                {"id": f"q{i:03d}", "question": f"问题{i}", "intent": "math_concept", "answer_correctness": 0.8 + i * 0.01}
+                for i in range(10)
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            html_path = Path(tmpdir) / "report.html"
+            eval_module._generate_html_report(results, html_path)
+
+            assert html_path.exists()
+            html_content = html_path.read_text(encoding="utf-8")
+            # 验证包含 Answer Correctness 区域
+            assert "Answer Correctness" in html_content
+            assert "回答正确性" in html_content
+            assert "0.8200" in html_content
+            assert "Level 2.5" in html_content
