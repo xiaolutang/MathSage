@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "schema_retrieval_v1",
+  "title": "Retrieval Truth Schema v1",
+  "description": "检索评估数据集的 JSON Schema 定义。本文件是 validate_retrieval_truth.py 等校验工具的唯一消费来源。",
+  "type": "object",
+  "required": ["id", "question", "category", "expected_intent", "difficulty", "retrieval_truth", "evidence", "not_in_textbook"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^q[0-9]{3}$",
+      "description": "问题唯一标识，格式 qXXX"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "问题文本"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["概念", "推理", "看图", "跨册", "chitchat", "边界"],
+      "description": "问题分类"
+    },
+    "expected_intent": {
+      "type": "string",
+      "enum": ["math_concept", "math_reasoning", "math_image", "chitchat", "out_of_scope"],
+      "description": "期望意图分类"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"],
+      "description": "难度等级"
+    },
+    "retrieval_truth": {
+      "type": "object",
+      "description": "检索真值，定义检索结果的期望命中标准",
+      "required": ["mode", "sources"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["ANY", "ALL"],
+          "description": "命中模式：ANY=命中任一source即可，ALL=须命中所有required source"
+        },
+        "sources": {
+          "type": "array",
+          "description": "期望命中的来源列表",
+          "items": {
+            "type": "object",
+            "required": ["book", "page_start", "page_end", "required"],
+            "properties": {
+              "book": {
+                "type": "string",
+                "enum": [
+                  "必修第一册",
+                  "必修第二册",
+                  "选择性必修第一册",
+                  "选择性必修第二册",
+                  "选择性必修第三册"
+                ],
+                "description": "教材法定书名（短名），必须与 Chroma metadata 一致"
+              },
+              "page_start": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "起始 PDF 页码"
+              },
+              "page_end": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "结束 PDF 页码"
+              },
+              "required": {
+                "type": "boolean",
+                "description": "是否为必要来源。ALL 模式下仅 required=true 的 source 计入指标分母"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "array",
+      "description": "标注证据列表，记录每个 source 的标注依据",
+      "items": {
+        "type": "object",
+        "required": ["page", "source_index", "confidence", "source"],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "证据所在的 PDF 页码"
+          },
+          "source_index": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "对应 retrieval_truth.sources 数组的下标（0-based）"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["high", "medium", "low"],
+            "description": "标注置信度"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["pdf_verified", "ai_draft", "manual"],
+            "description": "证据来源类型"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "must_include_facts": {
+      "type": "array",
+      "description": "AI 草稿辅助用的核心事实关键词列表",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": []
+    },
+    "not_in_textbook": {
+      "type": "boolean",
+      "default": false,
+      "description": "是否为教材外问题。true 时 retrieval_truth.sources 必须为空"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "deprecated", "draft"],
+      "default": "active",
+      "description": "数据状态，默认 active"
+    },
+    "review_notes": {
+      "type": ["string", "null"],
+      "description": "人工复核备注，仅人工复核时填写"
+    }
+  },
+  "additionalProperties": true
+}
