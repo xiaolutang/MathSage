@@ -349,7 +349,7 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
 
     # 注入 lifespan 创建的 RAG 组件到 graph config
     if app_state is not None:
-        for key in ("rag_retriever", "rag_reranker", "rag_embedder"):
+        for key in ("rag_retriever", "rag_reranker", "rag_embedder", "rag_vector_store"):
             component = getattr(app_state, key, None)
             if component is not None:
                 config["configurable"][key] = component

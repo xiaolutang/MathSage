@@ -22,8 +22,8 @@ import logging
 from typing import Any
 
 from app.config import settings
-from app.rag.registry import build_hybrid_retriever, build_reranker, build_embedder, build_chroma_store, get_query_embedding
-from app.rag.retrievers.parent_promoter import promote_children_to_parents
+from app.rag.registry import build_hybrid_retriever, build_reranker, build_embedder, build_chroma_store
+from app.rag.retrievers.pipeline import run_retrieval_pipeline
 from langfuse import observe
 
 logger = logging.getLogger(__name__)
@@ -134,38 +134,26 @@ def retrieve_node(state: dict[str, Any], config: dict[str, Any] | None = None) -
         reranker = _get_reranker(config)
         embedder = _get_embedder(config)
 
-        # 2. 生成 query embedding
-        query_embedding = get_query_embedding(embedder, query)
-
-        # 3. 混合检索
-        hybrid_results = retriever.retrieve(
-            query=query, top_k=settings.RETRIEVAL_TOP_K, query_embedding=query_embedding,
-        )
-
-        # 4. Reranker 重排
-        reranked = reranker.rerank(
-            query=query,
-            documents=hybrid_results,
-            top_n=settings.RERANK_TOP_K,
-        )
-
-        # 5. Child → Parent 回溯后处理
-        # promote 是可选优化步骤，失败时 fallback 到 reranked 结果
+        # 2. 执行共享检索主链
         try:
             vector_store = _get_vector_store(config)
-            reranked = promote_children_to_parents(
-                nodes=reranked,
-                vector_store=vector_store,
-                top_n=settings.RERANK_TOP_K,
-            )
-        except BaseException as e:
+        except BaseException as exc:
             logger.warning(
-                "Child→Parent 提升异常，使用原始 rerank 结果: %s: %s",
-                type(e).__name__,
-                e,
+                "Vector store 获取异常，使用原始 rerank 结果: %s: %s",
+                type(exc).__name__,
+                exc,
             )
+            vector_store = None
+        pipeline_result = run_retrieval_pipeline(
+            query=query,
+            retriever=retriever,
+            reranker=reranker,
+            embedder=embedder,
+            vector_store=vector_store,
+        )
+        reranked = pipeline_result.chunks
 
-        # 6. 计算 retrieval_score（top-3 reranker score 均值）
+        # 3. 计算 retrieval_score（top-3 reranker score 均值）
         if not reranked:
             logger.warning("Reranker 返回空结果，retrieval_score=0.0")
             return {

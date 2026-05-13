@@ -69,13 +69,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         logger.error("Failed to initialize reranker: %s", exc)
         app.state.rag_reranker = None
 
-    # 初始化 HybridRetriever 实例
+    # 初始化共享检索器与其同源 vector store
     try:
-        app.state.rag_retriever = rag_registry.build_hybrid_retriever()
-        logger.info("HybridRetriever instance initialized successfully")
+        (
+            app.state.rag_retriever,
+            app.state.rag_vector_store,
+        ) = rag_registry.build_hybrid_retriever_bundle()
+        logger.info("HybridRetriever bundle initialized successfully")
     except Exception as exc:
         logger.error("Failed to initialize retriever: %s", exc)
         app.state.rag_retriever = None
+        app.state.rag_vector_store = None
 
     # 初始化独立的 ChromaVectorStore（供 health check 使用）
     try:
@@ -101,6 +105,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     app.state.rag_embedder = None
     app.state.rag_reranker = None
     app.state.rag_retriever = None
+    app.state.rag_vector_store = None
     app.state.chroma_store = None
     logger.info("Application shutdown complete")
 

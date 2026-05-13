@@ -44,7 +44,10 @@ def _test_client_with_mocked_lifespan():
     """创建屏蔽真实 RAG 初始化副作用的 TestClient。"""
     with mock.patch("app.rag.registry.build_embedder", return_value=mock.MagicMock()), \
          mock.patch("app.rag.registry.build_reranker", return_value=mock.MagicMock()), \
-         mock.patch("app.rag.registry.build_hybrid_retriever", return_value=mock.MagicMock()), \
+         mock.patch(
+             "app.rag.registry.build_hybrid_retriever_bundle",
+             return_value=(mock.MagicMock(), mock.MagicMock()),
+         ), \
          mock.patch("app.rag.registry.build_chroma_store", return_value=mock.MagicMock()):
         app = _create_test_app()
         with TestClient(app) as client:
@@ -109,7 +112,7 @@ class TestRetrieveApi:
         app.state.rag_embedder = embedder
         app.state.rag_retriever = retriever
         app.state.rag_reranker = reranker
-        app.state.chroma_store = vector_store
+        app.state.rag_vector_store = vector_store
 
         return embedder, retriever, reranker, vector_store
 
@@ -132,7 +135,6 @@ class TestRetrieveApi:
         assert chunk["metadata"]["page"] == 89
         retriever.retrieve.assert_called_once()
         reranker.rerank.assert_called_once()
-        vector_store.count.assert_called_once()
 
     def test_empty_query_returns_422(self):
         with _test_client_with_mocked_lifespan() as (app, client):
@@ -157,7 +159,7 @@ class TestRetrieveApi:
             app.state.rag_retriever = None
             app.state.rag_embedder = mock.MagicMock()
             app.state.rag_reranker = mock.MagicMock()
-            app.state.chroma_store = mock.MagicMock()
+            app.state.rag_vector_store = mock.MagicMock()
             response = client.post("/api/retrieve", json={"query": "什么是椭圆？"})
 
         assert response.status_code == 500
@@ -166,26 +168,19 @@ class TestRetrieveApi:
     def test_vector_store_unavailable_returns_503(self):
         with _test_client_with_mocked_lifespan() as (app, client):
             self._mount_rag_components(app)
-            app.state.chroma_store = None
+            app.state.rag_vector_store = None
             response = client.post("/api/retrieve", json={"query": "什么是椭圆？"})
 
         assert response.status_code == 503
         assert response.json() == {"error": "retrieval_service_unavailable"}
 
-    def test_reuses_retriever_dense_store_when_health_store_missing(self):
+    def test_reuses_app_state_rag_vector_store(self):
         with _test_client_with_mocked_lifespan() as (app, client):
-            embedder, retriever, reranker, _ = self._mount_rag_components(app)
-            dense_store = mock.MagicMock()
-            dense_store.count.return_value = 1
-            dense_store.get_by_ids.return_value = []
-            retriever._dense_retriever = dense_store
-            app.state.chroma_store = None
-
+            embedder, retriever, reranker, vector_store = self._mount_rag_components(app)
             response = client.post("/api/retrieve", json={"query": "什么是椭圆？"})
 
         assert response.status_code == 200
-        dense_store.count.assert_called_once()
-        dense_store.get_by_ids.assert_not_called()
+        vector_store.get_by_ids.assert_not_called()
         retriever.retrieve.assert_called_once()
         reranker.rerank.assert_called_once()
         embedder.get_text_embedding.assert_called_once_with("什么是椭圆？")
@@ -200,9 +195,27 @@ class TestRetrieveApi:
         assert response.json()["fallback_reason"] == "reranker_timeout"
 
     def test_reranker_timeout_returns_degraded_fallback_chunks(self):
+        from app.rag.retrievers.reranker import RerankResult
+
         with _test_client_with_mocked_lifespan() as (app, client):
-            _, retriever, reranker, _ = self._mount_rag_components(app)
-            reranker.rerank.side_effect = TimeoutError("reranker timed out")
+            _, retriever, reranker, vector_store = self._mount_rag_components(app)
+            reranker.rerank.return_value = [
+                RerankResult(
+                    chunk_id="child-1",
+                    text="椭圆定义",
+                    score=0.8,
+                    metadata={
+                        "book": "选择性必修第一册",
+                        "chapter": "第三章 圆锥曲线的方程",
+                        "section": "3.1 椭圆",
+                        "page": 89,
+                        "chunk_type": "child",
+                        "parent_id": "parent-1",
+                        "_fallback": True,
+                        "_original_source": "hybrid",
+                    },
+                )
+            ]
 
             response = client.post("/api/retrieve", json={"query": "什么是椭圆？"})
 
@@ -211,8 +224,9 @@ class TestRetrieveApi:
         assert data["degraded"] is True
         assert data["fallback_reason"] == "reranker_timeout"
         assert len(data["chunks"]) == 1
-        assert data["chunks"][0]["chunk_id"] == "chunk-1"
+        assert data["chunks"][0]["chunk_id"] == "child-1"
         assert data["chunks"][0]["metadata"]["book"] == "选择性必修第一册"
+        vector_store.get_by_ids.assert_not_called()
         retriever.retrieve.assert_called_once()
         reranker.rerank.assert_called_once()
 
@@ -222,18 +236,19 @@ class TestRetrieveApi:
             response = client.post("/api/retrieve", json={"query": "什么是椭圆？"})
             assert app.state.rag_retriever is retriever
             assert app.state.rag_reranker is reranker
-            assert app.state.chroma_store is vector_store
+            assert app.state.rag_vector_store is vector_store
 
         assert response.status_code == 200
+        from app.config import settings
         retriever.retrieve.assert_called_once_with(
             query="什么是椭圆？",
-            top_k=20,
+            top_k=settings.RETRIEVAL_TOP_K,
             query_embedding=[0.1] * 8,
         )
         reranker.rerank.assert_called_once_with(
             query="什么是椭圆？",
             documents=retriever.retrieve.return_value,
-            top_n=8,
+            top_n=settings.RERANK_TOP_K,
         )
         embedder.get_text_embedding.assert_called_once_with("什么是椭圆？")
 

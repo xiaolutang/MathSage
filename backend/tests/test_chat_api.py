@@ -1092,6 +1092,7 @@ class TestRAGComponentInjection:
         mock_retriever = mock.MagicMock()
         mock_reranker = mock.MagicMock()
         mock_embedder = mock.MagicMock()
+        mock_rag_vector_store = mock.MagicMock()
         mock_chroma = mock.MagicMock()
 
         import importlib
@@ -1106,7 +1107,10 @@ class TestRAGComponentInjection:
         with mock.patch.dict(os.environ, test_env, clear=True), \
              mock.patch("app.rag.registry.build_embedder", return_value=mock_embedder), \
              mock.patch("app.rag.registry.build_reranker", return_value=mock_reranker), \
-             mock.patch("app.rag.registry.build_hybrid_retriever", return_value=mock_retriever), \
+             mock.patch(
+                 "app.rag.registry.build_hybrid_retriever_bundle",
+                 return_value=(mock_retriever, mock_rag_vector_store),
+             ), \
              mock.patch("app.rag.registry.build_chroma_store", return_value=mock_chroma):
 
             importlib.reload(config_mod)
@@ -1141,6 +1145,7 @@ class TestRAGComponentInjection:
                     assert configurable.get("rag_retriever") is mock_retriever
                     assert configurable.get("rag_reranker") is mock_reranker
                     assert configurable.get("rag_embedder") is mock_embedder
+                    assert configurable.get("rag_vector_store") is mock_rag_vector_store
                     assert configurable["thread_id"] == "conv-inject-1"
             finally:
                 _stop_db_mocks(db_patches)

@@ -55,6 +55,19 @@ def build_hybrid_retriever() -> Any:
     Returns:
         HybridRetriever 实例。
     """
+    retriever, _ = build_hybrid_retriever_bundle()
+    return retriever
+
+
+def build_hybrid_retriever_bundle() -> tuple[Any, Any]:
+    """构建 HybridRetriever 及其同源 dense store。
+
+    供需要同时复用检索器和 parent-promote 向量存储的调用方使用，
+    避免上层通过私有属性反射 retriever 内部结构。
+
+    Returns:
+        (HybridRetriever 实例, ChromaVectorStore 实例)。
+    """
     from app.rag.retrievers.hybrid import HybridRetriever
     from app.rag.vector_store import ChromaVectorStore
     from app.rag.retrievers.bm25 import BM25Retriever
@@ -71,7 +84,7 @@ def build_hybrid_retriever() -> Any:
     ]
     bm25 = BM25Retriever(documents=bm25_docs)
 
-    return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25)
+    return HybridRetriever(dense_retriever=dense, bm25_retriever=bm25), dense
 
 
 def build_chroma_store() -> Any:

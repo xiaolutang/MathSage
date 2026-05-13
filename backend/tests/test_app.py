@@ -238,11 +238,11 @@ class TestLifespan:
         """lifespan 启动时应初始化 rag_embedder 实例并存入 app.state。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.return_value = mock.MagicMock()
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
 
             import importlib
             import app.main as main_mod
@@ -257,11 +257,11 @@ class TestLifespan:
         """lifespan 启动时应初始化 rag_retriever 实例并存入 app.state。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.return_value = mock.MagicMock()
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
 
             import importlib
             import app.main as main_mod
@@ -270,17 +270,36 @@ class TestLifespan:
 
             with TestClient(app):
                 assert app.state.rag_retriever is not None
-                mock_build_retriever.assert_called_once()
+                mock_build_retriever_bundle.assert_called_once()
+
+    def test_lifespan_initializes_rag_vector_store(self):
+        """lifespan 启动时应初始化检索链路同源的 rag_vector_store。"""
+        with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
+             mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
+             mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
+            mock_build_emb.return_value = mock.MagicMock()
+            mock_build_reranker.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
+            mock_build_chroma.return_value = mock.MagicMock()
+
+            import importlib
+            import app.main as main_mod
+            importlib.reload(main_mod)
+            app = main_mod.create_app()
+
+            with TestClient(app):
+                assert app.state.rag_vector_store is not None
 
     def test_lifespan_initializes_reranker(self):
         """lifespan 启动时应初始化 rag_reranker 实例并存入 app.state。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.return_value = mock.MagicMock()
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
             mock_build_chroma.return_value = mock.MagicMock()
 
             import importlib
@@ -296,11 +315,11 @@ class TestLifespan:
         """lifespan 启动时应初始化独立的 chroma_store 实例。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.return_value = mock.MagicMock()
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
             mock_build_chroma.return_value = mock.MagicMock()
 
             import importlib
@@ -316,11 +335,11 @@ class TestLifespan:
         """embedder 初始化失败时应优雅降级，app.state.rag_embedder 为 None。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.side_effect = RuntimeError("API unavailable")
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
 
             import importlib
             import app.main as main_mod
@@ -336,11 +355,11 @@ class TestLifespan:
         """lifespan 关闭时应清理 app.state 中的资源。"""
         with mock.patch("app.rag.registry.build_embedder") as mock_build_emb, \
              mock.patch("app.rag.registry.build_reranker") as mock_build_reranker, \
-             mock.patch("app.rag.registry.build_hybrid_retriever") as mock_build_retriever, \
+             mock.patch("app.rag.registry.build_hybrid_retriever_bundle") as mock_build_retriever_bundle, \
              mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma:
             mock_build_emb.return_value = mock.MagicMock()
             mock_build_reranker.return_value = mock.MagicMock()
-            mock_build_retriever.return_value = mock.MagicMock()
+            mock_build_retriever_bundle.return_value = (mock.MagicMock(), mock.MagicMock())
 
             import importlib
             import app.main as main_mod
@@ -353,6 +372,7 @@ class TestLifespan:
             assert app.state.rag_embedder is None
             assert app.state.rag_reranker is None
             assert app.state.rag_retriever is None
+            assert app.state.rag_vector_store is None
             assert app.state.chroma_store is None
 
 

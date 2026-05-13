@@ -267,7 +267,10 @@ class TestHealthIndependentOfRetriever:
             # retriever 构建失败，但 chroma_store 成功
             with mock.patch("app.rag.registry.build_embedder", return_value=mock.MagicMock()), \
                  mock.patch("app.rag.registry.build_reranker", return_value=mock.MagicMock()), \
-                 mock.patch("app.rag.registry.build_hybrid_retriever", side_effect=RuntimeError("BM25 failed")), \
+                 mock.patch(
+                     "app.rag.registry.build_hybrid_retriever_bundle",
+                     side_effect=RuntimeError("BM25 failed"),
+                 ), \
                  mock.patch("app.rag.registry.build_chroma_store") as mock_build_chroma, \
                  mock.patch("app.api.routes.health.check_llm", return_value=True):
                 mock_store = mock.MagicMock()

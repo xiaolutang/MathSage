@@ -30,6 +30,11 @@ from app.rag.retrievers.hybrid import HybridResult
 logger = logging.getLogger(__name__)
 
 
+def has_fallback_results(results: List[Any]) -> bool:
+    """检测 reranker 结果是否走了 fallback。"""
+    return any(result.metadata.get("_fallback") is True for result in results)
+
+
 # ---------------------------------------------------------------------------
 # 数据结构
 # ---------------------------------------------------------------------------
