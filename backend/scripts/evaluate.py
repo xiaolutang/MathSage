@@ -317,7 +317,7 @@ def main() -> int:
     if "level_5_citations" in results:
         lc = results["level_5_citations"]
         print(f"  Citation Accuracy: {lc.get('citation_accuracy', 'N/A')}")
-        print(f"  评估样本数: {lc.get('total_evaluated', 'N/A')} (准确: {lc.get('accurate_count', 0)}, 不准确: {lc.get('inaccurate_count', 0)}, 缺失: {lc.get('missing_count', 0)})")
+        print(f"  评估样本数: {lc.get('total_evaluated', 'N/A')} (准确: {lc.get('accurate_count', 0)}, 部分命中: {lc.get('partial_match_count', 0)}, 不准确: {lc.get('inaccurate_count', 0)}, 缺失: {lc.get('missing_count', 0)})")
         print(f"  跳过(无规则): {lc.get('skipped_count', 'N/A')}")
     print("\n--- 按类别分组 ---")
     if "grouped_scores" in results and "by_category" in results.get("grouped_scores", {}):
@@ -471,11 +471,13 @@ def _generate_html_report(results: dict, output_path: Path) -> None:
     citation_rows = ""
     status_style = {
         "accurate": "color: #4caf50; font-weight: bold;",
+        "partial_match": "color: #2196f3; font-weight: bold;",
         "inaccurate": "color: #f44336; font-weight: bold;",
         "missing": "color: #ff9800; font-weight: bold;",
     }
     status_cn = {
         "accurate": "准确",
+        "partial_match": "部分命中",
         "inaccurate": "不准确",
         "missing": "引用缺失",
     }

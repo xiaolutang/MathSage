@@ -456,16 +456,40 @@ def _build_expected_page_ranges(item: dict) -> list[tuple[str, int, int]]:
     复用 _parse_citation_rule() 的解析逻辑，确保多引用规则（"和"/"以及"连接）
     被完整处理，不会截断第二个及后续引用。
 
+    OR 组内（同一 group_id）取范围最宽的条目（最小 page_start，最大 page_end），
+    以反映"任一来源均可"的语义。不同组之间保留全部。
+
     Returns:
         [(book, start_page, end_page), ...]
     """
     rule = item.get("citation_accuracy_rule", "")
     if not rule or "无法引用" in rule or "不在" in rule:
         return []
-    return [
-        (entry["book"], entry["page_start"], entry["page_end"])
-        for entry in _parse_citation_rule(rule)
-    ]
+
+    entries = _parse_citation_rule(rule)
+
+    # 按 group_id 聚合，OR 组内合并为最宽范围
+    groups: dict[int, list[dict]] = {}
+    for entry in entries:
+        gid = entry.get("group_id", 0)
+        groups.setdefault(gid, []).append(entry)
+
+    ranges = []
+    for gid, group_entries in groups.items():
+        if len(group_entries) == 1:
+            e = group_entries[0]
+            ranges.append((e["book"], e["page_start"], e["page_end"]))
+        else:
+            # OR 组内可能有不同 book，按 book 分别合并
+            by_book: dict[str, list[dict]] = {}
+            for e in group_entries:
+                by_book.setdefault(e["book"], []).append(e)
+            for book, book_entries in by_book.items():
+                min_start = min(e["page_start"] for e in book_entries)
+                max_end = max(e["page_end"] for e in book_entries)
+                ranges.append((book, min_start, max_end))
+
+    return ranges
 
 
 def _is_page_in_ranges(book: str, page: int, ranges: list[tuple[str, int, int]]) -> bool:
@@ -906,66 +930,81 @@ def _parse_citation_rule(rule: str) -> list[dict[str, Any]]:
       - "应引用必修第一册110-120页的对数函数部分和选择性必修第二册95-110页的导数应用部分"
       - "应引用必修第一册50-60页的函数部分和120-135页的数列部分"（同一册多页码范围）
       - "应引用选择性必修第三册68页的期望定义..."
+      - "应引用必修第二册20-32页的距离公式部分，或选择性必修第一册14-30页的空间距离公式部分"
+
+    "和"/"以及" 表示并列（全部要匹配），"或" 表示备选（匹配其一即可）。
+    返回结果通过 _group 字段标记：同 group 内为"或"关系，不同 group 间为"和"关系。
 
     Returns:
-        列表，每项含 book (str), page_start (int), page_end (int)
+        列表，每项含 book (str), page_start (int), page_end (int), _group (int)
     """
     results = []
     last_book = None
+    group_id = 0
 
-    # 按 "和" 或 "以及" 分割多引用规则
-    segments = re.split(r"和|以及", rule)
+    # 先按 "或" 分割为组，每组内再按 "和"/"以及" 分割
+    or_groups = re.split(r"，?或者?|，?或者说", rule)
 
-    for seg in segments:
-        # 匹配：书名 + 可选空格 + 起始页码 + "-"结束页码 + "页"
-        pattern = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*[-–—]\s*(\d+)\s*页"
-        m = re.search(pattern, seg)
-        if m:
-            book_prefix = m.group(1)
-            book_vol = m.group(2)
-            last_book = f"{book_prefix}{book_vol}"
-            results.append({
-                "book": last_book,
-                "page_start": int(m.group(3)),
-                "page_end": int(m.group(4)),
-            })
-            continue
+    for group_str in or_groups:
+        # 按 "和" 或 "以及" 分割多引用规则
+        segments = re.split(r"和|以及", group_str)
 
-        # 单页码模式：书名 + 页码 + "页"
-        pattern_single = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*页"
-        m = re.search(pattern_single, seg)
-        if m:
-            book_prefix = m.group(1)
-            book_vol = m.group(2)
-            last_book = f"{book_prefix}{book_vol}"
-            results.append({
-                "book": last_book,
-                "page_start": int(m.group(3)),
-                "page_end": int(m.group(3)),
-            })
-            continue
-
-        # 无书名片段：继承前一个书名（如 "120-135页的数列部分"）
-        if last_book:
-            pattern_bare = r"(\d+)\s*[-–—]\s*(\d+)\s*页"
-            m = re.search(pattern_bare, seg)
+        for seg in segments:
+            # 匹配：书名 + 可选空格 + 起始页码 + "-"结束页码 + "页"
+            pattern = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*[-–—]\s*(\d+)\s*页"
+            m = re.search(pattern, seg)
             if m:
+                book_prefix = m.group(1)
+                book_vol = m.group(2)
+                last_book = f"{book_prefix}{book_vol}"
                 results.append({
                     "book": last_book,
-                    "page_start": int(m.group(1)),
-                    "page_end": int(m.group(2)),
+                    "page_start": int(m.group(3)),
+                    "page_end": int(m.group(4)),
+                    "group_id": group_id,
                 })
                 continue
 
-            pattern_bare_single = r"(\d+)\s*页"
-            m = re.search(pattern_bare_single, seg)
+            # 单页码模式：书名 + 页码 + "页"
+            pattern_single = r"(选择性必修|必修)(第[一二三四五六七八九十]+册)\s*(\d+)\s*页"
+            m = re.search(pattern_single, seg)
             if m:
+                book_prefix = m.group(1)
+                book_vol = m.group(2)
+                last_book = f"{book_prefix}{book_vol}"
                 results.append({
                     "book": last_book,
-                    "page_start": int(m.group(1)),
-                    "page_end": int(m.group(1)),
+                    "page_start": int(m.group(3)),
+                    "page_end": int(m.group(3)),
+                    "group_id": group_id,
                 })
                 continue
+
+            # 无书名片段：继承前一个书名（如 "120-135页的数列部分"）
+            if last_book:
+                pattern_bare = r"(\d+)\s*[-–—]\s*(\d+)\s*页"
+                m = re.search(pattern_bare, seg)
+                if m:
+                    results.append({
+                        "book": last_book,
+                        "page_start": int(m.group(1)),
+                        "page_end": int(m.group(2)),
+                        "group_id": group_id,
+                    })
+                    continue
+
+                pattern_bare_single = r"(\d+)\s*页"
+                m = re.search(pattern_bare_single, seg)
+                if m:
+                    results.append({
+                        "book": last_book,
+                        "page_start": int(m.group(1)),
+                        "page_end": int(m.group(1)),
+                        "group_id": group_id,
+                    })
+                    continue
+
+        group_id += 1
 
     return results
 
@@ -1031,6 +1070,7 @@ def evaluate_citations(
     accurate_count = 0
     missing_count = 0
     inaccurate_count = 0
+    partial_match_count = 0
 
     for i, item in enumerate(golden_data):
         rule_str = item.get("citation_accuracy_rule")
@@ -1088,32 +1128,41 @@ def evaluate_citations(
             else:
                 unmatched_rules.append(rule_label)
 
-        if not unmatched_rules:
-            # 所有规则都有匹配 → 准确
-            per_sample.append({
-                "id": item.get("id", f"sample_{i}"),
-                "question": item.get("question", ""),
-                "rule": rule_str,
-                "status": "accurate",
-                "reason": "所有引用规则均已匹配",
-                "matched_rules": matched_rules,
-                "unmatched_rules": [],
-                "actual_citations": actual_citations_summary,
-            })
+        # 按 group 判定：同 group 内为"或"关系（任一命中即可），不同 group 间为"和"关系
+        group_ids = sorted(set(r.get("group_id", 0) for r in rule_entries))
+        group_passed = {}
+        for gid in group_ids:
+            group_rules = [r for r in rule_entries if r.get("group_id", 0) == gid]
+            group_hit = any(
+                r["book"] + f" p{r['page_start']}-{r['page_end']}" in matched_rules
+                for r in group_rules
+            )
+            group_passed[gid] = group_hit
+
+        all_groups_passed = all(group_passed.values())
+
+        if all_groups_passed:
+            status, reason = "accurate", "所有引用规则均已匹配"
             accurate_count += 1
+        elif matched_rules:
+            status = "partial_match"
+            reason = f"部分匹配: 命中 {', '.join(matched_rules)}, 未命中 {', '.join(unmatched_rules)}"
+            partial_match_count += 1
         else:
-            # 部分或全部规则未匹配 → 不准确
-            per_sample.append({
-                "id": item.get("id", f"sample_{i}"),
-                "question": item.get("question", ""),
-                "rule": rule_str,
-                "status": "inaccurate",
-                "reason": f"未匹配规则: {', '.join(unmatched_rules)}",
-                "matched_rules": matched_rules,
-                "unmatched_rules": unmatched_rules,
-                "actual_citations": actual_citations_summary,
-            })
+            status = "inaccurate"
+            reason = f"未匹配规则: {', '.join(unmatched_rules)}"
             inaccurate_count += 1
+
+        per_sample.append({
+            "id": item.get("id", f"sample_{i}"),
+            "question": item.get("question", ""),
+            "rule": rule_str,
+            "status": status,
+            "reason": reason,
+            "matched_rules": matched_rules,
+            "unmatched_rules": unmatched_rules if status != "accurate" else [],
+            "actual_citations": actual_citations_summary,
+        })
 
     accuracy = accurate_count / total_evaluated if total_evaluated > 0 else 0.0
 
@@ -1121,6 +1170,7 @@ def evaluate_citations(
         "citation_accuracy": round(accuracy, 4),
         "total_evaluated": total_evaluated,
         "accurate_count": accurate_count,
+        "partial_match_count": partial_match_count,
         "inaccurate_count": inaccurate_count,
         "missing_count": missing_count,
         "skipped_count": len(golden_data) - total_evaluated,
