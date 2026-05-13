@@ -1,0 +1,4561 @@
+[
+  {
+    "id": "q001",
+    "question": "什么是函数？函数的定义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 69,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "函数定义",
+      "自变量",
+      "定义域",
+      "值域",
+      "对应关系"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q002",
+    "question": "什么是集合？集合有哪些基本性质？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 8,
+          "page_end": 13,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 9,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "集合定义",
+      "元素",
+      "属于",
+      "确定性",
+      "互异性",
+      "无序性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q003",
+    "question": "请解释等差数列的概念及其通项公式",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 19,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列定义",
+      "公差",
+      "通项公式"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q004",
+    "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 199,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 185,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正弦函数",
+      "余弦函数",
+      "正切函数",
+      "单位圆",
+      "三角函数定义"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q005",
+    "question": "什么是概率？概率的基本性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 234,
+          "page_end": 248,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 244,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率定义",
+      "概率基本性质",
+      "互斥事件",
+      "古典概型"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q006",
+    "question": "什么是向量？向量的加法和数乘运算有什么性质？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "向量加法",
+      "数乘运算",
+      "运算性质"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q007",
+    "question": "已知等差数列的首项为3，公差为2，求前10项的和",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 21,
+          "page_end": 28,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 25,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列前n项和公式",
+      "通项公式",
+      "代入计算"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q008",
+    "question": "解不等式 x² - 5x + 6 > 0",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 45,
+          "page_end": 59,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 59,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "求根公式",
+      "一元二次不等式解法",
+      "解集"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q009",
+    "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 51,
+          "page_end": 62,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 52,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "数学归纳法步骤",
+      "归纳基础",
+      "归纳递推"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q010",
+    "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 102,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 91,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "求导",
+      "导数为零求驻点",
+      "单调性判断",
+      "极值判断"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q011",
+    "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 49,
+          "page_end": 59,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "余弦定理",
+      "距离计算",
+      "实际应用建模"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q012",
+    "question": "证明：对任意实数 a、b，不等式 a² + b² ≥ 2ab 成立",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 35,
+          "page_end": 49,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 43,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "基本不等式",
+      "均值不等式",
+      "证明方法"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q013",
+    "question": "如何通过函数图像判断函数的奇偶性？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 90,
+          "page_end": 98,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 94,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "奇偶性",
+      "奇函数",
+      "偶函数",
+      "函数",
+      "定义域",
+      "值域"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q014",
+    "question": "正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 199,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 192,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正弦函数图像",
+      "周期",
+      "最大值",
+      "最小值"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q015",
+    "question": "二次函数 y = ax² + bx + c (a≠0) 的图像是什么形状？a 的正负对图像开口方向有什么影响？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 88,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "二次函数",
+      "抛物线",
+      "开口方向",
+      "顶点",
+      "对称轴"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q016",
+    "question": "如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 170,
+          "page_end": 184,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 177,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "如何画出一个三角形的重心",
+      "垂心和外心",
+      "它们分别在什么位置"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q017",
+    "question": "指数函数 y = aˣ (a > 0, a ≠ 1) 的图像是什么样的？底数 a 大于1和小于1时图像有什么区别？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 108,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "指数函数图像",
+      "底数",
+      "单调性",
+      "过定点"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q018",
+    "question": "对数函数 y = logₐx 的图像与指数函数 y = aˣ 的图像有什么关系？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 108,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "对数函数图像",
+      "指数函数图像",
+      "反函数关系",
+      "对称性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q019",
+    "question": "什么是空间向量的坐标表示？如何用坐标计算空间向量的数量积？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间向量",
+      "数量积",
+      "坐标计算"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q020",
+    "question": "用二项式定理展开 (x + 1)⁵",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 25,
+          "page_end": 39,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 32,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "用二项式定理展开"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q021",
+    "question": "求椭圆 x²/9 + y²/4 = 1 的长轴长、短轴长、焦距和离心率",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 117,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "椭圆",
+      "长轴",
+      "短轴",
+      "焦距",
+      "离心率"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q022",
+    "question": "圆锥曲线包括哪几种曲线？它们分别是怎么定义的？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 117,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "圆锥曲线",
+      "椭圆",
+      "双曲线",
+      "抛物线"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q023",
+    "question": "双曲线的图像有什么特征？渐近线是什么？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 130,
+          "page_end": 144,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 137,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "双曲线",
+      "渐近线",
+      "离心率"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q024",
+    "question": "抛物线的标准方程和图像有什么特征？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 148,
+          "page_end": 162,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 151,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "抛物线的标准方程和图像有什么特征"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q025",
+    "question": "什么是充要条件？举例说明充分条件和必要条件的区别",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 19,
+          "page_end": 30,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 24,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是充要条件",
+      "举例说明充分条件和必要条件的区别"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q026",
+    "question": "什么是等比数列？等比数列的通项公式和前n项和公式是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 38,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等比数列",
+      "公比",
+      "通项公式",
+      "数列",
+      "通项",
+      "求和"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q027",
+    "question": "求解方程组：2x + 3y = 7，4x - y = 5",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 35,
+          "page_end": 48,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 41,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "方程组",
+      "代入消元",
+      "加减消元"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q028",
+    "question": "用导数求函数 f(x) = x·eˣ 的极值",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 98,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数",
+      "切线",
+      "斜率",
+      "极值",
+      "极大值",
+      "极小值"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q029",
+    "question": "如何利用余弦定理求解三角形？已知两边及夹角如何求第三边？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 60,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 53,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "如何利用余弦定理求解三角形",
+      "已知两边及夹角如何求第三边"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q030",
+    "question": "如何画出正切函数 y = tanx 的图像？它有什么特点？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 210,
+          "page_end": 224,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 217,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正切函数图像",
+      "渐近线",
+      "周期",
+      "不连续点"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q031",
+    "question": "什么是导数？导数的几何意义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 77,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数",
+      "切线",
+      "斜率"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q032",
+    "question": "什么是定积分？定积分的几何意义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q033",
+    "question": "什么是原函数？不定积分和原函数有什么关系？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q034",
+    "question": "什么是数列的极限？数列极限的 ε-N 定义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q035",
+    "question": "什么是正弦定理？正弦定理的内容是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是正弦定理",
+      "正弦定理的内容是什么"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q036",
+    "question": "什么是坐标系？如何用坐标系表示点的位置？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 42,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 37,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间直角坐标系",
+      "坐标表示",
+      "点的坐标"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q037",
+    "question": "什么是向量的数量积（点积）？数量积的性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "向量",
+      "数量积",
+      "坐标"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q038",
+    "question": "什么是线面平行？线面平行的判定定理是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 130,
+          "page_end": 142,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 136,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "线面平行",
+      "判定定理",
+      "性质定理"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q039",
+    "question": "什么是面面平行？面面平行的判定定理和性质定理是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 142,
+          "page_end": 152,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 147,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "面面平行",
+      "判定定理",
+      "性质定理"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q040",
+    "question": "什么是线面垂直？线面垂直的判定定理是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 152,
+          "page_end": 164,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 158,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "线面垂直",
+      "判定定理",
+      "性质定理"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q041",
+    "question": "什么是二面角？二面角的平面角如何定义？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是二面角",
+      "二面角的平面角如何定义"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q042",
+    "question": "什么是棱柱？棱柱的性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 130,
+          "page_end": 144,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 137,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是棱柱",
+      "棱柱的性质有哪些"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q043",
+    "question": "什么是棱锥？正棱锥的性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 150,
+          "page_end": 164,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 157,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是棱锥",
+      "正棱锥的性质有哪些"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q044",
+    "question": "什么是球？球的表面积和体积公式是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 165,
+          "page_end": 179,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 172,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是球",
+      "球的表面积和体积公式是什么"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q045",
+    "question": "什么是组合？组合数公式及性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 15,
+          "page_end": 25,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 20,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "组合",
+      "组合数",
+      "选取"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q046",
+    "question": "什么是排列？排列数公式是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 5,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 10,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "排列",
+      "排列数",
+      "顺序"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q047",
+    "question": "什么是随机变量？离散型随机变量和连续型随机变量有什么区别？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 45,
+          "page_end": 59,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 52,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是随机变量",
+      "离散型随机变量和连续型随机变量有什么区别"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q048",
+    "question": "什么是条件概率？条件概率的计算公式是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 45,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间",
+      "条件概率",
+      "独立性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q049",
+    "question": "什么是事件的独立性？两个事件独立的充要条件是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 258,
+          "page_end": 270,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 264,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "事件独立性",
+      "独立事件",
+      "概率乘法公式"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q050",
+    "question": "什么是数学期望？期望的性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 60,
+          "page_end": 74,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 67,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "期望",
+      "均值",
+      "随机变量"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q051",
+    "question": "什么是方差？方差和标准差有什么区别和联系？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 70,
+          "page_end": 80,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 75,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "方差",
+      "标准差",
+      "波动"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q052",
+    "question": "什么是二项分布？二项分布的期望和方差是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 55,
+          "page_end": 69,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 62,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "二项分布",
+      "期望",
+      "方差",
+      "均值",
+      "随机变量",
+      "标准差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q053",
+    "question": "什么是正态分布？正态分布的 3σ 原则是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 80,
+          "page_end": 94,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正态分布",
+      "均值",
+      "标准差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q054",
+    "question": "什么是统计推断？统计推断包括哪些内容？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 180,
+          "page_end": 194,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 187,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "什么是统计推断",
+      "统计推断包括哪些内容"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q055",
+    "question": "什么是线性回归？一元线性回归方程如何求解？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 100,
+          "page_end": 114,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 107,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "回归方程",
+      "最小二乘法",
+      "拟合"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q056",
+    "question": "已知等比数列的首项为2，公比为3，求前5项的和",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 38,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等比数列",
+      "公比",
+      "通项公式",
+      "数列",
+      "通项",
+      "求和"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q057",
+    "question": "求函数 f(x) = 2x³ - 3x² - 12x + 1 的极值",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 98,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "极值",
+      "极大值",
+      "极小值",
+      "求导",
+      "驻点"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q058",
+    "question": "计算定积分 ∫[0,1] x²dx",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q059",
+    "question": "在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 170,
+          "page_end": 184,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 177,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "在三角形",
+      "已知",
+      "求角"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q060",
+    "question": "从 6 名男生和 4 名女生中选出 3 人组成小组，要求至少有 1 名女生，有多少种不同的选法？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 5,
+          "page_end": 18,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 11,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "排列",
+      "组合",
+      "组合数公式",
+      "分类计数"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q061",
+    "question": "求 lim(n→∞)(1 + 1/n)ⁿ",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q062",
+    "question": "计算不定积分 ∫(2x + 3)dx",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q063",
+    "question": "已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "向量",
+      "数量积",
+      "坐标"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q064",
+    "question": "一个袋子中有 5 个红球和 3 个白球，从中随机取出 2 个球，求取出的 2 个球都是红球的概率",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 237,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q065",
+    "question": "证明：如果函数 f(x) 在区间 I 上可导，且 f'(x) > 0 对所有 x∈I 成立，则 f(x) 在 I 上单调递增",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 102,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 96,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数判断单调性",
+      "导数大于零",
+      "单调递增",
+      "证明方法"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q066",
+    "question": "在△ABC 中，已知 sinA = 3/5，sinB = 4/5，a = 6，求边长 b",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 199,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 192,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正弦定理",
+      "已知角边求边",
+      "三角形"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q067",
+    "question": "设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 45,
+          "page_end": 59,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 52,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "二项分布",
+      "期望",
+      "方差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q068",
+    "question": "求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 51,
+          "page_end": 65,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 58,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "直线",
+      "斜率",
+      "方程"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q069",
+    "question": "用洛必达法则求 lim(x→0)(sinx)/x",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q070",
+    "question": "余弦函数 y = cosx 的图像有什么特征？它与正弦函数的图像有什么关系？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 195,
+          "page_end": 209,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 202,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "余弦函数图像",
+      "正弦函数图像",
+      "图像关系",
+      "平移变换"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q071",
+    "question": "幂函数 y = xᵃ（a 为常数）的图像有什么特点？a 的取值对图像有什么影响？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 95,
+          "page_end": 100,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 97,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "幂函数图像",
+      "指数a",
+      "图像特征",
+      "过定点"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q072",
+    "question": "如何通过函数图像判断函数的单调性和极值？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 90,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "单调性",
+      "递增",
+      "递减",
+      "极值",
+      "极大值",
+      "极小值"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q073",
+    "question": "空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 4,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间直角坐标系中",
+      "如何用坐标表示点的位置",
+      "两点间的距离公式是什么"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q074",
+    "question": "如何画出函数 y = |x| 的图像？绝对值函数的图像有什么特点？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 90,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "绝对值函数",
+      "分段函数",
+      "V形图像",
+      "对称性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q075",
+    "question": "反比例函数 y = k/x（k≠0）的图像有什么特征？k 的正负对图像有什么影响？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 90,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "反比例函数",
+      "双曲线",
+      "渐近线",
+      "k的正负"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q076",
+    "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 6,
+          "page_end": 14,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 40,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 69,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 8,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 19,
+        "source_index": 2,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 33,
+        "source_index": 3,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "函数观点理解数列",
+      "等差数列通项公式",
+      "等比数列通项公式"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q077",
+    "question": "如何用导数解决不等式证明问题？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 44,
+          "page_end": 52,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 89,
+          "page_end": 102,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 48,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 89,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "不等式性质",
+      "导数判断单调性",
+      "极值与最值"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q078",
+    "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 192,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 49,
+          "page_end": 63,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 185,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 50,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "向量数量积",
+      "余弦定理",
+      "三角函数定义"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q079",
+    "question": "如何用微积分的方法求平面图形的面积？举例说明",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q080",
+    "question": "什么是离散型随机变量的期望？正态分布中期望参数μ的含义是什么？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 67,
+          "page_end": 70,
+          "required": true
+        },
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 92,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 68,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      },
+      {
+        "page": 90,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "数学期望",
+      "正态分布",
+      "连续型随机变量"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q081",
+    "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 42,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 40,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "retrieval_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间向量坐标表示",
+      "线面距离",
+      "法向量"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q082",
+    "question": "如何用参数方程和极坐标解决圆锥曲线问题？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q083",
+    "question": "如何用排列组合和概率结合的方法解决计数问题？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 13,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 244,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "排列",
+      "排列数",
+      "顺序",
+      "组合",
+      "组合数",
+      "选取"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q084",
+    "question": "如何用导数和不等式结合的方法求最值？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 44,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 49,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数",
+      "切线",
+      "斜率",
+      "不等式",
+      "解集"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q085",
+    "question": "如何用函数的单调性和奇偶性解决方程的根的问题？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 98,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 91,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "单调性",
+      "递增",
+      "递减",
+      "奇偶性",
+      "奇函数",
+      "偶函数"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q086",
+    "question": "牛顿第二定律是什么？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q087",
+    "question": "如何配制浓度为 0.1mol/L 的盐酸溶液？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q088",
+    "question": "什么是矩阵的行列式？如何计算 3×3 矩阵的行列式？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q089",
+    "question": "如何计算银行的复利？如果存入10000元，年利率为3%，5年后能取出多少钱？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q090",
+    "question": "什么是傅里叶级数？如何将一个周期函数展开为傅里叶级数？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q091",
+    "question": "如何用Python编写一个程序来求解一元二次方程？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q092",
+    "question": "什么是拉普拉斯变换？它在工程中有什么应用？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q093",
+    "question": "如何计算两地之间的航班飞行时间？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q094",
+    "question": "什么是测度论？勒贝格积分与黎曼积分有什么区别？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q095",
+    "question": "如何计算汽车贷款的月供？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q096",
+    "question": "什么是拓扑学？球面和环面为什么不同胚？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q097",
+    "question": "如何设计一个问卷调查？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q098",
+    "question": "什么是黎曼猜想？它为什么重要？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q099",
+    "question": "如何计算房屋装修需要的涂料用量？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q100",
+    "question": "什么是群论？群的定义和性质是什么？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q101",
+    "question": "你好",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q102",
+    "question": "你好你是谁？",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q103",
+    "question": "你能做什么",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q104",
+    "question": "介绍你自己",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q105",
+    "question": "嗨，你好呀",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q106",
+    "question": "你好你有什么功能？",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q107",
+    "question": "你叫什么？",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q108",
+    "question": "hello你能帮我做什么",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q109",
+    "question": "等差数列和等比数列有什么区别和联系？各自的特点是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 22,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 37,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列",
+      "公差",
+      "通项公式",
+      "等比数列",
+      "公比"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q110",
+    "question": "排列与组合有什么区别？分别在什么情况下使用？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 5,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 10,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "排列",
+      "排列数",
+      "顺序",
+      "组合",
+      "组合数",
+      "选取"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q111",
+    "question": "函数的单调性和奇偶性有什么区别？如何分别判断？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 90,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "单调性",
+      "递增",
+      "递减",
+      "奇偶性",
+      "奇函数",
+      "偶函数"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q112",
+    "question": "条件概率与事件的独立性之间有什么关系？独立事件的条件概率有什么特点？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 45,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间",
+      "条件概率",
+      "独立性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q113",
+    "question": "二项分布与正态分布有什么区别和联系？各适用于什么场景？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 55,
+          "page_end": 69,
+          "required": true
+        },
+        {
+          "book": "选择性必修第三册",
+          "page_start": 80,
+          "page_end": 92,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 62,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 86,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "二项分布",
+      "正态分布",
+      "期望",
+      "方差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q114",
+    "question": "什么是直线的斜率？如何用斜率判断两条直线的平行和垂直？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 51,
+          "page_end": 65,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 58,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "直线",
+      "斜率",
+      "方程"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q115",
+    "question": "圆的标准方程是什么？如何由标准方程确定圆心和半径？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 80,
+          "page_end": 94,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 87,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "圆",
+      "标准方程",
+      "半径"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q116",
+    "question": "直线与圆有哪些位置关系？如何用代数方法和几何方法判断？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 90,
+          "page_end": 104,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 97,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "直线",
+      "斜率",
+      "方程",
+      "圆",
+      "标准方程",
+      "半径"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q117",
+    "question": "椭圆有哪些几何性质？长轴、短轴、焦距之间有什么关系？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 117,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "椭圆",
+      "离心率",
+      "长轴",
+      "短轴",
+      "焦点"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q118",
+    "question": "双曲线的渐近线方程怎么求？离心率对双曲线的形状有什么影响？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 130,
+          "page_end": 144,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 137,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "双曲线",
+      "渐近线",
+      "离心率"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q119",
+    "question": "什么是复数？复数的代数形式是什么？复数相等的条件是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 77,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "复数",
+      "虚数",
+      "实部"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q120",
+    "question": "复数的加法和乘法怎么运算？复数的模是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 77,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "复数",
+      "虚数",
+      "实部"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q121",
+    "question": "什么是独立性检验？卡方统计量有什么作用？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 95,
+          "page_end": 109,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 102,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "独立性检验",
+      "卡方",
+      "列联表"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q122",
+    "question": "什么是相关系数？相关系数的大小和正负分别表示什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 95,
+          "page_end": 109,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 102,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "相关系数",
+      "线性相关",
+      "散点图"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q123",
+    "question": "如何用空间向量求两条异面直线所成的角？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 8,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间向量",
+      "方向向量",
+      "夹角公式",
+      "异面直线"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q124",
+    "question": "小明期末数学考了85分，想知道在班级中的排名情况，应该用什么统计方法？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 180,
+          "page_end": 194,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 187,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "小明期末数学考了",
+      "想知道在班级中的排名情况",
+      "应该用什么统计方法"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q125",
+    "question": "银行年利率5%，按月复利计算，1万元存3年后本息合计多少？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 37,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等比数列",
+      "通项公式",
+      "实际应用"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q126",
+    "question": "10个零件中有3个次品，随机抽取2个，恰好抽到1个次品的概率是多少？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 237,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q127",
+    "question": "怎么用统计方法检验一种新药是否比旧药更有效？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 180,
+          "page_end": 194,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 187,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "怎么用统计方法检验一种新药是否比旧药更有效"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q128",
+    "question": "一座抛物线形拱桥，最高点距水面4米，水面宽16米，求拱桥所在抛物线的方程",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 148,
+          "page_end": 162,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 151,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "一座抛物线形拱桥",
+      "最高点距水面",
+      "水面宽"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q129",
+    "question": "某工厂日产量服从正态分布N(1000, 50的平方)，求日产量超过1100件的概率",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 80,
+          "page_end": 94,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间",
+      "正态分布",
+      "均值",
+      "标准差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q130",
+    "question": "把一根长为20cm的铁丝弯成一个矩形，怎样弯才能使矩形面积最大？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 92,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 87,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "二次函数",
+      "最大值",
+      "实际应用建模"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q131",
+    "question": "某商品售价10元时日销500件，售价12元时日销400件，假设线性关系求售价与销量方程",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 88,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "函数建模",
+      "最值问题",
+      "实际应用"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q132",
+    "question": "同时掷两颗骰子，求点数之和为7的概率",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 237,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q133",
+    "question": "正弦函数图像的对称中心在哪里？余弦函数图像的对称中心呢？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 200,
+          "page_end": 214,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 207,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正弦函数对称中心",
+      "余弦函数对称中心",
+      "对称性"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q134",
+    "question": "指数函数 y=2^x 的图像有哪些特征？它过哪个定点？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 108,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "指数函数图像",
+      "过定点(0,1)",
+      "单调性",
+      "底数2"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q135",
+    "question": "椭圆的形状由什么决定？离心率越大椭圆越扁还是越圆？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 117,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "椭圆",
+      "离心率",
+      "长轴",
+      "形状特征"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q136",
+    "question": "对数函数 y=log2(x) 的图像有什么特征？定义域和值域分别是什么？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 131,
+          "page_end": 145,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 138,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "对数函数图像",
+      "定义域",
+      "值域",
+      "底数2"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q137",
+    "question": "抛物线 y=x^2 的图像向右平移2个单位、向上平移1个单位后得到的函数表达式是什么？",
+    "category": "看图",
+    "expected_intent": "math_image",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 148,
+          "page_end": 162,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 151,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "抛物线平移",
+      "函数平移变换",
+      "图像平移"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q138",
+    "question": "如何用导数研究函数的极值？极值点处函数图像有什么特征？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "required": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 90,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数",
+      "切线",
+      "斜率",
+      "极值",
+      "极大值",
+      "极小值"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q139",
+    "question": "如何用向量方法证明正弦定理？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 15,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 50,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "向量",
+      "数量积",
+      "坐标"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q140",
+    "question": "排列组合在概率计算中有什么应用？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 1,
+          "page_end": 15,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 13,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 244,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "排列",
+      "排列数",
+      "顺序",
+      "组合",
+      "组合数",
+      "选取"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q141",
+    "question": "圆锥曲线的焦点弦有什么性质？如何用坐标法研究？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "required": true
+        },
+        {
+          "book": "选择性必修第一册",
+          "page_start": 51,
+          "page_end": 65,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 124,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 65,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "圆锥曲线",
+      "椭圆",
+      "双曲线",
+      "圆",
+      "标准方程",
+      "半径"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q142",
+    "question": "数列求和有哪些常用方法？错位相减法和裂项相消法分别适用于什么数列？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 30,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 23,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 38,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "数列",
+      "通项",
+      "求和"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q143",
+    "question": "如何用空间向量求二面角的大小？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 45,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 100,
+          "page_end": 114,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 39,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 107,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "空间向量",
+      "二面角",
+      "法向量",
+      "夹角公式"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q144",
+    "question": "回归分析与函数拟合有什么关系？如何用最小二乘法求回归方程？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 100,
+          "page_end": 114,
+          "required": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 107,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      },
+      {
+        "page": 71,
+        "source_index": 1,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "回归方程",
+      "最小二乘法",
+      "相关系数"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q145",
+    "question": "如何用三角函数的图像变换理解 y=Asin(wx+p) 中各参数的意义？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 200,
+          "page_end": 214,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 207,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "三角函数图像变换",
+      "振幅",
+      "周期",
+      "相位"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q146",
+    "question": "导数在优化问题中有哪些应用？如何用导数求实际问题的最大值和最小值？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 98,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "导数应用",
+      "最大值",
+      "最小值",
+      "优化问题"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q147",
+    "question": "数据的波动程度用什么衡量？标准差越大说明数据越怎样？",
+    "category": "边界",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 200,
+          "page_end": 214,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 207,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "标准差",
+      "方差",
+      "数据波动"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q148",
+    "question": "怎么判断一组数据是否大致服从正态分布？",
+    "category": "边界",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 80,
+          "page_end": 94,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 84,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "正态分布",
+      "均值",
+      "标准差"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q149",
+    "question": "生活中有哪些等差数列的例子？请举三个例子并说明公差",
+    "category": "边界",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 30,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 23,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列",
+      "公差",
+      "通项公式",
+      "数列",
+      "通项",
+      "求和"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q150",
+    "question": "\"抽签\"的数学原理是什么？为什么先抽后抽概率一样？",
+    "category": "边界",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 237,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "chroma_verified"
+      }
+    ],
+    "must_include_facts": [
+      "概率",
+      "事件",
+      "样本空间"
+    ],
+    "not_in_textbook": false
+  },
+  {
+    "id": "q151",
+    "question": "什么是偏微分方程？它和常微分方程有什么区别？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q152",
+    "question": "动能定理的内容是什么？如何用动能定理解决力学问题？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  },
+  {
+    "id": "q153",
+    "question": "什么是线性规划的对偶理论？对偶问题的经济意义是什么？",
+    "category": "边界",
+    "expected_intent": "out_of_scope",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
+  }
+]

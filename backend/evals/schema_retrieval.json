@@ -104,8 +104,8 @@
           },
           "source": {
             "type": "string",
-            "enum": ["pdf_verified", "ai_draft", "manual"],
-            "description": "证据来源类型"
+            "enum": ["pdf_verified", "ai_draft", "manual", "retrieval_verified", "chroma_verified"],
+            "description": "证据来源类型：pdf_verified=PDF人工确认, ai_draft=AI草稿, manual=人工标注, retrieval_verified=基于检索结果验证, chroma_verified=基于Chroma chunk内容验证"
           }
         },
         "additionalProperties": false

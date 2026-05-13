@@ -18,11 +18,13 @@ React+Vite+MathJax (前端)
 
 通信方向：前端 → API → Agent → RAG/LLM → 数据层。单向依赖，无循环。
 
+例外路径：评估专用 `/api/retrieve` 可绕过 Agent 层直接调用 `rag/retrievers/`，但必须复用唯一 HybridRetriever pipeline（共享 config.RRF_K / config.RERANK_TOP_K）。此路径仅限评估场景，不在前端 API client 中导出。
+
 ## 权威边界
 
 - **LlamaIndex** 拥有数据入库和检索的唯一职责，Agent 不直接操作 Chroma
 - **LangGraph** 拥有对话状态和决策流的唯一职责，API 层不管理状态。流式路径（`streaming=True`）因 SqliteSaver 不支持 async 方法而禁用 checkpointer，对话历史由 API 层从 conversations DB 手动注入 AgentState.messages，此为已知架构偏差，非流式路径仍使用 SqliteSaver
-- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。流式场景下，API 层通过 `graph.astream_events()` 消费 LangGraph 事件流，将 `on_chat_model_stream` 映射为 SSE token 事件、`on_chain_end` 映射为 citation/done 事件；非流式终止节点（chitchat/reject）通过 `on_chain_end` 一次性返回完整消息 + done 事件。SSE 协议封装（event/data framing、断连清理）由 API 层负责
+- **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。流式场景下，API 层通过 `graph.astream_events()` 消费 LangGraph 事件流，将 `on_chat_model_stream` 映射为 SSE token 事件、`on_chain_end` 映射为 citation/done 事件；非流式终止节点（chitchat/reject）通过 `on_chain_end` 一次性返回完整消息 + done 事件。SSE 协议封装（event/data framing、断连清理）由 API 层负责。评估专用 `/api/retrieve` 路由可直连 `rag/retrievers/`，绕过 Agent 层，此为例外路径
 - **config.py** 拥有所有外部配置（API key、模型名、路径）的唯一职责，其他模块通过它读取
 
 ## 不变量
