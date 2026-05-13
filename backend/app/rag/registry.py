@@ -43,7 +43,10 @@ def build_reranker() -> Any:
     """
     from app.rag.retrievers.reranker import DashScopeReranker
 
-    return DashScopeReranker(api_key=settings.DASHSCOPE_API_KEY)
+    return DashScopeReranker(
+        api_key=settings.DASHSCOPE_API_KEY,
+        timeout=settings.RERANKER_TIMEOUT,
+    )
 
 
 def build_hybrid_retriever() -> Any:

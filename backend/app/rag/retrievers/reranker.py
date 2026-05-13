@@ -140,6 +140,7 @@ class DashScopeReranker:
                 top_n=min(top_n, len(documents)),
                 return_documents=True,
                 api_key=self._api_key,
+                request_timeout=self._timeout,
             )
 
             # 检查响应状态

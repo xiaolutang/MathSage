@@ -76,6 +76,7 @@ class Settings(BaseSettings):
     MAX_HISTORY_TURNS: int = 10
     RETRIEVAL_TOP_K: int = 20
     RERANK_TOP_K: int = 8
+    RERANKER_TIMEOUT: int = 10
     CHUNK_SIZE: int = 512
     CHUNK_OVERLAP: int = 50
     MAX_RETRY_COUNT: int = 2
@@ -132,7 +133,7 @@ class Settings(BaseSettings):
             raise ValueError("EMBEDDING_DIMENSION must be positive")
         return v
 
-    @field_validator("RETRIEVAL_TOP_K", "RERANK_TOP_K", "CHUNK_SIZE", "MAX_HISTORY_TURNS")
+    @field_validator("RETRIEVAL_TOP_K", "RERANK_TOP_K", "RERANKER_TIMEOUT", "CHUNK_SIZE", "MAX_HISTORY_TURNS")
     @classmethod
     def positive_int_fields(cls, v: int) -> int:
         if v <= 0:
