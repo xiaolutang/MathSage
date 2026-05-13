@@ -9,6 +9,7 @@
 | CONTRACT-003 | L142-L165 | B027 |
 | CONTRACT-004 | L167-L190 | B032, F007 |
 | CONTRACT-005 | L209-L270 | B06, F01 |
+| CONTRACT-006 | L292-L337 | B12 |
 
 > **R002 架构优化说明**：B037（DTO 解耦）、B038（lifespan 注入）、B040（SSE 真流式）均为内部重构，不改变外部 API 契约。CONTRACT-001 的 SSE 协议格式（token/citation/done/error 事件）不变，仅后端推送方式从伪流式改为真流式。
 
@@ -283,3 +284,56 @@ PNG image binary
 | Code | Meaning |
 |------|---------|
 | 404 | 会话或消息不存在 |
+
+## CONTRACT-006: 检索专用 API（评估专用）
+
+> 仅评估场景使用，不在前端 API client 中导出。绕过 Agent 层直连 RAG 组件（架构例外路径）。
+
+| Method | POST |
+| Path | /api/retrieve |
+
+#### Request
+
+```json
+{
+  "query": "string (required, 非空)"
+}
+```
+
+#### Response 200 (正常)
+
+```json
+{
+  "chunks": [
+    {
+      "chunk_id": "string",
+      "text": "string",
+      "score": 0.85,
+      "metadata": {
+        "book": "string",
+        "chapter": "string",
+        "section": "string",
+        "page": 123
+      }
+    }
+  ]
+}
+```
+
+#### Response 200 (degraded, reranker fallback)
+
+```json
+{
+  "chunks": [...],
+  "degraded": true,
+  "fallback_reason": "reranker_timeout"
+}
+```
+
+#### Errors
+
+| Code | Body | Meaning |
+|------|------|---------|
+| 422 | `{"detail": "query is required"}` | 空 query |
+| 500 | `{"error": "retriever_not_initialized"}` | retriever 未初始化 |
+| 503 | `{"error": "retrieval_service_unavailable"}` | vector store 不可用 |

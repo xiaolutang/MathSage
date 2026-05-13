@@ -141,6 +141,11 @@ class TestRouteRegistration:
         paths = self._get_route_paths(_create_test_app())
         assert "/api/images/{book}/{page:int}" in paths
 
+    def test_retrieve_route_registered(self):
+        """/api/retrieve 路由应已注册。"""
+        paths = self._get_route_paths(_create_test_app())
+        assert "/api/retrieve" in paths
+
 
 # ===========================================================================
 # 4. 全局异常处理

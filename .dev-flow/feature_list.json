@@ -19,11 +19,11 @@
   },
   "workflow": {
     "name": "rag-improvement",
-    "mode": "B",
+    "mode": "A",
     "runtime": "skill_orchestrated",
-    "review_provider": "codex_plugin",
-    "audit_provider": "codex_plugin",
-    "risk_provider": "codex_plugin",
+    "review_provider": "local",
+    "audit_provider": "local",
+    "risk_provider": "local",
     "stop_hook_enabled": false
   },
   "features": [
@@ -469,33 +469,8 @@
         "B09",
         "B10"
       ],
-      "status": "pending",
-      "priority": "P0",
-      "acceptance_criteria": [
-        "运行 python3 scripts/evaluate.py --dataset evals/golden_dataset.json --html evals/batch1_eval_report.html",
-        "评估报告保存为 evals/batch1_eval_report.html",
-        "L1 HitRate@5 对比 B08 新基线（修正后数据集 + 优化前代码的值），记录变化",
-        "L2 Faithfulness 和 Answer Correctness 对比新基线，记录变化",
-        "L5 Citation Accuracy 对比 B08 新基线（非旧 11.8%），记录变化",
-        "产出 evals/batch1_decision.md，包含指标对比表和 go/no-go 结论",
-        "go/no-go 规则：go=L1 HitRate@5 相对新基线改善≥5个百分点 且 L5 相对新基线改善≥5个百分点 且 L2 Faithfulness 不低于新基线 且 Answer Correctness 不低于新基线-5%；no-go=上述任一指标未达标；AC 回退>5%时即使其他指标达标也需人工 hold"
-      ],
-      "risk_tags": [],
-      "smoke_required": false,
-      "test_tasks": [
-        "正常：evaluate.py 运行成功，输出 L1/L2/L5 所有指标",
-        "正常：batch1_eval_report.html 包含完整的中文评估报告",
-        "正常：batch1_decision.md 包含新基线、优化后值、变化幅度和 go/no-go 结论",
-        "go 分支：所有指标达标，结论为 go",
-        "no-go 分支：任一指标未达标，结论为 no-go 并说明原因",
-        "异常：评估指标出现 NaN 或缺失时，batch1_decision.md 标注数据异常并建议排查",
-        "异常：evaluate.py 运行失败时不生成空报告，输出错误信息"
-      ],
-      "files": [
-        "backend/evals/batch1_eval_report.html",
-        "backend/evals/batch1_decision.md"
-      ],
-      "planning_notes": "L5 基线用 B08 修正后的值，不混用旧 11.8%（决策记录已明确旧值因页码标注错误虚低）。Answer Correctness 加入 no-go 约束：回退>5%需人工 hold。"
+      "status": "cancelled",
+      "planning_notes": "被 B14（L1 可信基线复评）替代，不再单独跑全量评估。"
     },
     {
       "id": "F01",
@@ -539,27 +514,328 @@
       "status": "completed",
       "commit": "8597b53",
       "summary": "用户反馈 UI 完成：assistant 消息气泡 👍👎 按钮，乐观更新 + 静默降级"
+    },
+    {
+      "id": "B12",
+      "phase": 5,
+      "module": "api",
+      "name": "检索专用 API（纯 RAG，无 LLM 无状态）",
+      "description": "新增 POST /api/retrieve 接口，仅做 hybrid retrieve → rerank → parent_promote，用原始 query 直接检索。不做 rewrite、不做 intent 分类、不调 LLM、不读对话历史。这是一个无状态检索端点，专为评估场景设计。chitchat/教材外过滤在评估脚本侧完成，API 层不做业务判断。必须复用现有 HybridRetriever + DashScopeReranker + parent_promote + config（RRF_K/RERANK_TOP_K），不另建 pipeline。",
+      "verification": "L2",
+      "depends_on": [],
+      "status": "completed",
+      "started_at": "2026-05-13T15:16:56+0800",
+      "completed_at": "2026-05-13T16:43:02+0800",
+      "actual_minutes": 30,
+      "execution_notes": "xlfoundry-execute(step): B12 selected and dispatched after subagent capacity retries; semantic check passed after local review/audit",
+      "evidence_file": ".dev-flow/evidence/B12.md",
+      "summary": "新增评估专用 /api/retrieve，无状态复用现有 HybridRetriever + reranker + parent_promote，补齐降级契约与测试覆盖",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "POST /api/retrieve 接受 {query: str}，返回 {chunks: [{chunk_id, text, score, metadata}]}",
+        "接口复用现有 HybridRetriever + DashScopeReranker + parent_promote，共享 config.RRF_K / config.RERANK_TOP_K / config.COLLECTION_NAME，不另建 pipeline",
+        "单次请求响应时间 < 1 秒（无 LLM 调用）",
+        "返回的 metadata 包含 book/chapter/section/page 字段",
+        "空 query 返回 422，query 非空即检索",
+        "失败契约：vector store 不可用 → 503 + {error: 'retrieval_service_unavailable'}；reranker 超时/fallback → 200 + chunks + {degraded: true, fallback_reason: 'reranker_timeout'}（reranker fallback 必须显式暴露降级标记，B13/B14 不得将 degraded 样本静默计入可信基线）；retriever 未初始化 → 500 + {error: 'retriever_not_initialized'}",
+        "API 挂在独立路由前缀，不在前端 API client 中导出（仅评估脚本使用）",
+        "API 契约写入 api_contracts.md（CONTRACT-006）",
+        "架构决策写入 .dev-flow/decisions/：评估专用 API 绕过 Agent 层直接调 RAG 组件，属例外路径，仅限评估场景"
+      ],
+      "risk_tags": [
+        "network",
+        "startup"
+      ],
+      "test_tasks": [
+        "正常：POST 数学问题返回 5-8 个 chunks，每个含完整 metadata",
+        "正常：chitchat 消息也正常检索（过滤在评估脚本侧）",
+        "边界：空 query 返回 422",
+        "边界：query 超长（>500 字）正常处理",
+        "正常：连续 100 次请求无状态差异（相同 query 相同结果）",
+        "异常：vector store 不可用时返回 503 + error body",
+        "异常：reranker 超时时返回 200 + fallback chunks + degraded=true + fallback_reason=reranker_timeout",
+        "异常：retriever 未初始化时返回 500 + error body",
+        "验证：接口使用与 chat 相同的 HybridRetriever 实例（同一 config 参数）",
+        "首用 smoke：服务冷启动后 retriever 正常初始化完成时，首个 /api/retrieve 请求成功返回 chunks（含完整 metadata，响应 <1s）"
+      ],
+      "contract_refs": [
+        "CONTRACT-006"
+      ],
+      "files": [
+        "backend/app/api/routes/retrieve.py",
+        "backend/app/main.py",
+        ".dev-flow/api_contracts.md"
+      ],
+      "planning_notes": "Fix: risk_tags=[network, startup]，失败契约完整（503/200+fallback/500），强制复用现有 pipeline 不漂移，架构决策独立文件记录。架构新增不变量：API→RAG 直连仅限评估路由，不在 Agent 层注册。"
+    },
+    {
+      "id": "S02",
+      "phase": 5,
+      "module": "evals",
+      "name": "检索真值规则文档 + 完整 Schema",
+      "description": "新建 labeling_guide_retrieval.md（标注规则）和 schema_retrieval.md（数据 schema，含 JSON Schema 定义）。明确定义页码口径、书名标准、命中粒度、多来源语义（本轮仅 ANY/ALL）、教材外规则、主真值规则。evidence 结构含 source_index 关联字段、must_include_facts 均在 schema 中正式定义。ANY/ALL 必须映射到具体指标语义（P@5/R@5/HitRate/MRR）。本轮检索评估只认 retrieval_truth。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "labeling_guide_retrieval.md 明确：页码口径（与 chunk metadata 一致，用 PDF 页码）、书名标准（5 本法定名）、命中粒度（页范围）、多来源语义（本轮仅 ANY 和 ALL，PRIMARY_FALLBACK 留后续）、教材外规则（not_in_textbook=true 时 sources 为空）、主真值规则（只认 retrieval_truth）",
+        "schema_retrieval.md 完整定义 retrieval_truth 结构：{mode: 'ANY'|'ALL', sources: [{book: str, page_start: int, page_end: int, required: bool}]}",
+        "schema 完整定义 evidence 结构：{page: int, source_index: int, confidence: 'high'|'medium'|'low', source: 'pdf_verified'|'ai_draft'|'manual'}，source_index 对应 sources 数组下标，支持校验 evidence.page 落在对应 source 范围",
+        "schema 完整定义 must_include_facts：[str]（AI 草稿用，列出问题涉及的核心事实关键词）",
+        "schema 完整定义顶层字段：id(question)/question(required)/category(required)/expected_intent(required)/difficulty(required)/retrieval_truth(required)/evidence(required)/not_in_textbook(required, default false)/status(optional, 默认 active)/review_notes(optional, 仅人工复核时填写)",
+        "schema 以 JSON Schema 格式给出，产出独立机器可读文件 evals/schema_retrieval.json（validate_retrieval_truth.py 只消费这一份真值来源，不从 schema_retrieval.md 重复手写校验规则）",
+        "旧字段（expected_sources/source_pages/relevant_chunk_ids/citation_accuracy_rule）标记为 legacy，不作为检索评估依据",
+        "ANY/ALL 判定标准有明确举例（至少各 2 个例子）",
+        "ANY/ALL 指标映射定义（唯一真值来源，B13 实现必须与此一致）：ANY 模式下 HitRate@5=前 5 chunk 是否命中任一 source（二值），P@5=命中 source 数/5，R@5=命中 source 数/总 source 数；ALL 模式下 HitRate@5=前 5 chunk 是否命中所有 required source（二值），P@5=命中 required source 数/5，R@5=命中 required source 数/总 required source 数；MRR=第一个命中 source 的排名倒数（跨 mode 统一）；NDCG@5=DCG@5/IDCG@5，其中 DCG@5=sum(rel_i/log2(i+1)) for i=1..5，rel_i=1 if chunk_i 命中某个尚未被更早 chunk 命中的 required source else 0（同一 source 只计首次命中 gain），IDCG@5=理想排序下的 DCG@5（所有 required source 在最前 min(required_count,5) 位命中），required source 数超过 5 时 IDCG 按 5 位理想计算（归一化上限 1.0）",
+        "数据归属定义：golden_dataset_retrieval_v1.json 由 golden_dataset.json + retrieval_truth overlay 生成，id 1:1 对齐，golden_dataset.json 仍为权威来源（question/category/expected_intent），v1 仅追加 retrieval_truth 字段"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：规则文档无歧义，ANY/ALL 有明确判定标准和举例",
+        "正常：JSON Schema 可被 jsonschema 库校验",
+        "正常：5 本教材法定书名与现有 chroma 数据一致",
+        "正常：ANY/ALL 指标映射无歧义，分母/分子定义封口",
+        "正常：evidence.source_index 可关联到对应 source，page 落在范围内",
+        "边界：PRIMARY_FALLBACK 未在 schema 中定义（本轮不做），文档中说明为后续扩展"
+      ],
+      "files": [
+        "backend/evals/labeling_guide_retrieval.md",
+        "backend/evals/schema_retrieval.md",
+        "backend/evals/schema_retrieval.json"
+      ],
+      "planning_notes": "Fix: 独立机器可读 schema_retrieval.json（validate_retrieval_truth.py 唯一消费来源），evidence 增加 source_index，ANY/ALL 指标映射唯一真值来源。本轮移除 PRIMARY_FALLBACK。"
+    },
+    {
+      "id": "S03",
+      "phase": 5,
+      "module": "evals",
+      "name": "20 条检索真值试点 + 校验脚本",
+      "description": "从 108 条中按确定性规则抽 20 条做检索真值试点。AI 生成候选 retrieval_truth 草稿（从 parsed 数据找候选页），人工审核高风险项。校验脚本严格按 S02 schema 校验。试点目的是验证规则无歧义、AI 草稿可用、人工复核成本可接受。",
+      "verification": "L1",
+      "depends_on": [
+        "S02"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "从现有 golden_dataset.json 的 108 条中按确定性规则抽取 20 条唯一样本，去重规则：按优先级顺序逐组选取，已被前组选中的 id 不参与后续组选取；若某组可选不足 5 条，从剩余未选中样本中按 id 升序回填至满 20 条。抽样规则优先级（基于实际存在的稳定字段 category）：（1）category=跨册的取 id 最小的 5 条、（2）category=概念的取 id 最小的 5 条、（3）category=推理的取 id 最小的 5 条、（4）category=chitchat 的取 id 最小的 5 条（chitchat 作为教材外代理，S02 规则中定义 not_in_textbook 标记逻辑）。抽样结果写入 pilot_sample_ids.txt 固定",
+        "AI 为每条生成 retrieval_truth 草稿（含 must_include_facts、候选页、mode 建议、evidence 含 source_index）",
+        "校验脚本 validate_retrieval_truth.py 严格引用 S02 的 JSON Schema 校验，加上业务规则：id 唯一、question 非空、book 合法（5 本法定名）、page_start<=page_end、mode=ALL 时≥2 个 required=true 的来源、not_in_textbook=true 时 sources 为空、evidence.source_index 有效且 evidence.page 落在对应 source 范围内",
+        "人工审核高风险项：跨册题、教材外题、AI 判 ALL 的题、低置信度题",
+        "产出 evals/golden_dataset_retrieval_pilot.json（20 条，与原 golden_dataset 同 id 一一对应）",
+        "产出 evals/validation_report_pilot.json（校验结果 + 试点复盘 + 人工审核耗时记录）",
+        "Go/No-Go 闸门：校验通过率 100% 且人工审核无不可解决的歧义 → go；否则暂停，回写 labeling_guide_retrieval.md / schema_retrieval.md 修正规则后重新试点",
+        "试点发现必须回写 labeling_guide_retrieval.md 和 schema_retrieval.md（修正歧义/补充举例），才允许进入 S04 全量生成"
+      ],
+      "risk_tags": [
+        "external_data"
+      ],
+      "test_tasks": [
+        "正常：校验脚本对 20 条试点数据全部通过",
+        "正常：pilot_sample_ids.txt 与 pilot.json 的 id 集合完全一致",
+        "正常：抽样算法正确性：分桶优先级正确（跨册 > 概念 > 推理 > 教材外），已选样本去重，不足 5 条时按剩余 id 升序回填，同一输入数据重复运行结果稳定",
+        "异常：page_start > page_end 被检出",
+        "异常：not_in_textbook=true 但 sources 非空被检出",
+        "异常：mode=ALL 但只有 1 个 required=true 来源被检出",
+        "异常：book 不在 5 本法定名内被检出",
+        "异常：evidence.source_index 越界被检出",
+        "异常：evidence.page 不在对应 source 范围内被检出"
+      ],
+      "files": [
+        "backend/scripts/validate_retrieval_truth.py",
+        "backend/evals/golden_dataset_retrieval_pilot.json",
+        "backend/evals/validation_report_pilot.json",
+        "backend/evals/pilot_sample_ids.txt"
+      ],
+      "planning_notes": "Fix: 抽样规则确定性（按 category/跨册/not_in_textbook 分层取前 5），产出 pilot_sample_ids.txt 固定可复现。校验增加 source_index 关联。"
+    },
+    {
+      "id": "S04",
+      "phase": 5,
+      "module": "evals",
+      "name": "全量检索真值生成 + 校验",
+      "description": "基于 S02 规则和 S03 试点验证后的流程，AI 批量生成 108 条 retrieval_truth 草稿。与现有 golden_dataset.json 保持 id 1:1 对齐，v1 为 golden_dataset.json 的 overlay（追加 retrieval_truth 字段，不修改原始字段）。校验脚本全量通过。旧字段保留为 legacy。",
+      "verification": "L1",
+      "depends_on": [
+        "S03"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "108 条全部包含 retrieval_truth 字段，且 id 与现有 golden_dataset.json 1:1 对齐（无增减）",
+        "v1 为 golden_dataset.json 的 overlay：每条保留原始字段不变，仅追加 retrieval_truth + evidence + must_include_facts",
+        "校验脚本 validate_retrieval_truth.py 对全量数据全部通过",
+        "教材外题（not_in_textbook=true）没有挂教材来源",
+        "多来源题全部明确 ANY/ALL（本轮无 PRIMARY_FALLBACK）",
+        "产出 evals/golden_dataset_retrieval_v1.json（全量，id 与原 golden_dataset 一致）",
+        "产出 evals/validation_report_retrieval_v1.json（全量校验报告）",
+        "数据集连续性：v1 中每条样本的 id/question/category/expected_intent 与原 golden_dataset.json 完全一致，跳过口径统一（chitchat + not_in_textbook）"
+      ],
+      "risk_tags": [
+        "external_data"
+      ],
+      "test_tasks": [
+        "正常：全量校验通过，0 条错误",
+        "正常：chitchat 样本标记 not_in_textbook=true 且 sources 为空",
+        "正常：v1 的 id 集合与原 golden_dataset.json 完全一致",
+        "正常：v1 的 question/category 与原 golden_dataset.json 完全一致（overlay 未修改原始字段）",
+        "正常：v1 的 expected_intent 与原 golden_dataset.json 完全一致（连续性校验完整覆盖 id/question/category/expected_intent）"
+      ],
+      "files": [
+        "backend/evals/golden_dataset_retrieval_v1.json",
+        "backend/evals/validation_report_retrieval_v1.json"
+      ],
+      "planning_notes": "从原 S04 拆分出 AI 生成+校验部分。人工复核移入 S05。解决单任务粒度偏粗问题。"
+    },
+    {
+      "id": "S05",
+      "phase": 5,
+      "module": "evals",
+      "name": "全量检索真值人工复核 + PDF 抽检",
+      "description": "对 S04 产出的全量检索真值做人工审核高风险子集 + PDF 原文抽检。验证 AI 草稿的页范围准确性，发现问题回写数据文件，重新校验通过后产出最终数据集。",
+      "verification": "L1",
+      "depends_on": [
+        "S04"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "人工审核高风险子集：按风险桶分别覆盖（跨册题全部审核、教材外题全部审核、AI 判 ALL 题全部审核、低置信题全部审核），确保高风险子集 100% 覆盖而非 20% 抽样",
+        "负向校验：随机抽 5 条 AI 草稿，人工对比 PDF 原文验证页范围准确性",
+        "数据闭环：人工复核若发现 retrieval_truth/evidence/must_include_facts 有误，必须显式回写 golden_dataset_retrieval_v1.json（不能只记在 report）",
+        "回写后重新运行 validate_retrieval_truth.py 对全量数据校验通过（质量闸门闭合）",
+        "更新 evals/validation_report_retrieval_v1.json（追加入工抽检记录 + 修正条目列表）"
+      ],
+      "risk_tags": [
+        "external_data"
+      ],
+      "test_tasks": [
+        "正常：人工抽检 5 条页范围与 PDF 原文一致",
+        "正常：高风险子集人工审核完成，各风险桶 100% 覆盖",
+        "正常：回写后全量校验脚本重新通过",
+        "异常：发现页范围错误时回写数据文件并重新校验通过"
+      ],
+      "files": [
+        "backend/evals/golden_dataset_retrieval_v1.json",
+        "backend/evals/validation_report_retrieval_v1.json"
+      ],
+      "planning_notes": "从原 S04 拆分。人工审核任务，含数据回写闭环和重新校验闸门。移除 hitRate 分析（移入 B14）。"
+    },
+    {
+      "id": "B13",
+      "phase": 5,
+      "module": "evals",
+      "name": "L1 独立评估脚本（读 retrieval_truth）",
+      "description": "新增 scripts/eval_l1.py，调用 B12 检索 API 获取 chunks，基于 retrieval_truth 字段计算 L1 指标。保留现有 evaluate_retrieval() 为 legacy（旧 scripts/evaluate.py 继续可用），新增 evaluate_retrieval_v2() 读 retrieval_truth。评估脚本通过 B12 API 调用检索，API 复用现有 HybridRetriever pipeline（B07/B09/B10），确保基线可比。目标：~90 题（排除 chitchat/not_in_textbook）串行 <2 分钟（单请求 <1s）。",
+      "verification": "L1",
+      "depends_on": [
+        "B12",
+        "S05"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "scripts/eval_l1.py --dataset evals/golden_dataset_retrieval_v1.json --endpoint http://localhost:8000 成功运行",
+        "新增 evaluate_retrieval_v2() 只读 retrieval_truth 字段，不依赖 _parse_citation_rule / _build_expected_page_ranges",
+        "现有 evaluate_retrieval() 和 scripts/evaluate.py 保持不变（legacy，B03/B04/B05 不受影响）",
+        "支持 mode 语义：ANY=chunk 的 book+page 命中 sources 任一即 TP（多 chunk 命中同一 source 不重复计）；ALL=所有 required=true source 至少有 1 个 chunk 命中",
+        "ANY 模式指标：HitRate@5=前 5 chunk 是否命中任一 source（二值），P@5=命中 source 数/5，R@5=命中 source 数/总 source 数",
+        "ALL 模式指标：HitRate@5=前 5 chunk 是否命中所有 required source（二值），P@5=命中 required source 数/5，R@5=命中 required source 数/总 required source 数",
+        "MRR=第一个命中 source 的排名倒数（跨 mode 统一）",
+        "NDCG@5 定义封口：DCG@5=sum(rel_i/log2(i+1)) for i=1..5, rel_i=1 if chunk_i 命中尚未被更早 chunk 命中的 required source（去重），IDCG@5=理想排序 DCG（required source 在最前 min(required_count,5) 位），required>5 时 IDCG 按 5 位理想归一化",
+        "~90 题（排除 chitchat + not_in_textbook）串行完成 <2 分钟（单请求 <1s × 90）",
+        "输出未命中样本列表（id + question + 缺失的 source）",
+        "性能方案：串行请求，单次超时 5s，失败跳过并在最终报告中标记（与 API 不可达区分）",
+        "失败契约区分：API 返回 500(retriever_not_initialized) 时 fail-fast 报错退出（服务未就绪，不可生成基线）；503(service_unavailable) 时跳过该题并标记 skip_reason=service_unavailable；超时 5s 时跳过并标记 skip_reason=timeout；API 不可达时 fail-fast 报错退出；200+degraded 时标记该题为 degraded 结果（不算 skip 但不计入可信基线核心指标）",
+        "评估脚本通过 B12 API 间接调用检索，确保与 B07/B09/B10 pipeline 参数一致",
+        "--html 和 --verbose 参数"
+      ],
+      "risk_tags": [
+        "network"
+      ],
+      "test_tasks": [
+        "正常：eval_l1.py 运行成功，输出 HitRate@5/MRR/P@5/R@5/NDCG@5",
+        "正常：ANY 模式下任一 source 命中即 TP，多 chunk 命中同一 source 不重复计",
+        "正常：ALL 模式下所有 required=true source 命中才算 TP",
+        "正常：not_in_textbook 样本跳过",
+        "正常：chitchat 样本跳过",
+        "异常：API 返回 500(retriever_not_initialized) 时 fail-fast 报错退出（服务未就绪）",
+        "异常：API 不可达时报错退出（与单题超时区分）",
+        "异常：单次请求超时 5s 时跳过该题并标记 skip_reason=timeout",
+        "异常：API 返回 503 时跳过该题并标记 skip_reason=service_unavailable",
+        "边界：只有 1 条有效样本时正常计算",
+        "回归：旧 scripts/evaluate.py 仍可用（legacy 不受影响）",
+        "降级可见性：degraded 样本在最终报告中单独列出（count + id 列表），不进入 HitRate/MRR/NDCG 等核心指标分母"
+      ],
+      "files": [
+        "backend/scripts/eval_l1.py",
+        "backend/evals/rag_evaluator.py"
+      ],
+      "planning_notes": "Fix: ANY/ALL 指标语义精确封口（分母/分子/去重），失败跳过标记区分 timeout vs 503 vs 真未命中，通过 B12 API 间接调用保证 pipeline 一致性。"
+    },
+    {
+      "id": "B14",
+      "phase": 5,
+      "module": "evals",
+      "name": "L1 可信基线复评",
+      "description": "用 S05 最终复核后的全量检索真值数据集 + 检索 API（B12）+ L1 评估脚本（B13）跑一次完整 L1 评估，产出可信基线。若首次运行出现 skip/degraded，本任务包含排障闭环：调整 B12 超时配置、B13 超时阈值或服务依赖，重跑直到 0 skip + 0 degraded。旧基线（来自 legacy scripts/evaluate.py）与新基线（来自 retrieval_truth + eval_l1.py）口径不同，不可直接同比，l1_baseline.md 中必须标注为'旧口径参考、不可直接同比'。",
+      "verification": "L1",
+      "depends_on": [
+        "B12",
+        "B13",
+        "S05"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "eval_l1.py --dataset evals/golden_dataset_retrieval_v1.json 运行成功",
+        "产出 L1 可信基线：HitRate@5、MRR、P@5、R@5、NDCG@5",
+        "可信基线有效性条件：若存在任何 skip_reason=timeout 或 skip_reason=service_unavailable 的样本，本次仅算 exploratory run，l1_baseline.md 标注'探索性运行'，必须排障后重跑直到 0 skip 才算可信基线，本任务不完成直到产出 0 skip 的可信基线或用户确认接受探索性结果",
+        "degraded 处理：若存在 degraded 样本，l1_baseline.md 必须单列 degraded 数量与样本 id；degraded_count > 0 时不标记为可信基线，需排障后重跑直到 degraded_count=0 或用户明确接受",
+        "旧基线来源：Phase 4 中 B07/B08/B09 完成后最近一次 scripts/evaluate.py --html 运行结果（evals/latest_report.html）。若该文件不存在，在 l1_baseline.md 中标注'无可对比旧基线'，仅记录当前基线",
+        "对比旧基线指标变化（若有旧基线），写入 evals/l1_baseline.md",
+        "每条未命中样本都有解释：真检索问题 or 需进一步优化",
+        "异常 hitRate 分析：每条异常 hitRate 都能解释是真检索问题还是真值问题，产出分析结论"
+      ],
+      "risk_tags": [
+        "network"
+      ],
+      "test_tasks": [
+        "正常：eval_l1.py 使用 retrieval_v1 数据集运行成功",
+        "正常：l1_baseline.md 包含当前基线指标",
+        "正常：若有旧基线，l1_baseline.md 包含前后对比表格",
+        "正常：若无旧基线，l1_baseline.md 标注'无可对比旧基线'并记录当前基线",
+        "异常：eval_l1.py 中有 skip 的题目时，l1_baseline.md 标注'探索性运行'并要求重跑",
+        "正常：每条未命中样本有分析结论",
+        "异常：存在 degraded 样本时，l1_baseline.md 显式标注 degraded count+id，且不标记为可信基线"
+      ],
+      "files": [
+        "backend/evals/l1_baseline.md"
+      ],
+      "planning_notes": "Fix: 旧基线来源明确为 evals/latest_report.html，不存在时标注而非阻塞。增加 skip_reason 标注。Phase 5 收尾任务。"
     }
   ],
   "summary": {
-    "total": 13,
+    "total": 20,
     "by_status": {
-      "pending": 1,
+      "pending": 7,
       "in_progress": 0,
       "completed": 12,
       "blocked": 0,
-      "cancelled": 0
+      "cancelled": 1
     },
     "by_priority": {
-      "P0": 7,
+      "P0": 13,
       "P1": 6
     },
     "by_phase": {
       "1": 2,
       "2": 4,
       "3": 2,
-      "4": 5
+      "4": 5,
+      "5": 7
     }
   },
-  "updated_at": "2026-05-12T20:30:00+0800"
+  "updated_at": "2026-05-13T16:43:02+0800"
 }
