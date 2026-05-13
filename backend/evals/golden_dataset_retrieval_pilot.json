@@ -1,0 +1,655 @@
+[
+  {
+    "id": "q001",
+    "question": "什么是函数？函数的定义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 50,
+          "page_end": 55,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "函数定义",
+      "自变量",
+      "定义域",
+      "值域"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q002",
+    "question": "什么是集合？集合有哪些基本性质？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 1,
+          "page_end": 8,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 1,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "集合定义",
+      "确定性",
+      "互异性",
+      "无序性"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q003",
+    "question": "请解释等差数列的概念及其通项公式",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 12,
+          "page_end": 26,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 12,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列定义",
+      "公差",
+      "通项公式"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q004",
+    "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 160,
+          "page_end": 170,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 160,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "函数定义",
+      "自变量",
+      "定义域",
+      "值域"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q005",
+    "question": "什么是概率？概率的基本性质有哪些？",
+    "category": "概念",
+    "expected_intent": "math_concept",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 180,
+          "page_end": 190,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 180,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "概率定义",
+      "概率基本性质",
+      "互斥事件"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q007",
+    "question": "已知等差数列的首项为3，公差为2，求前10项的和",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 12,
+          "page_end": 26,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 12,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "等差数列前n项和公式",
+      "通项公式",
+      "代入计算"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q008",
+    "question": "解不等式 x² - 5x + 6 > 0",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 75,
+          "page_end": 82,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 75,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "因式分解",
+      "不等式解法",
+      "区间表示"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q009",
+    "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 40,
+          "page_end": 50,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 40,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "数学归纳法步骤",
+      "归纳基础",
+      "归纳递推"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q010",
+    "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 80,
+          "page_end": 90,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 80,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "求导",
+      "导数为零求驻点",
+      "单调性判断"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q011",
+    "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
+    "category": "推理",
+    "expected_intent": "math_reasoning",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": [
+        {
+          "book": "必修第二册",
+          "page_start": 30,
+          "page_end": 38,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 30,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "向量应用",
+      "距离公式",
+      "勾股定理"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": null
+  },
+  {
+    "id": "q076",
+    "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 50,
+          "page_end": 60,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 120,
+          "page_end": 135,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 50,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "ai_draft"
+      },
+      {
+        "page": 120,
+        "source_index": 1,
+        "confidence": "medium",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "函数观点理解数列",
+      "等差数列通项公式",
+      "等比数列通项公式"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": "跨册题，AI 草稿，需人工复核多来源页码范围"
+  },
+  {
+    "id": "q077",
+    "question": "如何用导数解决不等式证明问题？举例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 130,
+          "page_end": 138,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 84,
+          "page_end": 101,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 130,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "ai_draft"
+      },
+      {
+        "page": 95,
+        "source_index": 1,
+        "confidence": "medium",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "导数判断单调性",
+      "不等式证明方法",
+      "极值与最值"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": "跨册题，AI 草稿，需人工复核多来源页码范围"
+  },
+  {
+    "id": "q078",
+    "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "必修第一册",
+          "page_start": 177,
+          "page_end": 185,
+          "required": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 7,
+          "page_end": 24,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 177,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "ai_draft"
+      },
+      {
+        "page": 7,
+        "source_index": 1,
+        "confidence": "medium",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "向量点积",
+      "余弦定理",
+      "三角函数定义"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": "跨册题，AI 草稿，需人工复核多来源页码范围"
+  },
+  {
+    "id": "q080",
+    "question": "概率论中的期望与微积分有什么联系？如何用积分计算连续型随机变量的期望？",
+    "category": "跨册",
+    "expected_intent": "math_concept",
+    "difficulty": "hard",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 68,
+          "page_end": 90,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 63,
+          "page_end": 84,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 68,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "ai_draft"
+      },
+      {
+        "page": 63,
+        "source_index": 1,
+        "confidence": "medium",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "连续型随机变量期望",
+      "定积分计算",
+      "概率密度函数"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": "跨册题，AI 草稿，需人工复核多来源页码范围"
+  },
+  {
+    "id": "q081",
+    "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+    "category": "跨册",
+    "expected_intent": "math_reasoning",
+    "difficulty": "medium",
+    "retrieval_truth": {
+      "mode": "ALL",
+      "sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 60,
+          "page_end": 80,
+          "required": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 1,
+          "page_end": 20,
+          "required": true
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "page": 60,
+        "source_index": 0,
+        "confidence": "medium",
+        "source": "ai_draft"
+      },
+      {
+        "page": 1,
+        "source_index": 1,
+        "confidence": "medium",
+        "source": "ai_draft"
+      }
+    ],
+    "must_include_facts": [
+      "空间向量坐标表示",
+      "线面距离",
+      "法向量"
+    ],
+    "not_in_textbook": false,
+    "status": "draft",
+    "review_notes": "跨册题，AI 草稿，需人工复核多来源页码范围"
+  },
+  {
+    "id": "q101",
+    "question": "你好",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true,
+    "status": "draft",
+    "review_notes": "chitchat 类别，不涉及教材内容，标记 not_in_textbook=true"
+  },
+  {
+    "id": "q102",
+    "question": "你好你是谁？",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true,
+    "status": "draft",
+    "review_notes": "chitchat 类别，不涉及教材内容，标记 not_in_textbook=true"
+  },
+  {
+    "id": "q103",
+    "question": "你能做什么",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true,
+    "status": "draft",
+    "review_notes": "chitchat 类别，不涉及教材内容，标记 not_in_textbook=true"
+  },
+  {
+    "id": "q104",
+    "question": "介绍你自己",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true,
+    "status": "draft",
+    "review_notes": "chitchat 类别，不涉及教材内容，标记 not_in_textbook=true"
+  },
+  {
+    "id": "q105",
+    "question": "嗨，你好呀",
+    "category": "chitchat",
+    "expected_intent": "chitchat",
+    "difficulty": "easy",
+    "retrieval_truth": {
+      "mode": "ANY",
+      "sources": []
+    },
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true,
+    "status": "draft",
+    "review_notes": "chitchat 类别，不涉及教材内容，标记 not_in_textbook=true"
+  }
+]

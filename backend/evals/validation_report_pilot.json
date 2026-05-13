@@ -1,0 +1,82 @@
+{
+  "data_file": "evals/golden_dataset_retrieval_pilot.json",
+  "schema_file": "evals/schema_retrieval.json",
+  "total_records": 20,
+  "total_errors": 0,
+  "passed": true,
+  "pass_rate": "100%",
+  "rule_breakdown": {},
+  "errors": [],
+  "pilot_review": {
+    "purpose": "验证检索真值标注规则无歧义、AI 草稿可用、人工复核成本可接受",
+    "sample_selection": {
+      "method": "确定性规则抽样：按 category 优先级（跨册 > 概念 > 推理 > chitchat）每组取 id 最小的 5 条",
+      "distribution": {
+        "跨册": ["q076", "q077", "q078", "q080", "q081"],
+        "概念": ["q001", "q002", "q003", "q004", "q005"],
+        "推理": ["q007", "q008", "q009", "q010", "q011"],
+        "chitchat": ["q101", "q102", "q103", "q104", "q105"]
+      },
+      "total_sampled": 20
+    },
+    "high_risk_items": [
+      {
+        "id": "q076",
+        "reason": "跨册题，涉及函数与数列的跨册关系",
+        "risk": "多来源页码范围需人工确认"
+      },
+      {
+        "id": "q077",
+        "reason": "跨册题，导数与不等式综合",
+        "risk": "多来源页码范围需人工确认"
+      },
+      {
+        "id": "q078",
+        "reason": "跨册题，三角函数与向量综合",
+        "risk": "多来源页码范围需人工确认"
+      },
+      {
+        "id": "q080",
+        "reason": "跨册题，期望与微积分联系",
+        "risk": "多来源页码范围需人工确认"
+      },
+      {
+        "id": "q081",
+        "reason": "跨册题，向量与坐标结合的立体几何",
+        "risk": "多来源页码范围需人工确认"
+      }
+    ],
+    "ai_draft_quality": {
+      "assessment": "AI 草稿基于 golden_dataset 中已有的 expected_sources 和 source_pages 字段生成，页码范围直接引用原始数据，可信度较高。跨册题的 mode 判断（2 个来源用 ALL）符合标注规则。chitchat 标记 not_in_textbook=true 且 sources 为空，符合教材外规则。",
+      "concerns": [
+        "部分 source_pages 中的值可能超出 expected_sources 的 page_range（如 q003 的 source_pages=[120,122,125,128] 但 expected_sources page_range=[12,26]），建议人工确认实际 PDF 页码"
+      ]
+    },
+    "manual_review": {
+      "required": true,
+      "estimated_minutes_per_item": 3,
+      "total_estimated_minutes": 60,
+      "items_requiring_manual_review": 5,
+      "reviewer": "待人工指定",
+      "status": "pending"
+    },
+    "findings": [
+      {
+        "finding": "chitchat 的 evidence 应为空数组（因为 not_in_textbook=true 且无实际 source）",
+        "action": "已修正：chitchat evidence 改为 []",
+        "schema_impact": "无 schema 变更，但 labeling_guide 应补充说明 chitchat evidence 为空的规则"
+      },
+      {
+        "finding": "golden_dataset 中部分 source_pages 与 expected_sources.page_range 不一致（如 q003）",
+        "action": "建议 S04 全量标注时以实际 PDF 页码为准，不依赖旧 source_pages 字段",
+        "schema_impact": "无"
+      }
+    ],
+    "go_nogo_gate": {
+      "validation_pass_rate": "100%",
+      "has_unresolvable_ambiguity": false,
+      "decision": "GO",
+      "decision_rationale": "校验通过率 100%，无不可解决的歧义。建议回写 labeling_guide_retrieval.md 补充 chitchat evidence 为空的规则说明后进入 S04。"
+    }
+  }
+}

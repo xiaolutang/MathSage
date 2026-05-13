@@ -155,11 +155,11 @@
 | `not_in_textbook` | `true` |
 | `retrieval_truth.sources` | 空数组 `[]` |
 | `retrieval_truth.mode` | `"ANY"`（默认值，无实际意义） |
-| `evidence` | `source` 标记为 `"manual"`，说明标注依据 |
+| `evidence` | `边界` 类问题：`source` 标记为 `"manual"`，说明标注依据；`chitchat` 类问题：空数组 `[]`（无实际 source 可关联） |
 
 **适用场景**：
 - category 为 `边界` 且 expected_intent 为 `out_of_scope` 的问题
-- category 为 `chitchat` 的问题
+- category 为 `chitchat` 的问题（evidence 为空数组，因为无 source 可关联）
 - 任何教材中确实不存在的内容
 
 **不适用场景**：
