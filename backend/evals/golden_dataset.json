@@ -779,7 +779,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用代入法求解方程组",
-    "citation_accuracy_rule": "应引用必修第一册37-43页的等式性质与不等式性质部分"
+    "citation_accuracy_rule": "应引用必修第一册37-48页的等式性质与不等式性质部分"
   },
   {
     "id": "q028",
@@ -1557,8 +1557,8 @@
       {
         "book": "必修第二册",
         "page_range": [
-          229,
-          230
+          193,
+          217
         ]
       }
     ],
@@ -1566,12 +1566,12 @@
     "difficulty": "hard",
     "category": "概念",
     "relevant_chunk_ids": [
-      "必修第二册::第九章::p229_s0::parent",
-      "必修第二册::第九章::p230_s0::parent"
+      "必修第二册::第九章::p193_s0::parent",
+      "必修第二册::第九章::p210_s0::parent"
     ],
     "source_pages": [
-      229,
-      230
+      193,
+      210
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
@@ -1701,8 +1701,8 @@
       {
         "book": "必修第二册",
         "page_range": [
-          140,
-          150
+          38,
+          54
         ]
       }
     ],
@@ -1710,12 +1710,12 @@
     "difficulty": "medium",
     "category": "推理",
     "relevant_chunk_ids": [
-      "必修第二册_p140_c1",
-      "必修第二册_p145_c1"
+      "必修第二册_p42_c1",
+      "必修第二册_p50_c1"
     ],
     "source_pages": [
-      140,
-      145
+      42,
+      50
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用余弦定理 cosA = (b² + c² - a²)/(2bc)",
@@ -2251,15 +2251,15 @@
       {
         "book": "必修第一册",
         "page_range": [
-          160,
-          175
+          177,
+          185
         ]
       },
       {
         "book": "必修第二册",
         "page_range": [
-          70,
-          85
+          7,
+          24
         ]
       }
     ],
@@ -2267,14 +2267,14 @@
     "difficulty": "hard",
     "category": "跨册",
     "relevant_chunk_ids": [
-      "必修第一册_p160_c1",
-      "必修第二册_p70_c1",
-      "必修第二册_p80_c1"
+      "必修第一册_p177_c1",
+      "必修第二册_p7_c1",
+      "必修第二册_p20_c1"
     ],
     "source_pages": [
-      160,
-      70,
-      80
+      177,
+      7,
+      20
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用向量的数量积公式和坐标运算",
@@ -2288,30 +2288,19 @@
       {
         "book": "必修第一册",
         "page_range": [
-          65,
-          75
-        ]
-      },
-      {
-        "book": "选择性必修第二册",
-        "page_range": [
-          125,
-          145
+          50,
+          55
         ]
       }
     ],
     "intent": "math_reasoning",
     "difficulty": "medium",
-    "category": "跨册",
+    "category": "推理",
     "relevant_chunk_ids": [
-      "必修第一册_p65_c1",
-      "选择性必修第二册_p125_c1",
-      "选择性必修第二册_p135_c1"
+      "必修第一册_p50_c1"
     ],
     "source_pages": [
-      65,
-      125,
-      135
+      50
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用定积分计算面积",
