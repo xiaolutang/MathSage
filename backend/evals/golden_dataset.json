@@ -28,7 +28,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含 y=f(x) 形式的函数定义公式",
-    "citation_accuracy_rule": "应引用必修第一册50-55页的函数定义部分"
+    "citation_accuracy_rule": "应引用必修第一册60-74页的函数概念及其表示部分"
   },
   {
     "id": "q002",
@@ -67,10 +67,10 @@
     "ground_truth_answer": "等差数列是指从第二项起，每一项与它的前一项的差等于同一个常数的数列。这个常数叫做等差数列的公差，通常用字母 d 表示。等差数列的通项公式为 aₙ = a₁ + (n-1)d，其中 a₁ 为首项，d 为公差，n 为项数。等差数列的前 n 项和公式为 Sₙ = na₁ + n(n-1)d/2 = n(a₁+aₙ)/2。",
     "expected_sources": [
       {
-        "book": "必修第一册",
+        "book": "选择性必修第二册",
         "page_range": [
-          120,
-          130
+          12,
+          26
         ]
       }
     ],
@@ -90,7 +90,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含通项公式 aₙ = a₁ + (n-1)d 和前n项和公式",
-    "citation_accuracy_rule": "应引用必修第一册120-130页的等差数列定义部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册12-26页的等差数列定义部分"
   },
   {
     "id": "q004",
@@ -121,7 +121,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含 sinα=y, cosα=x, tanα=y/x 的定义公式",
-    "citation_accuracy_rule": "应引用必修第一册160-170页的三角函数定义部分"
+    "citation_accuracy_rule": "应引用必修第一册177-185页的三角函数概念部分"
   },
   {
     "id": "q005",
@@ -152,7 +152,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含概率基本性质公式 P(A∪B)=P(A)+P(B)",
-    "citation_accuracy_rule": "应引用必修第二册180-190页的概率定义部分"
+    "citation_accuracy_rule": "应引用必修第二册228-248页的概率定义部分"
   },
   {
     "id": "q006",
@@ -183,7 +183,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含向量运算性质公式 a+b=b+a, λ(a+b)=λa+λb",
-    "citation_accuracy_rule": "应引用必修第二册60-72页的向量定义部分"
+    "citation_accuracy_rule": "应引用必修第二册2-24页的向量概念与运算部分"
   },
   {
     "id": "q007",
@@ -191,10 +191,10 @@
     "ground_truth_answer": "已知 a₁ = 3，d = 2，n = 10。使用等差数列前 n 项和公式：Sₙ = na₁ + n(n-1)d/2。代入得：S₁₀ = 10×3 + 10×9×2/2 = 30 + 90 = 120。也可以先求末项 a₁₀ = a₁ + 9d = 3 + 18 = 21，然后用 Sₙ = n(a₁+aₙ)/2 = 10×(3+21)/2 = 120。因此前 10 项的和为 120。",
     "expected_sources": [
       {
-        "book": "必修第一册",
+        "book": "选择性必修第二册",
         "page_range": [
-          125,
-          132
+          12,
+          26
         ]
       }
     ],
@@ -212,7 +212,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用前n项和公式 Sₙ = na₁ + n(n-1)d/2",
-    "citation_accuracy_rule": "应引用必修第一册125-132页的等差数列求和部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册12-26页的等差数列求和部分"
   },
   {
     "id": "q008",
@@ -241,7 +241,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确因式分解并求出解集",
-    "citation_accuracy_rule": "应引用必修第一册75-82页的一元二次不等式解法部分"
+    "citation_accuracy_rule": "应引用必修第一册50-55页的一元二次不等式解法部分"
   },
   {
     "id": "q009",
@@ -270,7 +270,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用数学归纳法的三个步骤",
-    "citation_accuracy_rule": "应引用选择性必修第二册40-50页的数学归纳法部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册44-52页的数学归纳法部分"
   },
   {
     "id": "q010",
@@ -299,7 +299,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确求导并分析单调性",
-    "citation_accuracy_rule": "应引用选择性必修第二册80-90页的导数应用部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分"
   },
   {
     "id": "q011",
@@ -327,7 +327,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用勾股定理 d² = a² + b²",
-    "citation_accuracy_rule": "应引用必修第二册30-38页的勾股定理应用部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用部分"
   },
   {
     "id": "q012",
@@ -355,7 +355,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用完全平方式 (a-b)² ≥ 0",
-    "citation_accuracy_rule": "应引用必修第一册90-98页的基本不等式部分"
+    "citation_accuracy_rule": "应引用必修第一册44-49页的基本不等式部分"
   },
   {
     "id": "q013",
@@ -383,7 +383,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册56-63页的函数奇偶性部分"
+    "citation_accuracy_rule": "应引用必修第一册76-88页的函数基本性质（奇偶性）部分"
   },
   {
     "id": "q014",
@@ -411,7 +411,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册175-185页的正弦函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册196-214页的三角函数图象与性质部分"
   },
   {
     "id": "q015",
@@ -439,7 +439,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册65-75页的二次函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册50-55页的二次函数与一元二次方程、不等式部分"
   },
   {
     "id": "q016",
@@ -469,7 +469,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第二册100-112页的三角形心部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用部分"
   },
   {
     "id": "q017",
@@ -497,7 +497,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册100-110页的指数函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册111-119页的指数函数图像部分"
   },
   {
     "id": "q018",
@@ -525,7 +525,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册110-120页的对数函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册130-138页的对数函数图像部分"
   },
   {
     "id": "q019",
@@ -533,10 +533,10 @@
     "ground_truth_answer": "在空间直角坐标系中，向量可以用坐标表示。设 a = (a₁, a₂, a₃)，b = (b₁, b₂, b₃)，则空间向量的数量积（点积）为 a·b = a₁b₁ + a₂b₂ + a₃b₃。向量的模为 |a| = √(a₁² + a₂² + a₃²)。两向量的夹角公式为 cosθ = (a·b)/(|a|·|b|)。空间向量平行的条件是对应坐标成比例，即 a₁/b₁ = a₂/b₂ = a₃/b₃（假设分母不为零）。空间向量垂直的条件是 a·b = 0，即 a₁b₁ + a₂b₂ + a₃b₃ = 0。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第一册",
         "page_range": [
-          10,
-          20
+          16,
+          22
         ]
       }
     ],
@@ -553,7 +553,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含数量积公式 a·b = a₁b₁ + a₂b₂ + a₃b₃",
-    "citation_accuracy_rule": "应引用选择性必修第二册10-20页的空间向量部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册16-22页的空间向量坐标表示部分"
   },
   {
     "id": "q020",
@@ -561,9 +561,9 @@
     "ground_truth_answer": "根据二项式定理，(a + b)ⁿ = C(n,0)aⁿb⁰ + C(n,1)aⁿ⁻¹b¹ + ... + C(n,n)a⁰bⁿ。将 a = x，b = 1，n = 5 代入：(x + 1)⁵ = C(5,0)x⁵ + C(5,1)x⁴ + C(5,2)x³ + C(5,3)x² + C(5,4)x + C(5,5) = x⁵ + 5x⁴ + 10x³ + 10x² + 5x + 1。其中各项系数为组合数：C(5,0)=1, C(5,1)=5, C(5,2)=10, C(5,3)=10, C(5,4)=5, C(5,5)=1。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          25,
+          29,
           35
         ]
       }
@@ -581,7 +581,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用二项式定理和组合数公式",
-    "citation_accuracy_rule": "应引用选择性必修第二册25-35页的二项式定理部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册29-35页的二项式定理部分"
   },
   {
     "id": "q021",
@@ -589,10 +589,10 @@
     "ground_truth_answer": "由椭圆标准方程 x²/9 + y²/4 = 1，可得 a² = 9（a > b），所以 a = 3；b² = 4，所以 b = 2。长轴长 2a = 6，短轴长 2b = 4。由关系 c² = a² - b² = 9 - 4 = 5，得 c = √5，焦距 2c = 2√5。离心率 e = c/a = √5/3 ≈ 0.745。该椭圆的中心在原点，长轴在 x 轴上，焦点在 x 轴上，坐标为 (±√5, 0)。",
     "expected_sources": [
       {
-        "book": "选择性必修第三册",
+        "book": "选择性必修第一册",
         "page_range": [
-          30,
-          40
+          105,
+          117
         ]
       }
     ],
@@ -609,7 +609,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用椭圆参数关系 c² = a² - b² 和 e = c/a",
-    "citation_accuracy_rule": "应引用选择性必修第三册30-40页的椭圆性质部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册105-117页的椭圆性质部分"
   },
   {
     "id": "q022",
@@ -617,10 +617,10 @@
     "ground_truth_answer": "圆锥曲线是用一个平面截圆锥面所得到的曲线，包括以下三种：（1）椭圆：平面上到两个定点 F₁、F₂ 的距离之和等于常数（大于 |F₁F₂|）的点的轨迹。标准方程为 x²/a² + y²/b² = 1（a > b > 0）。（2）双曲线：平面上到两个定点 F₁、F₂ 的距离之差的绝对值等于常数（小于 |F₁F₂| 且大于 0）的点的轨迹。标准方程为 x²/a² - y²/b² = 1。（3）抛物线：平面上到一个定点 F（焦点）和一条定直线 l（准线）距离相等的点的轨迹。标准方程为 y² = 2px（p > 0）。",
     "expected_sources": [
       {
-        "book": "选择性必修第三册",
+        "book": "选择性必修第一册",
         "page_range": [
-          20,
-          35
+          104,
+          139
         ]
       }
     ],
@@ -639,7 +639,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第三册20-35页的圆锥曲线定义部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册104-139页的圆锥曲线定义部分"
   },
   {
     "id": "q023",
@@ -647,10 +647,10 @@
     "ground_truth_answer": "双曲线 x²/a² - y²/b² = 1 的图像由两条不相交的曲线（左右两支）组成。图像关于 x 轴、y 轴和原点都对称。双曲线有两支曲线，分别在 x > a 和 x < -a 的区域。双曲线的渐近线是 y = ±(b/a)x，当曲线向远处延伸时，越来越接近这两条直线但永远不会与之相交。渐近线是双曲线的重要特征，它决定了双曲线的「开口」方向和大小。实轴长为 2a，虚轴长为 2b，离心率 e = c/a > 1，其中 c² = a² + b²。",
     "expected_sources": [
       {
-        "book": "选择性必修第三册",
+        "book": "选择性必修第一册",
         "page_range": [
-          50,
-          60
+          118,
+          127
         ]
       }
     ],
@@ -667,7 +667,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第三册50-60页的双曲线图像部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册118-127页的双曲线图像部分"
   },
   {
     "id": "q024",
@@ -675,10 +675,10 @@
     "ground_truth_answer": "抛物线的标准方程有四种形式，取决于开口方向：（1）y² = 2px（p > 0）：开口向右，焦点 (p/2, 0)，准线 x = -p/2；（2）y² = -2px（p > 0）：开口向左，焦点 (-p/2, 0)，准线 x = p/2；（3）x² = 2py（p > 0）：开口向上，焦点 (0, p/2)，准线 y = -p/2；（4）x² = -2py（p > 0）：开口向下，焦点 (0, -p/2)，准线 y = p/2。抛物线图像只有一支，关于焦点所在坐标轴对称。p 的值决定抛物线开口的大小，p 越大开口越宽。",
     "expected_sources": [
       {
-        "book": "选择性必修第三册",
+        "book": "选择性必修第一册",
         "page_range": [
-          65,
-          75
+          130,
+          139
         ]
       }
     ],
@@ -695,7 +695,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第三册65-75页的抛物线图像部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册130-139页的抛物线图像部分"
   },
   {
     "id": "q025",
@@ -723,7 +723,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册15-22页的充要条件部分"
+    "citation_accuracy_rule": "应引用必修第一册17-23页的充分条件与必要条件部分"
   },
   {
     "id": "q026",
@@ -731,10 +731,10 @@
     "ground_truth_answer": "等比数列是指从第二项起，每一项与它的前一项的比等于同一个常数的数列，这个常数叫做公比，通常用字母 q 表示（q≠0）。等比数列的通项公式为 aₙ = a₁ · qⁿ⁻¹。当 q≠1 时，前 n 项和公式为 Sₙ = a₁(1-qⁿ)/(1-q) = a₁(qⁿ-1)/(q-1)。当 q=1 时，Sₙ = na₁。等比数列中，若 m+n = p+q，则 aₘ · aₙ = aₚ · a_q。",
     "expected_sources": [
       {
-        "book": "必修第一册",
+        "book": "选择性必修第二册",
         "page_range": [
-          132,
-          142
+          27,
+          43
         ]
       }
     ],
@@ -751,7 +751,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含通项公式 aₙ = a₁·qⁿ⁻¹ 和求和公式",
-    "citation_accuracy_rule": "应引用必修第一册132-142页的等比数列部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册27-43页的等比数列部分"
   },
   {
     "id": "q027",
@@ -779,7 +779,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用代入法求解方程组",
-    "citation_accuracy_rule": "应引用必修第一册40-48页的方程组解法部分"
+    "citation_accuracy_rule": "应引用必修第一册37-43页的等式性质与不等式性质部分"
   },
   {
     "id": "q028",
@@ -807,7 +807,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用乘法法则求导和极值判定",
-    "citation_accuracy_rule": "应引用选择性必修第二册85-95页的导数应用部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分"
   },
   {
     "id": "q029",
@@ -835,7 +835,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用余弦定理 a² = b² + c² - 2bc·cosA",
-    "citation_accuracy_rule": "应引用必修第二册140-150页的余弦定理部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用（余弦定理）部分"
   },
   {
     "id": "q030",
@@ -863,7 +863,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册185-195页的正切函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册196-214页的三角函数图象与性质部分"
   },
   {
     "id": "q031",
@@ -893,7 +893,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含导数定义 f'(x₀) = lim(Δx→0)Δy/Δx",
-    "citation_accuracy_rule": "应引用选择性必修第二册70-85页的导数定义部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册59-71页的导数概念及其意义部分"
   },
   {
     "id": "q032",
@@ -923,7 +923,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含定积分定义 ∫[a,b]f(x)dx",
-    "citation_accuracy_rule": "应引用选择性必修第二册120-135页的定积分定义部分"
+    "citation_accuracy_rule": "该主题（定积分）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q033",
@@ -953,7 +953,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含原函数定义 F'(x)=f(x) 和不定积分公式",
-    "citation_accuracy_rule": "应引用选择性必修第二册140-155页的不定积分部分"
+    "citation_accuracy_rule": "该主题（不定积分）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q034",
@@ -983,7 +983,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含极限的 ε-N 定义",
-    "citation_accuracy_rule": "应引用选择性必修第二册1-15页的数列极限部分"
+    "citation_accuracy_rule": "该主题（数列极限）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q035",
@@ -1013,7 +1013,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含正弦定理公式 a/sinA = b/sinB = c/sinC",
-    "citation_accuracy_rule": "应引用必修第二册120-132页的正弦定理部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用（正弦定理）部分"
   },
   {
     "id": "q036",
@@ -1043,7 +1043,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含两点间距离公式和中点公式",
-    "citation_accuracy_rule": "应引用必修第二册1-15页的坐标系部分"
+    "citation_accuracy_rule": "应引用必修第二册25-37页的平面向量基本定理及坐标表示部分"
   },
   {
     "id": "q037",
@@ -1073,7 +1073,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含数量积定义 a·b = |a||b|cosθ 和坐标公式",
-    "citation_accuracy_rule": "应引用必修第二册70-85页的向量数量积部分"
+    "citation_accuracy_rule": "应引用必修第二册7-24页的平面向量运算（数量积）部分"
   },
   {
     "id": "q038",
@@ -1103,7 +1103,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第一册30-45页的线面平行部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（线面平行）部分"
   },
   {
     "id": "q039",
@@ -1133,7 +1133,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第一册45-60页的面面平行部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（面面平行）部分"
   },
   {
     "id": "q040",
@@ -1163,7 +1163,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第一册60-75页的线面垂直部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（线面垂直）部分"
   },
   {
     "id": "q041",
@@ -1193,7 +1193,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含二面角平面角的定义和计算方法",
-    "citation_accuracy_rule": "应引用选择性必修第一册90-105页的二面角部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（二面角）部分"
   },
   {
     "id": "q042",
@@ -1223,7 +1223,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第一册110-125页的棱柱部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（几何体计算）部分"
   },
   {
     "id": "q043",
@@ -1253,7 +1253,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含体积公式 V = (1/3)Sh",
-    "citation_accuracy_rule": "应引用选择性必修第一册125-140页的棱锥部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（棱锥计算）部分"
   },
   {
     "id": "q044",
@@ -1263,8 +1263,8 @@
       {
         "book": "选择性必修第一册",
         "page_range": [
-          155,
-          170
+          26,
+          44
         ]
       }
     ],
@@ -1283,7 +1283,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含球表面积公式 S=4πR² 和体积公式 V=(4/3)πR³",
-    "citation_accuracy_rule": "应引用选择性必修第一册155-170页的球部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（球体计算）部分"
   },
   {
     "id": "q045",
@@ -1291,10 +1291,10 @@
     "ground_truth_answer": "组合是从 n 个不同元素中取出 m（m≤n）个元素作为一组，不考虑顺序。组合数记作 C(n,m) 或 ₙCₘ，表示从 n 个元素中取出 m 个元素的组合的个数。组合数公式：C(n,m) = n!/[m!(n-m)!] = A(n,m)/m!，其中 n! 表示 n 的阶乘，即 n! = 1×2×3×...×n。组合数的性质：（1）C(n,m) = C(n,n-m)；（2）C(n,m) + C(n,m+1) = C(n+1,m+1)（组合数递推公式）；（3）C(n,0) + C(n,1) + ... + C(n,n) = 2ⁿ；（4）C(n,0) + C(n,2) + ... = C(n,1) + C(n,3) + ... = 2ⁿ⁻¹。组合与排列的区别：组合不考虑顺序，排列考虑顺序。例如，从3个人中选2个人组合有 C(3,2) = 3 种，排列有 A(3,2) = 6 种。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          55,
-          68
+          14,
+          28
         ]
       }
     ],
@@ -1313,7 +1313,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含组合数公式 C(n,m) = n!/[m!(n-m)!]",
-    "citation_accuracy_rule": "应引用选择性必修第二册55-68页的组合部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册14-28页的排列与组合部分"
   },
   {
     "id": "q046",
@@ -1321,10 +1321,10 @@
     "ground_truth_answer": "排列是从 n 个不同元素中取出 m（m≤n）个元素，按照一定的顺序排成一列。排列数记作 A(n,m) 或 P(n,m)，表示从 n 个元素中取出 m 个元素的排列的个数。排列数公式：A(n,m) = n(n-1)(n-2)...(n-m+1) = n!/(n-m)!。特别地，全排列 A(n,n) = n!。排列的性质：（1）A(n,m) = n·A(n-1,m-1)；2）A(n,m) = m·C(n,m)，即排列数等于组合数乘以全排列 m!。排列与组合的区别：排列考虑顺序，组合不考虑顺序。例如，从3个人中选2个人排列有 A(3,2) = 6 种（甲乙、乙甲、甲丙、丙甲、乙丙、丙乙），组合有 C(3,2) = 3 种（{甲乙}、{甲丙}、{乙丙}）。阶乘的性质：0! = 1，n! = n·(n-1)!。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          45,
-          55
+          14,
+          28
         ]
       }
     ],
@@ -1341,7 +1341,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含排列数公式 A(n,m) = n!/(n-m)!",
-    "citation_accuracy_rule": "应引用选择性必修第二册45-55页的排列部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册14-28页的排列与组合部分"
   },
   {
     "id": "q047",
@@ -1349,10 +1349,10 @@
     "ground_truth_answer": "随机变量是随机试验结果的数值表示。如果对于随机试验的每一个可能结果，都有唯一的实数与之对应，则这个对应关系称为随机变量，常用字母 X、Y、Z 等表示。离散型随机变量：所有可能取值为有限个或可列无限个的随机变量。例如，掷骰子的点数、一批产品中的次品数、电话交换台在一定时间内收到的呼叫次数等。离散型随机变量可以用分布列或概率函数来描述。连续型随机变量：所有可能取值充满某个区间的随机变量。例如，测量误差、元件寿命、降雨量等。连续型随机变量用概率密度函数来描述。两者的主要区别在于取值方式：离散型取个别值，连续型取区间内的值；离散型用分布列描述，连续型用概率密度函数描述。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          195,
-          210
+          56,
+          61
         ]
       }
     ],
@@ -1371,7 +1371,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第二册195-210页的随机变量部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册56-61页的离散型随机变量部分"
   },
   {
     "id": "q048",
@@ -1379,10 +1379,10 @@
     "ground_truth_answer": "条件概率是在已知某个事件发生的条件下，另一个事件发生的概率。设 A、B 是两个随机事件，且 P(B) > 0，则在事件 B 发生的条件下事件 A 发生的条件概率记作 P(A|B)，计算公式为 P(A|B) = P(AB)/P(B)，其中 P(AB) 表示事件 A 和事件 B 同时发生的概率。条件概率的性质：（1）0 ≤ P(A|B) ≤ 1；（2）P(Ω|B) = 1，P(∅|B) = 0；（3）P(A₁∪A₂|B) = P(A₁|B) + P(A₂|B) - P(A₁A₂|B)。条件概率的乘法公式：P(AB) = P(B)·P(A|B) = P(A)·P(B|A)。全概率公式：设 B₁、B₂、...、Bₙ 是样本空间的一个划分，则 P(A) = ΣP(Bᵢ)·P(A|Bᵢ)。贝叶斯公式：P(Bᵢ|A) = P(Bᵢ)·P(A|Bᵢ)/[ΣP(Bⱼ)·P(A|Bⱼ)]。条件概率在实际问题中有广泛应用。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          215,
-          228
+          44,
+          55
         ]
       }
     ],
@@ -1401,7 +1401,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含条件概率公式 P(A|B) = P(AB)/P(B)",
-    "citation_accuracy_rule": "应引用必修第二册215-228页的条件概率部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册44-55页的条件概率与全概率公式部分"
   },
   {
     "id": "q049",
@@ -1431,7 +1431,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含独立性公式 P(AB) = P(A)·P(B)",
-    "citation_accuracy_rule": "应引用必修第二册228-240页的独立性部分"
+    "citation_accuracy_rule": "应引用必修第二册249-253页的事件相互独立性部分"
   },
   {
     "id": "q050",
@@ -1439,10 +1439,10 @@
     "ground_truth_answer": "数学期望（期望）是随机变量的平均值，反映了随机变量取值的集中趋势。对于离散型随机变量 X，其分布列为 P(X=xᵢ) = pᵢ（i=1,2,...,n），则期望 E(X) = Σxᵢpᵢ。对于连续型随机变量 X，其概率密度函数为 f(x)，则期望 E(X) = ∫xf(x)dx（在 X 的取值范围内积分）。期望的性质：（1）E(C) = C（C 为常数）；（2）E(CX) = C·E(X)；（3）E(X+Y) = E(X) + E(Y)；（4）若 X 与 Y 独立，则 E(XY) = E(X)·E(Y)；（5）E(aX+bY) = a·E(X) + b·E(Y)。期望是概率统计中的重要概念，常用于描述随机变量的中心位置，如平均成绩、平均寿命、平均收益等。期望在决策、优化、经济学等领域有广泛应用。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          245,
-          258
+          62,
+          71
         ]
       }
     ],
@@ -1461,7 +1461,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含期望定义和性质公式",
-    "citation_accuracy_rule": "应引用必修第二册245-258页的期望部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册62-71页的离散型随机变量的数字特征（期望）部分"
   },
   {
     "id": "q051",
@@ -1469,10 +1469,10 @@
     "ground_truth_answer": "方差是随机变量取值与其期望的偏差平方的期望，反映了随机变量取值的离散程度。方差记作 Var(X) 或 D(X)，计算公式为 Var(X) = E[X-E(X)]² = E(X²) - [E(X)]²。标准差是方差的算术平方根，记作 σ(X)，即 σ(X) = √Var(X)。方差和标准差都用来衡量数据的离散程度，区别在于：（1）方差与原数据的单位不同，标准差与原数据的单位相同；（2）方差对异常值更敏感；（3）标准差更直观，便于解释；（4）方差便于数学运算，标准差便于实际应用。方差的性质：（1）Var(C) = 0（C 为常数）；（2）Var(CX) = C²·Var(X)；（3）若 X 与 Y 独立，则 Var(X+Y) = Var(X) + Var(Y)；（4）Var(X+C) = Var(X)。方差和标准差在质量控制、风险评估、投资分析等领域有重要应用。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          258,
-          272
+          62,
+          71
         ]
       }
     ],
@@ -1489,7 +1489,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含方差公式 Var(X) = E[X-E(X)]²",
-    "citation_accuracy_rule": "应引用必修第二册258-272页的方差部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册62-71页的离散型随机变量的数字特征（方差）部分"
   },
   {
     "id": "q052",
@@ -1497,10 +1497,10 @@
     "ground_truth_answer": "二项分布是描述 n 次独立重复试验中成功次数的概率分布。如果在一次试验中事件 A 发生的概率为 p，则在 n 次独立重复试验中事件 A 恰好发生 k 次的概率为 P(X=k) = C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ（k=0,1,...,n），称随机变量 X 服从参数为 n、p 的二项分布，记作 X~B(n,p)。二项分布的期望 E(X) = np，方差 Var(X) = np(1-p)。二项分布的特例：（1）当 n=1 时，称为伯努利分布或 0-1 分布；（2）当 n 很大、p 很小（np 适中）时，二项分布近似于泊松分布；（3）当 n 很大时，二项分布近似于正态分布 N(np, np(1-p))。二项分布在实际中有广泛应用，如质量控制（抽样检验）、医学试验、保险理赔、民意调查等。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          275,
-          290
+          72,
+          82
         ]
       }
     ],
@@ -1519,7 +1519,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含二项分布公式 P(X=k)=C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ",
-    "citation_accuracy_rule": "应引用必修第二册275-290页的二项分布部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册72-82页的二项分布与超几何分布部分"
   },
   {
     "id": "q053",
@@ -1527,10 +1527,10 @@
     "ground_truth_answer": "正态分布（高斯分布）是最重要的连续型概率分布。如果随机变量 X 的概率密度函数为 f(x) = (1/√(2π)σ)·e^(-(x-μ)²/(2σ²))（-∞<x<+∞），则称 X 服从参数为 μ、σ² 的正态分布，记作 X~N(μ,σ²)，其中 μ 为期望，σ² 为方差。特别地，当 μ=0、σ=1 时，称为标准正态分布，记作 N(0,1)。正态分布的性质：（1）概率密度曲线关于 x=μ 对称；（2）在 x=μ 处取得最大值 f(μ) = 1/√(2π)σ；（3）曲线与 x 轴之间的面积为 1；（4）σ 越小，曲线越陡峭；σ 越大，曲线越平缓。3σ 原则：P(μ-σ<X<μ+σ) ≈ 0.683，P(μ-2σ<X<μ+2σ) ≈ 0.954，P(μ-3σ<X<μ+3σ) ≈ 0.997。即约 99.7% 的数据落在 (μ-3σ, μ+3σ) 内。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          290,
-          310
+          83,
+          88
         ]
       }
     ],
@@ -1547,7 +1547,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含正态分布密度函数 f(x) = (1/√(2π)σ)·e^(-(x-μ)²/(2σ²))",
-    "citation_accuracy_rule": "应引用必修第二册290-310页的正态分布部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册83-88页的正态分布部分"
   },
   {
     "id": "q054",
@@ -1575,7 +1575,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第二册229-230页关于由样本估计总体和统计推断或然性的内容"
+    "citation_accuracy_rule": "应引用必修第二册193-217页的用样本估计总体部分"
   },
   {
     "id": "q055",
@@ -1607,7 +1607,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含经验回归方程的形式，以及回归系数和截距的求法",
-    "citation_accuracy_rule": "应引用选择性必修第三册110-115页的一元线性回归模型及经验回归方程部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册105-123页的一元线性回归部分"
   },
   {
     "id": "q056",
@@ -1615,10 +1615,10 @@
     "ground_truth_answer": "已知 a₁ = 2，q = 3，n = 5。因为 q ≠ 1，使用等比数列前 n 项和公式：Sₙ = a₁(1-qⁿ)/(1-q)。代入得：S₅ = 2×(1-3⁵)/(1-3) = 2×(1-243)/(-2) = 2×(-242)/(-2) = 242。也可以用公式 Sₙ = a₁(qⁿ-1)/(q-1) = 2×(3⁵-1)/(3-1) = 2×(243-1)/2 = 2×242/2 = 242。因此前 5 项的和为 242。",
     "expected_sources": [
       {
-        "book": "必修第一册",
+        "book": "选择性必修第二册",
         "page_range": [
-          135,
-          145
+          27,
+          43
         ]
       }
     ],
@@ -1635,7 +1635,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用等比数列求和公式 Sₙ = a₁(qⁿ-1)/(q-1)",
-    "citation_accuracy_rule": "应引用必修第一册135-145页的等比数列求和部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册27-43页的等比数列部分"
   },
   {
     "id": "q057",
@@ -1663,7 +1663,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确求导并分析极值",
-    "citation_accuracy_rule": "应引用选择性必修第二册85-95页的导数应用部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分"
   },
   {
     "id": "q058",
@@ -1691,7 +1691,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用微积分基本定理 ∫[a,b]f(x)dx = F(b) - F(a)",
-    "citation_accuracy_rule": "应引用选择性必修第二册125-138页的定积分计算部分"
+    "citation_accuracy_rule": "该主题（定积分计算）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q059",
@@ -1719,7 +1719,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用余弦定理 cosA = (b² + c² - a²)/(2bc)",
-    "citation_accuracy_rule": "应引用必修第二册140-150页的余弦定理应用部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用（余弦定理）部分"
   },
   {
     "id": "q060",
@@ -1727,10 +1727,10 @@
     "ground_truth_answer": "方法一（间接法）：从 10 人中任选 3 人共有 C(10,3) = 120 种选法，其中全部是男生的选法有 C(6,3) = 20 种。所以至少有 1 名女生的选法有 C(10,3) - C(6,3) = 120 - 20 = 100 种。方法二（直接法）：按女生人数分类：（1）1 名女生 2 名男生：C(4,1)×C(6,2) = 4×15 = 60 种；（2）2 名女生 1 名男生：C(4,2)×C(6,1) = 6×6 = 36 种；（3）3 名女生：C(4,3)×C(6,0) = 4×1 = 4 种。合计：60 + 36 + 4 = 100 种。因此共有 100 种不同的选法。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          60,
-          75
+          14,
+          28
         ]
       }
     ],
@@ -1747,7 +1747,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用组合数公式和分类计数原理",
-    "citation_accuracy_rule": "应引用选择性必修第二册60-75页的组合应用部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册14-28页的排列与组合部分"
   },
   {
     "id": "q061",
@@ -1775,7 +1775,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确识别重要极限 lim(n→∞)(1 + 1/n)ⁿ = e",
-    "citation_accuracy_rule": "应引用选择性必修第二册15-28页的重要极限部分"
+    "citation_accuracy_rule": "该主题（重要极限）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q062",
@@ -1803,7 +1803,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用不定积分的基本公式和性质",
-    "citation_accuracy_rule": "应引用选择性必修第二册145-160页的不定积分计算部分"
+    "citation_accuracy_rule": "该主题（不定积分计算）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q063",
@@ -1831,7 +1831,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用向量数量积公式 a·b = a₁b₁ + a₂b₂ 和夹角公式",
-    "citation_accuracy_rule": "应引用必修第二册75-88页的向量运算部分"
+    "citation_accuracy_rule": "应引用必修第二册7-24页的平面向量运算部分"
   },
   {
     "id": "q064",
@@ -1859,7 +1859,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用古典概型公式 P(A) = m/n",
-    "citation_accuracy_rule": "应引用必修第二册185-200页的概率计算部分"
+    "citation_accuracy_rule": "应引用必修第二册228-248页的随机事件与概率部分"
   },
   {
     "id": "q065",
@@ -1869,8 +1869,8 @@
       {
         "book": "选择性必修第二册",
         "page_range": [
-          95,
-          110
+          84,
+          101
         ]
       }
     ],
@@ -1887,7 +1887,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用拉格朗日中值定理",
-    "citation_accuracy_rule": "应引用选择性必修第二册95-110页的导数应用部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分"
   },
   {
     "id": "q066",
@@ -1915,7 +1915,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用正弦定理 a/sinA = b/sinB",
-    "citation_accuracy_rule": "应引用必修第二册122-135页的正弦定理应用部分"
+    "citation_accuracy_rule": "应引用必修第二册38-54页的平面向量应用（正弦定理）部分"
   },
   {
     "id": "q067",
@@ -1923,10 +1923,10 @@
     "ground_truth_answer": "证明：设 X~B(n,p)，则 X 的分布列为 P(X=k) = C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ（k=0,1,...,n）。期望 E(X) = Σ[k=0,n]k·P(X=k) = Σ[k=0,n]k·C(n,k)·pᵏ·(1-p)ⁿ⁻ᵏ。利用 k·C(n,k) = n·C(n-1,k-1)，得 E(X) = Σ[k=0,n]n·C(n-1,k-1)·pᵏ·(1-p)ⁿ⁻ᵏ = np·Σ[k=1,n]C(n-1,k-1)·pᵏ⁻¹·(1-p)ⁿ⁻ᵏ。令 j = k-1，则 E(X) = np·Σ[j=0,n-1]C(n-1,j)·pʲ·(1-p)ⁿ⁻¹⁻ʲ = np·[p + (1-p)]ⁿ⁻¹ = np·1ⁿ⁻¹ = np。证毕。这个结果说明，在 n 次独立重复试验中，事件 A 发生的期望次数为 np，这符合直觉：每次试验成功的概率为 p，n 次试验期望成功 np 次。",
     "expected_sources": [
       {
-        "book": "必修第二册",
+        "book": "选择性必修第三册",
         "page_range": [
-          280,
-          295
+          72,
+          82
         ]
       }
     ],
@@ -1943,7 +1943,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用期望定义和组合数性质",
-    "citation_accuracy_rule": "应引用必修第二册280-295页的二项分布期望部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册72-82页的二项分布与超几何分布部分"
   },
   {
     "id": "q068",
@@ -1999,7 +1999,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用洛必达法则求极限",
-    "citation_accuracy_rule": "应引用选择性必修第二册110-125页的洛必达法则部分"
+    "citation_accuracy_rule": "该主题（洛必达法则）不在高中人教A版教材中，无法引用"
   },
   {
     "id": "q070",
@@ -2027,7 +2027,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册178-188页的余弦函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册196-214页的三角函数图象与性质部分"
   },
   {
     "id": "q071",
@@ -2055,7 +2055,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册92-102页的幂函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册89-91页的幂函数部分"
   },
   {
     "id": "q072",
@@ -2083,7 +2083,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用选择性必修第二册75-88页的导数与图像部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分"
   },
   {
     "id": "q073",
@@ -2091,10 +2091,10 @@
     "ground_truth_answer": "在空间直角坐标系中，点 P 的位置用有序三元组 (x, y, z) 表示，其中 x 是横坐标（到 yz 平面的有向距离），y 是纵坐标（到 xz 平面的有向距离），z 是竖坐标（到 xy 平面的有向距离）。原点 O 的坐标为 (0, 0, 0)。两点 P₁(x₁, y₁, z₁) 和 P₂(x₂, y₂, z₂) 之间的距离公式为：d = √[(x₂-x₁)² + (y₂-y₁)² + (z₂-z₁)²]。这个公式是平面上两点间距离公式的推广。特殊位置：（1）x 轴上的点：y=0, z=0；（2）y 轴上的点：x=0, z=0；（3）z 轴上的点：x=0, y=0；（4）xy 平面上的点：z=0；（5）yz 平面上的点：x=0；（6）xz 平面上的点：y=0。空间坐标系在立体几何、物理学、工程学等领域有广泛应用。",
     "expected_sources": [
       {
-        "book": "选择性必修第二册",
+        "book": "选择性必修第一册",
         "page_range": [
-          1,
-          15
+          16,
+          22
         ]
       }
     ],
@@ -2111,7 +2111,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": "应包含空间两点间距离公式",
-    "citation_accuracy_rule": "应引用选择性必修第二册1-15页的空间坐标系部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册16-22页的空间向量坐标表示部分"
   },
   {
     "id": "q074",
@@ -2167,7 +2167,7 @@
     ],
     "expected_intent": "math_image",
     "formula_correctness_rule": null,
-    "citation_accuracy_rule": "应引用必修第一册88-98页的反比例函数图像部分"
+    "citation_accuracy_rule": "应引用必修第一册60-74页的函数概念及其表示部分"
   },
   {
     "id": "q076",
@@ -2204,7 +2204,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应包含数列通项公式的函数形式",
-    "citation_accuracy_rule": "应引用必修第一册50-60页的函数部分和120-135页的数列部分"
+    "citation_accuracy_rule": "应引用必修第一册60-74页的函数概念部分和选择性必修第二册2-43页的数列部分"
   },
   {
     "id": "q077",
@@ -2214,15 +2214,15 @@
       {
         "book": "必修第一册",
         "page_range": [
-          110,
-          120
+          130,
+          138
         ]
       },
       {
         "book": "选择性必修第二册",
         "page_range": [
-          95,
-          110
+          84,
+          101
         ]
       }
     ],
@@ -2241,7 +2241,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确构造辅助函数并使用导数分析单调性",
-    "citation_accuracy_rule": "应引用必修第一册110-120页的对数函数部分和选择性必修第二册95-110页的导数应用部分"
+    "citation_accuracy_rule": "应引用必修第一册130-138页的对数函数部分和选择性必修第二册84-101页的导数应用部分"
   },
   {
     "id": "q078",
@@ -2278,7 +2278,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用向量的数量积公式和坐标运算",
-    "citation_accuracy_rule": "应引用必修第一册160-175页的三角函数部分和必修第二册70-85页的向量部分"
+    "citation_accuracy_rule": "应引用必修第一册177-185页的三角函数概念部分和必修第二册7-24页的向量运算部分"
   },
   {
     "id": "q079",
@@ -2315,7 +2315,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用定积分计算面积",
-    "citation_accuracy_rule": "应引用必修第一册65-75页的二次函数部分和选择性必修第二册125-145页的定积分应用部分"
+    "citation_accuracy_rule": "应引用必修第一册50-55页的二次函数部分（定积分不在高中人教A版教材中）"
   },
   {
     "id": "q080",
@@ -2365,7 +2365,7 @@
     ],
     "expected_intent": "math_concept",
     "formula_correctness_rule": "应说明离散型随机变量期望的定义，并说明连续型随机变量的概率可由密度曲线下的面积表示",
-    "citation_accuracy_rule": "应引用选择性必修第三册68页的期望定义以及88-90页关于连续型随机变量、密度曲线的内容，同时引用选择性必修第二册63-84页导数的概念及其运算（体现微积分思想）"
+    "citation_accuracy_rule": "应引用选择性必修第三册62-71页的数字特征和83-88页的正态分布，以及选择性必修第二册59-83页的导数概念与运算"
   },
   {
     "id": "q081",
@@ -2402,7 +2402,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用点到平面距离公式",
-    "citation_accuracy_rule": "应引用选择性必修第一册60-80页的线面垂直部分和选择性必修第二册1-20页的空间向量部分"
+    "citation_accuracy_rule": "应引用选择性必修第一册26-44页的空间向量应用（线面垂直）部分和16-22页的空间向量坐标表示部分"
   },
   {
     "id": "q082",
@@ -2456,7 +2456,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应能给出直线参数方程 x=x₀+mt, y=y₀+nt，并说明教材主要用标准方程研究圆锥曲线",
-    "citation_accuracy_rule": "应引用选择性必修第一册73-74页的直线参数方程和109-123页的圆锥曲线标准方程，以及必修第二册平面向量相关内容（参数方程的方向向量基础）"
+    "citation_accuracy_rule": "应引用选择性必修第一册68页的直线参数方程和105-139页的圆锥曲线标准方程，以及必修第二册25-37页的平面向量坐标表示部分"
   },
   {
     "id": "q083",
@@ -2493,7 +2493,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确使用排列组合公式和概率公式",
-    "citation_accuracy_rule": "应引用选择性必修第二册45-70页的排列组合部分和必修第二册185-205页的概率部分"
+    "citation_accuracy_rule": "应引用选择性必修第三册14-28页的排列与组合部分和必修第二册228-248页的随机事件与概率部分"
   },
   {
     "id": "q084",
@@ -2528,7 +2528,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确建立目标函数并使用导数求最值",
-    "citation_accuracy_rule": "应引用选择性必修第二册85-100页的导数应用部分和必修第一册90-100页的不等式部分"
+    "citation_accuracy_rule": "应引用选择性必修第二册84-101页的导数应用部分和必修第一册44-49页的基本不等式部分"
   },
   {
     "id": "q085",
@@ -2565,7 +2565,7 @@
     ],
     "expected_intent": "math_reasoning",
     "formula_correctness_rule": "应正确分析函数的单调性和使用零点定理",
-    "citation_accuracy_rule": "应引用必修第一册56-68页的函数性质部分和选择性必修第二册75-92页的导数应用部分"
+    "citation_accuracy_rule": "应引用必修第一册76-88页的函数基本性质部分和选择性必修第二册84-101页的导数应用部分"
   },
   {
     "id": "q086",

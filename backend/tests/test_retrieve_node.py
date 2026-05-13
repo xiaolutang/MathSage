@@ -172,8 +172,8 @@ class TestRetrieveNodeNormal:
 
     @patch("app.agent.nodes.retrieve._get_reranker")
     @patch("app.agent.nodes.retrieve._get_retriever")
-    def test_reranker_called_with_top5(self, mock_get_retriever, mock_get_reranker):
-        """应调用 DashScopeReranker.rerank() 获取 top-5 重排结果。"""
+    def test_reranker_called_with_top_n_from_config(self, mock_get_retriever, mock_get_reranker):
+        """应调用 DashScopeReranker.rerank() 使用 settings.RERANK_TOP_K 作为 top_n。"""
         from app.agent.nodes.retrieve import retrieve_node
 
         hybrid_results = _make_hybrid_results(20)
@@ -183,7 +183,7 @@ class TestRetrieveNodeNormal:
         mock_get_retriever.return_value = mock_retriever
 
         mock_reranker = MagicMock()
-        mock_reranker.rerank.return_value = _make_rerank_results(5)
+        mock_reranker.rerank.return_value = _make_rerank_results(8)
         mock_get_reranker.return_value = mock_reranker
 
         state = default_agent_state(query="什么是导数？")
@@ -191,10 +191,10 @@ class TestRetrieveNodeNormal:
 
         retrieve_node(state)
 
-        # Assert: reranker 使用 top_n=5
+        # Assert: reranker 使用 top_n=settings.RERANK_TOP_K (默认 8)
         mock_reranker.rerank.assert_called_once()
         call_kwargs = mock_reranker.rerank.call_args
-        assert call_kwargs[1]["top_n"] == 5
+        assert call_kwargs[1]["top_n"] == 8
 
     @patch("app.agent.nodes.retrieve._get_reranker")
     @patch("app.agent.nodes.retrieve._get_retriever")

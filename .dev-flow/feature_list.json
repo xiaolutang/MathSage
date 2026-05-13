@@ -49,7 +49,10 @@
         "多轮对话场景下历史消息正确注入到 messages 列表（user/assistant 交替）",
         "chitchat 节点和 reject 节点无需修改（不经过 call_llm），确认返回格式不变"
       ],
-      "risk_tags": ["llm_format", "core_path"],
+      "risk_tags": [
+        "llm_format",
+        "core_path"
+      ],
       "test_tasks": [
         "正常：单轮数学问题生成回答，content array 正确传递",
         "边界：retrieved_chunks 为空时 user message 仍为合法 content array",
@@ -60,7 +63,13 @@
         "失败分支：LLM 返回空内容时不崩溃"
       ],
       "smoke_required": true,
-      "files": ["backend/app/agent/nodes/generate.py", "backend/app/agent/llm.py", "backend/app/agent/nodes/chitchat.py", "backend/app/agent/nodes/rewrite.py", "backend/app/agent/nodes/intent.py"],
+      "files": [
+        "backend/app/agent/nodes/generate.py",
+        "backend/app/agent/llm.py",
+        "backend/app/agent/nodes/chitchat.py",
+        "backend/app/agent/nodes/rewrite.py",
+        "backend/app/agent/nodes/intent.py"
+      ],
       "planning_notes": "决策已确认：system message + content array，不加 XML 标签。glm-5.1 已验证支持 content array text part 边界识别。"
     },
     {
@@ -83,14 +92,28 @@
         "成本数据（token 用量）在 Langfuse 中可查",
         "环境变量 LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY / LANGFUSE_HOST 通过 config.py 管理"
       ],
-      "risk_tags": ["network", "config", "startup"],
+      "risk_tags": [
+        "network",
+        "config",
+        "startup"
+      ],
       "test_tasks": [
         "正常：SDK 使用有效 env vars 初始化成功，trace 上传到 Langfuse",
         "边界：缺少 LANGFUSE env vars 时不崩溃，graceful 降级（日志 warning）",
         "异常：Langfuse 服务不可达时不影响正常 LLM 调用（超时降级）"
       ],
       "smoke_required": true,
-      "files": ["backend/requirements.txt", "backend/app/config.py", "backend/app/main.py", "backend/app/agent/llm.py", "backend/app/agent/nodes/generate.py", "backend/app/agent/nodes/retrieve.py", "backend/app/agent/nodes/assess.py", "backend/app/agent/nodes/intent.py", "deploy/docker-compose.yml"],
+      "files": [
+        "backend/requirements.txt",
+        "backend/app/config.py",
+        "backend/app/main.py",
+        "backend/app/agent/llm.py",
+        "backend/app/agent/nodes/generate.py",
+        "backend/app/agent/nodes/retrieve.py",
+        "backend/app/agent/nodes/assess.py",
+        "backend/app/agent/nodes/intent.py",
+        "deploy/docker-compose.yml"
+      ],
       "planning_notes": "决策已确认选用 Langfuse（非 LangSmith/Phoenix）。成本监控通过 Langfuse 内置功能覆盖。"
     },
     {
@@ -101,21 +124,24 @@
       "description": "为 golden_dataset.json 中的每条样本添加 reference_answer 字段。用户使用更强模型（如 GPT-4o）基于教材内容生成标准答案，并经人工抽样验证质量。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
         "golden_dataset.json 每条样本新增 reference_answer 字段（非空字符串）",
         "随机抽检 10 条 reference_answer，人工确认内容准确",
         "B05 的 evaluate_rag() 能使用该字段运行 Answer Correctness 评估"
       ],
-      "risk_tags": ["external_data"],
+      "risk_tags": [
+        "external_data"
+      ],
       "test_tasks": [
         "正常：所有 reference_answer 字段非空且为字符串",
         "边界：抽检 10 条内容与教材一致",
         "正常：B05 evaluate_rag() 使用补齐后的数据集成功运行"
       ],
       "smoke_required": true,
-      "files": ["backend/evals/golden_dataset.json"],
+      "files": [
+        "backend/evals/golden_dataset.json"
+      ],
       "planning_notes": "用户手动执行任务。用更强模型生成标准答案，人工抽样验证。完成后 B05 才能运行。",
       "status": "completed",
       "commit": null,
@@ -129,7 +155,6 @@
       "description": "在 evaluate_retrieval() 中新增 Precision@K、Recall@K、NDCG@K 三个指标，基于 golden_dataset 的 relevant_chunk_ids 计算。更新 evaluate.py CLI 输出展示新指标。评估报告支持生成中文 HTML 格式报告。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
       "priority": "P1",
       "acceptance_criteria": [
         "evaluate_retrieval() 返回结果新增 precision_at_5、recall_at_5、ndcg_at_5 字段",
@@ -142,7 +167,10 @@
       "status": "completed",
       "commit": "426ce39",
       "summary": "检索质量指标补充完成：Precision@5/Recall@5/NDCG@K，--html 中文报告，32 测试通过",
-      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
+      "files": [
+        "backend/evals/rag_evaluator.py",
+        "backend/scripts/evaluate.py"
+      ],
       "planning_notes": "基于现有 relevant_chunk_ids 字段精确匹配计算，不需要额外标注数据。评估报告需要支持 --html 参数生成中文 HTML 报告，包含所有评估层级指标的可视化展示。"
     },
     {
@@ -153,7 +181,6 @@
       "description": "基于 golden_dataset 的 citation_accuracy_rule 字段，实现引用准确率检查逻辑。检查系统返回的 citation（书名/章节/页码）是否匹配预期。评估结果写入 HTML 报告。",
       "verification": "L1",
       "depends_on": [],
-      "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
         "evaluate_decisions() 或新函数 evaluate_citations() 实现引用准确率检查",
@@ -170,7 +197,10 @@
         "异常：citation 书名/页码与规则不匹配时标记为不准确",
         "正常：--html 输出包含中文引用准确率表格"
       ],
-      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
+      "files": [
+        "backend/evals/rag_evaluator.py",
+        "backend/scripts/evaluate.py"
+      ],
       "planning_notes": "golden_dataset 已有 citation_accuracy_rule 字段（如 '必修第一册 p50-55'）。需要从 SSE done 事件的 citations 字段提取实际引用进行比对。",
       "status": "completed",
       "commit": "d5ddf9e",
@@ -183,8 +213,9 @@
       "name": "Answer Correctness 评估实现",
       "description": "在 evaluate_rag() 中新增 Answer Correctness 指标（Ragas AnswerCorrectness 或自定义实现），对比模型回答与标准答案的语义+事实接近程度。评估结果写入 HTML 报告。",
       "verification": "L1",
-      "depends_on": ["S01"],
-      "status": "pending",
+      "depends_on": [
+        "S01"
+      ],
       "priority": "P0",
       "acceptance_criteria": [
         "evaluate_rag() 新增 answer_correctness 指标计算",
@@ -194,15 +225,23 @@
         "evaluate.py --html 生成的中文 HTML 报告包含 Answer Correctness 表格",
         "golden_dataset.json 缺少 reference_answer 字段时 fail-fast 并提示用户补齐"
       ],
-      "risk_tags": ["external_data"],
+      "risk_tags": [
+        "external_data"
+      ],
       "test_tasks": [
         "正常：golden_dataset 含 reference_answer 时正确计算 Answer Correctness",
         "异常：golden_dataset 缺少 reference_answer 时 fail-fast 报错并退出",
         "正常：--html 输出包含 Answer Correctness 指标"
       ],
       "smoke_required": true,
-      "files": ["backend/evals/rag_evaluator.py", "backend/scripts/evaluate.py"],
-      "planning_notes": "前置条件：用户需在 golden_dataset.json 中添加 reference_answer 字段。决策已确认用户手动生成标准答案（用更强模型），不是自动生成。如果 Ragas AnswerCorrectness 与 glm-5.1 不兼容（类似 answer_relevancy 的问题），则使用自定义实现。external_data 风险：若用户未添加 reference_answer，B05 无法运行评估，但不阻塞其他任务。"
+      "files": [
+        "backend/evals/rag_evaluator.py",
+        "backend/scripts/evaluate.py"
+      ],
+      "planning_notes": "使用 ground_truth_answer 字段代替 reference_answer。自定义 LLM 打分实现。",
+      "status": "completed",
+      "commit": "8642086",
+      "summary": "Answer Correctness 完成：自定义 LLM 打分，使用 ground_truth_answer，34 测试通过"
     },
     {
       "id": "B06",
@@ -212,7 +251,6 @@
       "description": "新增 POST /api/conversations/{conversation_id}/messages/{message_id}/feedback 接口，存储用户对 assistant 消息的反馈（positive/negative）。新建 feedback 数据库表。",
       "verification": "L2",
       "depends_on": [],
-      "status": "pending",
       "priority": "P1",
       "acceptance_criteria": [
         "POST /api/conversations/{conv_id}/messages/{msg_id}/feedback 接受 {rating: 'positive'|'negative'} 并存储",
@@ -222,7 +260,9 @@
         "同一消息重复提交反馈为更新（upsert）",
         "GET /api/conversations/{id}/messages 返回每条消息的 id 字段"
       ],
-      "risk_tags": ["network"],
+      "risk_tags": [
+        "network"
+      ],
       "test_tasks": [
         "正常：POST positive 反馈存储成功，GET 返回正确",
         "边界：同一消息第二次 POST 不同 rating，更新为最新值",
@@ -233,12 +273,229 @@
         "异常：GET 不存在的 message_id 返回 404"
       ],
       "smoke_required": true,
-      "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
-      "files": ["backend/app/api/routes/feedback.py", "backend/app/api/db.py"],
+      "contract_refs": [
+        "CONTRACT-002",
+        "CONTRACT-005"
+      ],
+      "files": [
+        "backend/app/api/routes/feedback.py",
+        "backend/app/api/db.py"
+      ],
       "planning_notes": "",
       "status": "completed",
       "commit": "169b640",
       "summary": "用户反馈 API 完成：POST/GET feedback，upsert，级联删除，10 测试通过"
+    },
+    {
+      "id": "B07",
+      "phase": 4,
+      "module": "rag",
+      "name": "Child→Parent 回溯后处理",
+      "description": "在 retriever 层（rag/retrievers/）实现 Child→Parent 回溯逻辑：Rerank 后遍历结果，对 child chunk 通过 Chroma 查找对应 parent，用完整父级上下文替代碎片化子级片段。retrieve_node 只调用 retriever 层提供的 promote_children_to_parents() 函数，不直接操作 Chroma。详见 .dev-flow/decisions/2026-05-12--rag-quality-optimization.md",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "rag/retrievers/ 新增 promote_children_to_parents(nodes, vector_store, top_n) 函数，封装 parent 查找和去重逻辑",
+        "retrieve_node 调用 promote_children_to_parents()，不直接访问 Chroma",
+        "命中 child 时，用 parent chunk 的完整内容替换 child 内容，元数据中保留 child_index 用于溯源",
+        "提升后的 parent 必须保留完整 citation 元数据（book/chapter/section/page/chunk_type），确保下游 generate_node 能生成合法引用",
+        "多个 child 命中同一个 parent 时，只保留一次 parent（去重）",
+        "chunk_type=parent 的结果不做处理，直接保留",
+        "parent 查找失败时（parent_id 为空或 Chroma 查不到），fallback 保留原 child",
+        "去重后若结果不足 top_n，从 Rerank 候选池补充",
+        "端到端回归：优化后完整回答仍包含 citations（书名+章节+页码），聊天主路径不退化",
+        "单元测试覆盖：单 child→parent 替换、多 child 同 parent 去重、parent 查找失败 fallback、纯 parent 结果不处理、去重后补充候选"
+      ],
+      "risk_tags": [
+        "core_path"
+      ],
+      "smoke_required": true,
+      "test_tasks": [
+        "正常：child chunk 命中后替换为 parent，内容完整",
+        "正常：3 个 child 命中同一 parent，去重后只返回 1 个 parent",
+        "边界：parent_id 为空时 fallback 保留原 child",
+        "边界：Chroma 中查不到 parent_id 时 fallback 保留原 child",
+        "正常：混合 child+parent 结果中只处理 child 部分",
+        "正常：去重后不足 top_n 时从候选池补充",
+        "回归：完整聊天流程仍返回含 citations 的回答"
+      ],
+      "files": [
+        "backend/app/rag/retrievers/parent_promoter.py",
+        "backend/app/agent/nodes/retrieve.py"
+      ],
+      "planning_notes": "将 parent 查找封装在 rag/retrievers/parent_promoter.py 中，遵循 LlamaIndex 拥有检索职责的架构边界。retrieve.py 只调用该函数，不直接操作 Chroma。",
+      "started_at": "2026-05-12T18:40:00+0800",
+      "completed_at": "2026-05-12T19:10:00+0800",
+      "actual_minutes": 30,
+      "commit": null,
+      "summary": "Child→Parent 回溯完成：parent_promoter.py 封装回溯逻辑，ChromaVectorStore 新增 get_by_ids()，18+15 测试通过",
+      "evidence_file": ".dev-flow/evidence/B07.md"
+    },
+    {
+      "id": "B08",
+      "phase": 4,
+      "module": "evals",
+      "name": "Golden Dataset 页码标注修正",
+      "description": "修正 golden_dataset.json 中 citation_accuracy_rule 字符串的页码部分（如 '必修第一册 p50-55' → '必修第一册 p69-74'），保持字符串格式不变。修正后用修正数据集跑一次 L5 评估，产出新基线。无法修正的条目在报告中标注 skip 并说明原因。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "golden_dataset.json 中 citation_accuracy_rule 字符串的页码范围与教材实际页码一致",
+        "产出 evals/page_correction_report.json：每条记录含 question_id、旧值、新值、偏移量，skip 条目标注原因",
+        "用修正后数据集运行 python3 scripts/evaluate.py --dataset evals/golden_dataset.json --html evals/batch1_eval_report.html，L5 作为新基线写入 batch1_decision.md",
+        "所有修正后的 citation_accuracy_rule 必须可被 evaluator 正常解析，不产生 skip/warning"
+      ],
+      "risk_tags": [
+        "external_data"
+      ],
+      "smoke_required": true,
+      "test_tasks": [
+        "正常：修正后所有 citation_accuracy_rule 页码范围在教材目录范围内",
+        "正常：修正后运行 evaluate.py，Citation Accuracy 指标非零且合理",
+        "边界：随机抽检 10 条修正后的页码与教材 PDF 对应页内容一致",
+        "正常：page_correction_report.json 格式正确，包含所有修正条目和 skip 条目",
+        "异常：修正后 evaluator 不可解析的规则数为 0（无静默跳过）",
+        "异常：个别条目确实无法确认页码时，在报告中标注 skip 而非猜测"
+      ],
+      "files": [
+        "backend/evals/golden_dataset.json",
+        "backend/evals/page_correction_report.json"
+      ],
+      "planning_notes": "需要用户对照教材 PDF 逐条核实页码。当前典型偏差：q001 标注 p50-55 但实际内容在 p69。修正详情记录到 page_correction_report.json。evaluator 的 citation_accuracy_rule 解析逻辑为正则匹配 '书名 p起始-结束'，修正后必须兼容此格式。",
+      "started_at": "2026-05-12T19:40:00+0800",
+      "completed_at": "2026-05-12T20:30:00+0800",
+      "actual_minutes": 50,
+      "commit": null,
+      "summary": "Golden Dataset 页码修正完成：82条修正含58条错误书籍引用、8条超范围页码、8条非高中内容、7条错误章节、1条偏窄范围。PDF offset已确认。",
+      "evidence_file": ".dev-flow/evidence/B08.md"
+    },
+    {
+      "id": "B09",
+      "phase": 4,
+      "module": "rag",
+      "name": "RRF k 参数调优",
+      "description": "将 HybridRetriever 中 RRF 融合的 k 参数从 60 调整到 10-30 区间。当前 k=60 对 top_k=20 的候选池过大，导致语义和关键词得分差异被过度平滑。配置项沿用 Settings 模式，非法值在 import 时 fail-fast（与现有 config 行为一致），非非法值缺失时 fallback 默认值。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "config.py Settings 类新增 RRF_K 字段（int, ge=1, 默认 20），替代 hybrid.py 硬编码 k=60",
+        "hybrid.py 中使用 config.settings.RRF_K 替代硬编码",
+        "单元测试验证 RRF 融合在不同 k 值下的排序差异",
+        "RRF_K 环境变量未设置时使用默认值 20；设置为非法类型（非 int）时 Settings 启动 fail-fast"
+      ],
+      "risk_tags": [
+        "config"
+      ],
+      "smoke_required": true,
+      "test_tasks": [
+        "正常：k=20 时 RRF 融合输出与 k=60 不同但排序合理",
+        "边界：k=1 时极端偏向首位命中",
+        "边界：k=100 时接近原始分数比例",
+        "正常：config.py 中修改 RRF_K 后 hybrid.py 自动生效",
+        "异常：RRF_K 未设置时 fallback 默认值 20，hybrid.py 正常运行",
+        "smoke：完整检索链路（hybrid → reranker → parent_promoter）使用默认 RRF_K=20 返回有效结果"
+      ],
+      "files": [
+        "backend/app/rag/retrievers/hybrid.py",
+        "backend/app/config.py"
+      ],
+      "planning_notes": "RRF 公式：score = Σ 1/(k + rank_i)。k 越小，排名靠前的结果权重越大。配置走 Settings 模式（pydantic BaseSettings），非法值 fail-fast 与现有行为一致，不再要求运行时 warning+fallback。",
+      "started_at": "2026-05-12T19:10:00+0800",
+      "completed_at": "2026-05-12T19:25:00+0800",
+      "actual_minutes": 15,
+      "commit": null,
+      "summary": "RRF k 参数配置化完成：Settings.RRF_K 默认20替代硬编码60，12 新测试+31 config测试+42 hybrid测试通过",
+      "evidence_file": ".dev-flow/evidence/B09.md"
+    },
+    {
+      "id": "B10",
+      "phase": 4,
+      "module": "rag",
+      "name": "Reranker top_n 扩大",
+      "description": "将 DashScope Reranker 的 top_n 从 5 扩大到 8，配合 B07 的 Child→Parent 去重后处理。沿用现有 config.py 的 RERANK_TOP_K 字段名（不引入新名），修改默认值从 5 到 8。",
+      "verification": "L1",
+      "depends_on": [
+        "B07"
+      ],
+      "status": "completed",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "config.py 现有 RERANK_TOP_K 字段默认值从 5 改为 8，不新增字段",
+        "rag/retrievers/reranker.py 使用 config.settings.RERANK_TOP_K，retrieve.py 透传调用",
+        "B07 的 Child→Parent 后处理在 top_n=8 的结果上执行",
+        "RERANK_TOP_K 未设置时 fallback 默认值 8；非法类型时 Settings 启动 fail-fast"
+      ],
+      "risk_tags": [
+        "config"
+      ],
+      "smoke_required": true,
+      "test_tasks": [
+        "正常：top_n=8 时 Reranker 返回 8 个结果（候选池足够时）",
+        "正常：B07 去重后最终返回不超过 8 个 parent",
+        "边界：候选池不足 8 个时返回实际数量",
+        "正常：config.py 修改 RERANK_TOP_K 后自动生效",
+        "异常：RERANK_TOP_K 未设置时 fallback 默认值 8，Reranker 正常运行",
+        "smoke：完整检索链路（hybrid → reranker → parent_promoter）使用 RERANK_TOP_K=8 返回有效结果"
+      ],
+      "files": [
+        "backend/app/rag/retrievers/reranker.py",
+        "backend/app/agent/nodes/retrieve.py",
+        "backend/app/config.py"
+      ],
+      "planning_notes": "沿用现有 RERANK_TOP_K 字段名（config.py:78 已有），不引入 RERANK_TOP_N。只改默认值 5→8，消除双命名风险。",
+      "started_at": "2026-05-12T19:25:00+0800",
+      "completed_at": "2026-05-12T19:40:00+0800",
+      "actual_minutes": 15,
+      "commit": null,
+      "summary": "Reranker top_n 5→8 完成：RERANK_TOP_K 默认值改为 8，reranker/retrieve 透传正确，66 测试通过",
+      "evidence_file": ".dev-flow/evidence/B10.md"
+    },
+    {
+      "id": "B11",
+      "phase": 4,
+      "module": "evals",
+      "name": "第一批优化统一复评",
+      "description": "在 B07/B08/B09/B10 全部完成后，用修正后的 golden_dataset 统一复跑 L1/L2/L5 全量评估。L5 基线使用 B08 修正后的新基线（非旧 11.8%），产出 go/no-go 结论。",
+      "verification": "L1",
+      "depends_on": [
+        "B07",
+        "B08",
+        "B09",
+        "B10"
+      ],
+      "status": "pending",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "运行 python3 scripts/evaluate.py --dataset evals/golden_dataset.json --html evals/batch1_eval_report.html",
+        "评估报告保存为 evals/batch1_eval_report.html",
+        "L1 HitRate@5 对比 B08 新基线（修正后数据集 + 优化前代码的值），记录变化",
+        "L2 Faithfulness 和 Answer Correctness 对比新基线，记录变化",
+        "L5 Citation Accuracy 对比 B08 新基线（非旧 11.8%），记录变化",
+        "产出 evals/batch1_decision.md，包含指标对比表和 go/no-go 结论",
+        "go/no-go 规则：go=L1 HitRate@5 相对新基线改善≥5个百分点 且 L5 相对新基线改善≥5个百分点 且 L2 Faithfulness 不低于新基线 且 Answer Correctness 不低于新基线-5%；no-go=上述任一指标未达标；AC 回退>5%时即使其他指标达标也需人工 hold"
+      ],
+      "risk_tags": [],
+      "smoke_required": false,
+      "test_tasks": [
+        "正常：evaluate.py 运行成功，输出 L1/L2/L5 所有指标",
+        "正常：batch1_eval_report.html 包含完整的中文评估报告",
+        "正常：batch1_decision.md 包含新基线、优化后值、变化幅度和 go/no-go 结论",
+        "go 分支：所有指标达标，结论为 go",
+        "no-go 分支：任一指标未达标，结论为 no-go 并说明原因",
+        "异常：评估指标出现 NaN 或缺失时，batch1_decision.md 标注数据异常并建议排查",
+        "异常：evaluate.py 运行失败时不生成空报告，输出错误信息"
+      ],
+      "files": [
+        "backend/evals/batch1_eval_report.html",
+        "backend/evals/batch1_decision.md"
+      ],
+      "planning_notes": "L5 基线用 B08 修正后的值，不混用旧 11.8%（决策记录已明确旧值因页码标注错误虚低）。Answer Correctness 加入 no-go 约束：回退>5%需人工 hold。"
     },
     {
       "id": "F01",
@@ -247,8 +504,9 @@
       "name": "用户反馈 UI（消息气泡点赞/踩按钮）",
       "description": "在 assistant 消息气泡底部添加点赞/踩按钮，点击后调用反馈 API，展示当前反馈状态。",
       "verification": "F1",
-      "depends_on": ["B06"],
-      "status": "pending",
+      "depends_on": [
+        "B06"
+      ],
       "priority": "P1",
       "acceptance_criteria": [
         "assistant 消息气泡底部显示 👍👎 两个按钮",
@@ -269,8 +527,14 @@
         "异常：POST 失败时显示 toast 提示，按钮状态不变",
         "异常：GET /feedback 请求失败时按钮保持未选中状态（不弹 toast，静默降级）"
       ],
-      "contract_refs": ["CONTRACT-002", "CONTRACT-005"],
-      "files": ["frontend/src/components/Chat/MessageBubble.tsx", "frontend/src/services/api.ts"],
+      "contract_refs": [
+        "CONTRACT-002",
+        "CONTRACT-005"
+      ],
+      "files": [
+        "frontend/src/components/Chat/MessageBubble.tsx",
+        "frontend/src/services/api.ts"
+      ],
       "planning_notes": "",
       "status": "completed",
       "commit": "8597b53",
@@ -278,23 +542,24 @@
     }
   ],
   "summary": {
-    "total": 8,
+    "total": 13,
     "by_status": {
       "pending": 1,
       "in_progress": 0,
-      "completed": 7,
+      "completed": 12,
       "blocked": 0,
       "cancelled": 0
     },
     "by_priority": {
-      "P0": 4,
-      "P1": 4
+      "P0": 7,
+      "P1": 6
     },
     "by_phase": {
       "1": 2,
       "2": 4,
-      "3": 2
+      "3": 2,
+      "4": 5
     }
   },
-  "updated_at": "2026-05-12T00:00:00+0800"
+  "updated_at": "2026-05-12T20:30:00+0800"
 }

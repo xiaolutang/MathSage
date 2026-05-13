@@ -75,11 +75,14 @@ class Settings(BaseSettings):
     # ---- Agent 配置 ----
     MAX_HISTORY_TURNS: int = 10
     RETRIEVAL_TOP_K: int = 20
-    RERANK_TOP_K: int = 5
+    RERANK_TOP_K: int = 8
     CHUNK_SIZE: int = 512
     CHUNK_OVERLAP: int = 50
     MAX_RETRY_COUNT: int = 2
     RETRIEVAL_SCORE_THRESHOLD: float = 0.6
+
+    # ---- RRF 融合参数 ----
+    RRF_K: int = 20
 
     # ---- Langfuse 可观测性配置 ----
     LANGFUSE_PUBLIC_KEY: str = ""
@@ -148,6 +151,13 @@ class Settings(BaseSettings):
     def retry_count_non_negative(cls, v: int) -> int:
         if v < 0:
             raise ValueError("MAX_RETRY_COUNT must be non-negative")
+        return v
+
+    @field_validator("RRF_K")
+    @classmethod
+    def rrf_k_at_least_one(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("RRF_K must be >= 1")
         return v
 
     @field_validator("RETRIEVAL_SCORE_THRESHOLD")

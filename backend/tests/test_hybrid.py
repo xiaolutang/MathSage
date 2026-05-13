@@ -148,8 +148,8 @@ class TestHybridRetrieverInit:
         )
         assert retriever is not None
 
-    def test_default_rrf_k_is_60(self):
-        """默认 RRF 参数 k 应为 60。"""
+    def test_default_rrf_k_from_settings(self):
+        """默认 RRF 参数 k 应从 Settings.RRF_K 读取（默认 20）。"""
         from app.rag.retrievers.hybrid import HybridRetriever
 
         mock_dense = _create_mock_vector_store([])
@@ -159,7 +159,7 @@ class TestHybridRetrieverInit:
             dense_retriever=mock_dense,
             bm25_retriever=mock_bm25,
         )
-        assert retriever.rrf_k == 60
+        assert retriever.rrf_k == 20
 
     def test_custom_rrf_k(self):
         """应支持自定义 RRF 参数 k。"""
@@ -182,7 +182,7 @@ class TestHybridRetrieverInit:
 
 
 class TestRRFFusionFormula:
-    """正常：RRF 融合公式 score = 1/(k + rank)，k=60。"""
+    """正常：RRF 融合公式 score = 1/(k + rank)，k=20。"""
 
     def test_rrf_score_formula(self):
         """RRF 分数计算应符合公式 1/(k + rank)。"""
@@ -202,10 +202,10 @@ class TestRRFFusionFormula:
         )
         results = retriever.retrieve("测试查询", top_k=5)
 
-        # c1 排名第1，RRF score = 1/(60+1) = 1/61
+        # c1 排名第1，RRF score = 1/(20+1) = 1/21
         assert len(results) >= 1
-        # 第一个结果应来自 dense（rank=1），分数约为 1/61
-        expected_score = 1.0 / (60 + 1)
+        # 第一个结果应来自 dense（rank=1），分数约为 1/21
+        expected_score = 1.0 / (20 + 1)
         assert abs(results[0].score - expected_score) < 1e-6
 
     def test_rrf_combined_score(self):
@@ -231,10 +231,10 @@ class TestRRFFusionFormula:
         )
         results = retriever.retrieve("测试查询", top_k=5)
 
-        # c1: dense rank=1 → 1/61, bm25 rank=2 → 1/62
-        # combined score = 1/61 + 1/62
+        # c1: dense rank=1 → 1/21, bm25 rank=2 → 1/22
+        # combined score = 1/21 + 1/22
         c1_result = next(r for r in results if r.chunk_id == "c1")
-        expected_score = 1.0 / (60 + 1) + 1.0 / (60 + 2)
+        expected_score = 1.0 / (20 + 1) + 1.0 / (20 + 2)
         assert abs(c1_result.score - expected_score) < 1e-6
 
     def test_rrf_k_affects_scores(self):
@@ -944,3 +944,200 @@ class TestEmbeddingPassthrough:
         call_args = mock_dense.query.call_args
         assert call_args[1].get("embedding") == mock_embedding or \
                (len(call_args[0]) > 0 and call_args[0][0] == mock_embedding)
+
+
+# ---------------------------------------------------------------------------
+# B09 测试：RRF_K 配置集成
+# ---------------------------------------------------------------------------
+
+
+class TestRRFKConfigIntegration:
+    """验证 RRF_K 配置项与 HybridRetriever 的集成。"""
+
+    def test_rrf_k_20_sorting_differs_from_k60(self):
+        """正常：k=20 时 RRF 融合输出与 k=60 不同但排序合理。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        # 构造 Dense 和 BM25 结果有部分重叠
+        dense_results = [
+            {"id": "c1", "text": "文本1", "metadata": {}, "distance": 0.1},
+            {"id": "c2", "text": "文本2", "metadata": {}, "distance": 0.2},
+            {"id": "c3", "text": "文本3", "metadata": {}, "distance": 0.3},
+        ]
+        bm25_results = [
+            RetrievalResult(chunk_id="c3", text="文本3", score=9.0, metadata={}),
+            RetrievalResult(chunk_id="c1", text="文本1", score=5.0, metadata={}),
+            RetrievalResult(chunk_id="c4", text="文本4", score=3.0, metadata={}),
+        ]
+        mock_dense = _create_mock_vector_store(dense_results)
+        mock_bm25 = _create_mock_bm25_retriever(bm25_results)
+
+        retriever_k20 = HybridRetriever(mock_dense, mock_bm25, rrf_k=20)
+        retriever_k60 = HybridRetriever(mock_dense, mock_bm25, rrf_k=60)
+
+        results_k20 = retriever_k20.retrieve("测试", top_k=5)
+        results_k60 = retriever_k60.retrieve("测试", top_k=5)
+
+        # k=20 的分数应普遍高于 k=60（因为分母更小）
+        scores_k20 = [r.score for r in results_k20]
+        scores_k60 = [r.score for r in results_k60]
+        assert scores_k20[0] > scores_k60[0]
+
+        # 排序合理：按分数降序
+        assert scores_k20 == sorted(scores_k20, reverse=True)
+        assert scores_k60 == sorted(scores_k60, reverse=True)
+
+    def test_rrf_k_1_extreme_first_rank_bias(self):
+        """边界：k=1 时极端偏向首位命中。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        dense_results = [
+            {"id": "c1", "text": "首位", "metadata": {}, "distance": 0.1},
+            {"id": "c2", "text": "第二位", "metadata": {}, "distance": 0.2},
+            {"id": "c3", "text": "第三位", "metadata": {}, "distance": 0.3},
+        ]
+        mock_dense = _create_mock_vector_store(dense_results)
+        mock_bm25 = _create_mock_bm25_retriever([])
+
+        retriever = HybridRetriever(mock_dense, mock_bm25, rrf_k=1)
+        results = retriever.retrieve("测试", top_k=3)
+
+        # rank=1 → 1/(1+1) = 0.5, rank=2 → 1/3 ≈ 0.333, rank=3 → 1/4 = 0.25
+        assert results[0].score == pytest.approx(0.5)
+        # 首位分数应远高于末位
+        assert results[0].score > results[-1].score * 1.5
+
+    def test_rrf_k_100_close_to_raw_proportion(self):
+        """边界：k=100 时接近原始分数比例（排名差异被平滑）。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        dense_results = [
+            {"id": "c1", "text": "首位", "metadata": {}, "distance": 0.1},
+            {"id": "c2", "text": "第二位", "metadata": {}, "distance": 0.2},
+            {"id": "c3", "text": "第三位", "metadata": {}, "distance": 0.3},
+        ]
+        mock_dense = _create_mock_vector_store(dense_results)
+        mock_bm25 = _create_mock_bm25_retriever([])
+
+        retriever = HybridRetriever(mock_dense, mock_bm25, rrf_k=100)
+        results = retriever.retrieve("测试", top_k=3)
+
+        # rank=1 → 1/101 ≈ 0.0099, rank=2 → 1/102 ≈ 0.0098, rank=3 → 1/103 ≈ 0.0097
+        # 分数差异应非常小
+        score_diff = results[0].score - results[-1].score
+        assert score_diff < 0.001  # 分数差距极小
+
+    def test_config_rrf_k_propagates_to_hybrid(self):
+        """正常：config.py 中 RRF_K 修改后 hybrid.py 自动生效。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        mock_dense = _create_mock_vector_store([])
+        mock_bm25 = _create_mock_bm25_retriever([])
+
+        # 不传 rrf_k 参数时，应使用 settings.RRF_K
+        retriever = HybridRetriever(mock_dense, mock_bm25)
+        from app.config import settings
+
+        assert retriever.rrf_k == settings.RRF_K
+
+    def test_rrf_k_fallback_default_when_env_not_set(self):
+        """异常：RRF_K 未设置时 fallback 默认值 20，hybrid.py 正常运行。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        mock_dense = _create_mock_vector_store([])
+        mock_bm25 = _create_mock_bm25_retriever([])
+
+        retriever = HybridRetriever(mock_dense, mock_bm25)
+        # settings.RRF_K 应为默认值 20
+        assert retriever.rrf_k == 20
+
+    def test_smoke_full_retrieval_with_default_rrf_k(self):
+        """smoke：完整检索链路使用默认 RRF_K=20 返回有效结果。"""
+        from app.rag.retrievers.hybrid import HybridRetriever
+
+        dense_results = [
+            {"id": "math-001", "text": "导数的几何意义", "metadata": {"chapter": 3}, "distance": 0.05},
+            {"id": "math-004", "text": "导数的定义", "metadata": {"chapter": 3}, "distance": 0.15},
+        ]
+        bm25_results = [
+            RetrievalResult(chunk_id="math-001", text="导数的几何意义", score=8.0, metadata={"chapter": 3}),
+            RetrievalResult(chunk_id="math-007", text="导数运算法则", score=5.0, metadata={"chapter": 3}),
+        ]
+        mock_dense = _create_mock_vector_store(dense_results)
+        mock_bm25 = _create_mock_bm25_retriever(bm25_results)
+
+        # 使用默认 RRF_K（不传 rrf_k 参数）
+        retriever = HybridRetriever(mock_dense, mock_bm25)
+        results = retriever.retrieve("导数几何意义", top_k=5)
+
+        assert len(results) > 0
+        # math-001 同时出现在两个检索器中，应为 top-1
+        assert results[0].chunk_id == "math-001"
+        assert results[0].source == "hybrid"
+        # 分数应为 1/(20+1) + 1/(20+1) = 2/21
+        expected = 1.0 / 21 + 1.0 / 21
+        assert abs(results[0].score - expected) < 1e-6
+
+
+class TestRRFKFailFast:
+    """验证 RRF_K 配置的 fail-fast 行为。"""
+
+    def test_settings_rejects_rrf_k_zero(self):
+        """异常：RRF_K=0 时 Settings 启动 fail-fast。"""
+        from pydantic import ValidationError
+
+        from app.config import Settings
+
+        with pytest.raises(ValidationError, match="RRF_K"):
+            Settings(
+                NEWAPI_API_KEY="test",
+                DASHSCOPE_API_KEY="test",
+                RRF_K=0,
+            )
+
+    def test_settings_rejects_rrf_k_negative(self):
+        """异常：RRF_K 为负数时 Settings 启动 fail-fast。"""
+        from pydantic import ValidationError
+
+        from app.config import Settings
+
+        with pytest.raises(ValidationError, match="RRF_K"):
+            Settings(
+                NEWAPI_API_KEY="test",
+                DASHSCOPE_API_KEY="test",
+                RRF_K=-1,
+            )
+
+    def test_settings_rejects_rrf_k_non_int(self):
+        """异常：RRF_K 设置为非 int 类型时 Settings 启动 fail-fast。"""
+        from pydantic import ValidationError
+
+        from app.config import Settings
+
+        with pytest.raises(ValidationError):
+            Settings(
+                NEWAPI_API_KEY="test",
+                DASHSCOPE_API_KEY="test",
+                RRF_K="not_a_number",
+            )
+
+    def test_settings_accepts_rrf_k_1(self):
+        """边界：RRF_K=1 是最小合法值，应正常通过。"""
+        from app.config import Settings
+
+        s = Settings(
+            NEWAPI_API_KEY="test",
+            DASHSCOPE_API_KEY="test",
+            RRF_K=1,
+        )
+        assert s.RRF_K == 1
+
+    def test_settings_rrf_k_default_is_20(self):
+        """正常：不传 RRF_K 时默认值为 20。"""
+        from app.config import Settings
+
+        s = Settings(
+            NEWAPI_API_KEY="test",
+            DASHSCOPE_API_KEY="test",
+        )
+        assert s.RRF_K == 20

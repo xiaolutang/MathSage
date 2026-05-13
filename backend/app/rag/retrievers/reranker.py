@@ -64,7 +64,7 @@ class DashScopeReranker:
 
     接收 HybridRetriever 输出的 HybridResult 列表，
     调用 DashScope TextReRank API 进行语义重排序，
-    返回 top-N 个高质量结果。
+    返回 top-N 个高质量结果（默认 top_n=8，由 config.RERANK_TOP_K 配置）。
 
     Fallback 策略：
       当 API 调用失败（超时、网络错误、非 200 响应等）时，
@@ -100,7 +100,7 @@ class DashScopeReranker:
         self,
         query: str,
         documents: List[HybridResult],
-        top_n: int = 5,
+        top_n: int = 8,
     ) -> List[RerankResult]:
         """
         对检索结果进行 Reranker 重排。
@@ -114,7 +114,7 @@ class DashScopeReranker:
         Args:
             query: 用户查询文本。
             documents: HybridRetriever 输出的结果列表。
-            top_n: 返回的最大结果数，默认 5。
+            top_n: 返回的最大结果数，默认 8。
 
         Returns:
             重排后的结果列表，按相关度降序排列。

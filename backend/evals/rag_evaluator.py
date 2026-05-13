@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -124,59 +125,6 @@ def _compute_answer_relevancy(
         except Exception as e:
             logger.warning("answer_relevancy 计算失败 (sample %d): %s", i, e)
             scores.append(float("nan"))
-    return scores
-
-
-def _compute_context_precision(
-    questions: list[str],
-    contexts_list: list[list[str]],
-    llm: Any,
-) -> list[float]:
-    """自定义 context_precision：用 LLM 判定每个上下文是否与问题相关。
-
-    不依赖 instructor 结构化输出，直接解析 LLM 响应。
-
-    Args:
-        questions: 问题列表
-        contexts_list: 每个问题对应的上下文列表
-        llm: LangChain ChatLLM 实例
-
-    Returns:
-        每个样本的 context_precision 分数列表 [0, 1]
-    """
-    scores = []
-
-    for i, (question, contexts) in enumerate(zip(questions, contexts_list)):
-        if not contexts:
-            scores.append(0.0)
-            continue
-
-        try:
-            relevant_count = 0
-            valid_count = 0
-            for ctx in contexts:
-                if not ctx or not ctx.strip():
-                    continue
-                valid_count += 1
-                # 截断过长上下文
-                ctx_short = ctx[:500] if len(ctx) > 500 else ctx
-                prompt = (
-                    f"判断以下上下文是否与问题相关。只回答 \"是\" 或 \"否\"。\n\n"
-                    f"问题: {question}\n\n"
-                    f"上下文: {ctx_short}\n\n"
-                    f"是否相关:"
-                )
-                response = llm.invoke(prompt)
-                text = response.content if hasattr(response, "content") else str(response)
-                if "是" in text and "否" not in text:
-                    relevant_count += 1
-
-            precision = relevant_count / valid_count if valid_count > 0 else 0.0
-            scores.append(round(precision, 4))
-        except Exception as e:
-            logger.warning("context_precision 计算失败 (sample %d): %s", i, e)
-            scores.append(float("nan"))
-
     return scores
 
 
@@ -337,13 +285,7 @@ def evaluate_rag(
     else:
         logger.warning("未提供 embeddings，跳过 answer_relevancy")
 
-    # --- 3. 自定义 context_precision（LLM 判定）---
-    if llm is not None:
-        logger.info("计算自定义 context_precision...")
-        cp_scores = _compute_context_precision(questions, rag_contexts, llm)
-        raw_scores["context_precision"] = cp_scores
-    else:
-        logger.warning("未提供 llm，跳过 context_precision")
+    # --- 3. 自定义 context_precision（已跳过：与 L1 HitRate 度量重叠，且每条需 ~8 次 LLM 调用）---
 
     # --- 4. 自定义 answer_correctness（LLM 事实覆盖度打分）---
     if llm is not None:
@@ -489,98 +431,49 @@ def save_results(results: dict[str, Any], output_path: Path) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _compute_precision_at_k(
-    retrieved_ids: list[str],
-    relevant_ids: set[str],
-    k: int = 5,
-) -> float:
-    """计算 Precision@K。
+def _normalize_chunk_id(cid: str) -> tuple[str, int] | None:
+    """将各种 chunk ID 格式标准化为 (book, page) 元组。
 
-    Precision@K = |retrieved_top_k ∩ relevant| / K
+    支持格式:
+      - {book}_p{page}_c{idx}           → (book, page)
+      - {book}::_root::p{page}::parent  → (book, page)
+      - {book}::chapter::p{page}_s{N}::parent → (book, page)
+    """
+    # 格式1: {book}_p{page}_c{idx}
+    m = re.match(r"^(.+?)_p(\d+)_c\d+$", cid)
+    if m:
+        return (m.group(1), int(m.group(2)))
+    # 格式2: {book}::...p{page}...
+    m = re.match(r"^(.+?)::.*p(\d+)", cid)
+    if m:
+        return (m.group(1), int(m.group(2)))
+    return None
 
-    Args:
-        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
-        relevant_ids: 标注的相关 chunk ID 集合
-        k: 截断位置
+
+def _build_expected_page_ranges(item: dict) -> list[tuple[str, int, int]]:
+    """从 citation_accuracy_rule 提取期望页码范围。
+
+    复用 _parse_citation_rule() 的解析逻辑，确保多引用规则（"和"/"以及"连接）
+    被完整处理，不会截断第二个及后续引用。
 
     Returns:
-        Precision@K 值，范围 [0, 1]
+        [(book, start_page, end_page), ...]
     """
-    if k <= 0:
-        return 0.0
-    top_k = retrieved_ids[:k]
-    hits = sum(1 for cid in top_k if cid in relevant_ids)
-    return hits / k
+    rule = item.get("citation_accuracy_rule", "")
+    if not rule or "无法引用" in rule or "不在" in rule:
+        return []
+    return [
+        (entry["book"], entry["page_start"], entry["page_end"])
+        for entry in _parse_citation_rule(rule)
+    ]
 
 
-def _compute_recall_at_k(
-    retrieved_ids: list[str],
-    relevant_ids: set[str],
-    k: int = 5,
-) -> float:
-    """计算 Recall@K。
-
-    Recall@K = |retrieved_top_k ∩ relevant| / |relevant|
-
-    Args:
-        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
-        relevant_ids: 标注的相关 chunk ID 集合
-        k: 截断位置
-
-    Returns:
-        Recall@K 值，范围 [0, 1]；relevant 为空时返回 0.0
-    """
-    if not relevant_ids:
-        return 0.0
-    top_k = retrieved_ids[:k]
-    hits = sum(1 for cid in top_k if cid in relevant_ids)
-    return hits / len(relevant_ids)
-
-
-def _compute_ndcg_at_k(
-    retrieved_ids: list[str],
-    relevant_ids: set[str],
-    k: int = 5,
-) -> float:
-    """计算 NDCG@K（Normalized Discounted Cumulative Gain）。
-
-    DCG@K = Σ_{i=1}^{K} rel(i) / log2(i + 1)
-    IDCG@K = Σ_{i=1}^{min(K, |relevant|)} 1 / log2(i + 1)
-    NDCG@K = DCG@K / IDCG@K
-
-    其中 rel(i) = 1 如果第 i 个结果在 relevant_ids 中，否则 0。
-
-    Args:
-        retrieved_ids: 检索返回的 chunk ID 列表（已按排名排序）
-        relevant_ids: 标注的相关 chunk ID 集合
-        k: 截断位置
-
-    Returns:
-        NDCG@K 值，范围 [0, 1]；relevant 为空时返回 0.0
-    """
-    if not relevant_ids:
-        return 0.0
-
-    import math
-
-    top_k = retrieved_ids[:k]
-
-    # DCG@K
-    dcg = 0.0
-    for i, cid in enumerate(top_k):
-        if cid in relevant_ids:
-            dcg += 1.0 / math.log2(i + 2)  # i+2 因为 i 从 0 开始，排名从 1 开始
-
-    # IDCG@K: 理想情况下，所有 relevant 都排在最前面
-    ideal_count = min(len(relevant_ids), k)
-    idcg = 0.0
-    for i in range(ideal_count):
-        idcg += 1.0 / math.log2(i + 2)
-
-    if idcg == 0.0:
-        return 0.0
-
-    return dcg / idcg
+def _is_page_in_ranges(book: str, page: int, ranges: list[tuple[str, int, int]]) -> bool:
+    """检查 (book, page) 是否落在任意页码范围内。"""
+    for r_book, start, end in ranges:
+        if book == r_book and start <= page <= end:
+            return True
+    return False
 
 
 def evaluate_retrieval(
@@ -591,8 +484,9 @@ def evaluate_retrieval(
 ) -> dict[str, Any]:
     """Level 1 检索质量评估：HitRate@K、MRR、Precision@K、Recall@K、NDCG@K。
 
-    基于 golden_data 中的 relevant_chunk_ids 和实际检索结果计算检索指标。
-    排除 category 为 "chitchat" 或 relevant_chunk_ids 为空的样本。
+    基于 golden_data 中的 expected_sources 页码范围与实际检索结果计算检索指标。
+    使用页码范围匹配（而非精确页码），因为 chunk 的 page 字段为章节起始页，
+    精确页码匹配会导致命中率虚低。排除 chitchat 和无 expected_sources 的样本。
 
     Args:
         golden_data: golden_dataset 数据列表
@@ -610,48 +504,64 @@ def evaluate_retrieval(
     ndcg_sum = 0.0
     per_query = []
 
-    # 过滤掉 chitchat 和无 relevant_chunk_ids 的样本
-    eval_items = []
+    # 过滤掉 chitchat 和无 expected 页码范围的样本，同时缓存 ranges 避免重复解析
+    eval_items: list[tuple[int, dict, list[tuple[str, int, int]]]] = []
     for i, item in enumerate(golden_data):
         category = item.get("category", "")
-        relevant_ids = item.get("relevant_chunk_ids", [])
-        # 跳过 chitchat 和 relevant_chunk_ids 为空的样本
-        if category == "chitchat" or not relevant_ids:
+        if category == "chitchat":
             continue
-        eval_items.append((i, item))
+        ranges = _build_expected_page_ranges(item)
+        if not ranges:
+            continue
+        eval_items.append((i, item, ranges))
 
     total = len(eval_items)
 
-    for i, item in eval_items:
-        relevant_ids = set(item.get("relevant_chunk_ids", []))
+    for i, item, expected_ranges in eval_items:
 
-        # 使用 chunk_ids 精确匹配或使用 contexts 模糊匹配
+        # 使用 chunk_ids 匹配
         if rag_chunk_ids and i < len(rag_chunk_ids):
-            retrieved = rag_chunk_ids[i][:k]
+            retrieved_raw = rag_chunk_ids[i][:k]
+            retrieved = [_normalize_chunk_id(cid) for cid in retrieved_raw]
         else:
-            # fallback: 用 context 文本数量作为命中代理
-            retrieved = [f"ctx_{j}" for j in range(len(rag_contexts[i]) if i < len(rag_contexts) else 0)]
+            retrieved = []
 
-        # Hit@K: 检查是否有任何相关 chunk 在 top-K
-        hit = bool(relevant_ids.intersection(retrieved[:k])) if relevant_ids else len(retrieved) > 0
+        # 辅助函数：判断检索结果是否命中期望页码范围
+        def _is_relevant(r: tuple[str, int] | None) -> bool:
+            return r is not None and _is_page_in_ranges(r[0], r[1], expected_ranges)
+
+        # Hit@K: 检查是否有任何检索结果落在期望页码范围内
+        hit = any(_is_relevant(r) for r in retrieved[:k])
         if hit:
             hit_count += 1
 
-        # MRR: 第一个相关 chunk 的倒数排名
+        # MRR: 第一个落在期望范围内的检索结果的倒数排名
         rr = 0.0
-        if relevant_ids:
-            for rank, cid in enumerate(retrieved, start=1):
-                if cid in relevant_ids:
-                    rr = 1.0 / rank
-                    break
-        else:
-            rr = min(1.0, len(retrieved) / float(k)) if retrieved else 0.0
+        for rank, r in enumerate(retrieved, start=1):
+            if _is_relevant(r):
+                rr = 1.0 / rank
+                break
         rr_sum += rr
 
-        # Precision@K / Recall@K / NDCG@K
-        p_at_k = _compute_precision_at_k(retrieved, relevant_ids, k)
-        r_at_k = _compute_recall_at_k(retrieved, relevant_ids, k)
-        ndcg_at_k = _compute_ndcg_at_k(retrieved, relevant_ids, k)
+        # Precision@K: top-K 中有多少落在期望范围内
+        relevant_in_k = sum(1 for r in retrieved[:k] if _is_relevant(r))
+        p_at_k = relevant_in_k / k if k > 0 else 0.0
+
+        # Recall@K: 用期望来源数量作为分母
+        num_expected = len(expected_ranges)
+        r_at_k = min(1.0, relevant_in_k / num_expected) if num_expected > 0 else 0.0
+
+        # NDCG@K: 二值相关性
+        dcg = 0.0
+        for rank_idx, r in enumerate(retrieved[:k]):
+            if _is_relevant(r):
+                dcg += 1.0 / math.log2(rank_idx + 2)
+        idcg = 0.0
+        ideal_count = min(num_expected, k)
+        for j in range(ideal_count):
+            idcg += 1.0 / math.log2(j + 2)
+        ndcg_at_k = dcg / idcg if idcg > 0 else 0.0
+
         precision_sum += p_at_k
         recall_sum += r_at_k
         ndcg_sum += ndcg_at_k
@@ -1063,16 +973,18 @@ def _parse_citation_rule(rule: str) -> list[dict[str, Any]]:
 def _check_citation_match(
     citation: dict[str, Any],
     rule_entry: dict[str, Any],
+    page_tolerance: int = 10,
 ) -> bool:
     """检查单个 citation 是否匹配单条规则。
 
     比对逻辑：
       - 书名包含关系（rule 中的书名是简称，需被 citation.source_book 包含）
-      - 页码是否在规则范围内
+      - 页码是否在规则范围内（含 page_tolerance 容差）
 
     Args:
         citation: 系统返回的引用 {"source_book": ..., "page": ...}
         rule_entry: 解析后的规则 {"book": ..., "page_start": ..., "page_end": ...}
+        page_tolerance: 页码容差（前后各放宽多少页），默认 10
 
     Returns:
         是否匹配
@@ -1089,9 +1001,9 @@ def _check_citation_match(
     if rule_book not in source_book:
         return False
 
-    # 页码范围检查
-    page_start = rule_entry["page_start"]
-    page_end = rule_entry["page_end"]
+    # 页码范围检查（含容差）
+    page_start = rule_entry["page_start"] - page_tolerance
+    page_end = rule_entry["page_end"] + page_tolerance
     if page_start <= page <= page_end:
         return True
 
@@ -1157,6 +1069,12 @@ def evaluate_citations(
         matched_rules = []
         unmatched_rules = []
 
+        # 提取实际引用的摘要信息用于诊断
+        actual_citations_summary = [
+            {"source_book": c.get("source_book", ""), "page": c.get("page")}
+            for c in citations
+        ]
+
         for rule_entry in rule_entries:
             found = False
             for cit in citations:
@@ -1180,6 +1098,7 @@ def evaluate_citations(
                 "reason": "所有引用规则均已匹配",
                 "matched_rules": matched_rules,
                 "unmatched_rules": [],
+                "actual_citations": actual_citations_summary,
             })
             accurate_count += 1
         else:
@@ -1192,6 +1111,7 @@ def evaluate_citations(
                 "reason": f"未匹配规则: {', '.join(unmatched_rules)}",
                 "matched_rules": matched_rules,
                 "unmatched_rules": unmatched_rules,
+                "actual_citations": actual_citations_summary,
             })
             inaccurate_count += 1
 

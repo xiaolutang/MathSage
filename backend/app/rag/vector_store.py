@@ -208,6 +208,42 @@ class ChromaVectorStore:
 
         return results
 
+    def get_by_ids(self, ids: List[str]) -> List[Dict[str, Any]]:
+        """
+        按 ID 列表获取文档（不含 embedding）。
+
+        供 parent_promoter 等模块通过 ID 查找文档内容使用。
+        对于不存在的 ID，不包含在返回结果中。
+
+        Args:
+            ids: 文档 ID 列表。
+
+        Returns:
+            文档列表，每个元素含 id、text、metadata。
+        """
+        if not ids:
+            return []
+
+        if self.count() == 0:
+            return []
+
+        raw = self._collection.get(
+            ids=ids,
+            include=["documents", "metadatas"],
+        )
+        raw_ids = raw.get("ids", [])
+        documents = raw.get("documents", [])
+        metadatas = raw.get("metadatas", [])
+
+        results: List[Dict[str, Any]] = []
+        for i, doc_id in enumerate(raw_ids):
+            results.append({
+                "id": doc_id,
+                "text": documents[i] if i < len(documents) else "",
+                "metadata": metadatas[i] if i < len(metadatas) else {},
+            })
+        return results
+
     def delete(self, ids: List[str]) -> None:
         """
         按 ID 删除文档。

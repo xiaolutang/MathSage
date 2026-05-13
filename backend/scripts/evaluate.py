@@ -19,6 +19,7 @@ import argparse
 import json
 import logging
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -71,7 +72,7 @@ def get_rag_responses(
     contexts = []
     all_citations = []
 
-    for question in questions:
+    for idx, question in enumerate(questions):
         try:
             answer_parts: list[str] = []
             retrieved_contexts: list[str] = []
@@ -128,6 +129,10 @@ def get_rag_responses(
             answers.append("")
             contexts.append([])
             all_citations.append([])
+
+        # 简短间隔避免连续请求压力（1 秒）
+        if idx < len(questions) - 1:
+            time.sleep(1)
 
     return answers, contexts, all_citations
 
@@ -234,8 +239,19 @@ def main() -> int:
         embeddings=ragas_embeddings,
     )
 
-    # Level 1: 检索质量
-    retrieval_results = evaluate_retrieval(golden_data, rag_contexts)
+    # Level 1: 检索质量 — 从 citations 构造 chunk IDs 用于匹配
+    rag_chunk_ids = []
+    for sample_citations in rag_citations:
+        chunk_ids = []
+        for cit in sample_citations:
+            book = cit.get("source_book", "")
+            page = cit.get("page")
+            chunk_type = cit.get("chunk_type", "parent")
+            if book and page is not None:
+                chunk_id = f"{book}::_root::p{page}::{chunk_type}"
+                chunk_ids.append(chunk_id)
+        rag_chunk_ids.append(chunk_ids)
+    retrieval_results = evaluate_retrieval(golden_data, rag_contexts, rag_chunk_ids=rag_chunk_ids)
     results["level_1_retrieval"] = retrieval_results
 
     # Level 1: 意图分类

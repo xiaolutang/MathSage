@@ -1,14 +1,14 @@
 """
 混合检索 + RRF 融合模块。
 
-实现 Dense（Chroma cosine）+ BM25 混合检索，通过 Reciprocal Rank Fusion (RRF, k=60)
+实现 Dense（Chroma cosine）+ BM25 混合检索，通过 Reciprocal Rank Fusion (RRF)
 融合排序。
 
 核心功能：
   - HybridRetriever 组合 Dense 和 BM25 两个检索器
   - Dense 检索使用 ChromaVectorStore.query()
   - BM25 检索使用 BM25Retriever.retrieve()
-  - RRF 融合公式：score = 1/(k + rank)，k=60
+  - RRF 融合公式：score = 1/(k + rank)，k 通过 Settings.RRF_K 配置（默认20）
   - 返回 top_k 结果（默认20）
   - 每个结果包含 chunk_id, text, score, metadata, source(dense/bm25/hybrid)
 
@@ -67,23 +67,26 @@ class HybridRetriever:
 
     RRF 融合公式：
         score(chunk) = Σ 1/(k + rank_i)
-        其中 rank_i 是 chunk 在第 i 个检索器中的排名（从 1 开始），k=60。
+        其中 rank_i 是 chunk 在第 i 个检索器中的排名（从 1 开始），
+        k 默认从 Settings.RRF_K 读取（默认 20）。
 
     Args:
         dense_retriever: ChromaVectorStore 实例，提供 query() 方法。
         bm25_retriever: BM25Retriever 实例，提供 retrieve() 方法。
-        rrf_k: RRF 参数 k，默认 60。
+        rrf_k: RRF 参数 k，默认 None 时从 Settings.RRF_K 读取。
     """
 
     def __init__(
         self,
         dense_retriever: Any,
         bm25_retriever: Any,
-        rrf_k: int = 60,
+        rrf_k: Optional[int] = None,
     ):
+        from app.config import settings
+
         self._dense_retriever = dense_retriever
         self._bm25_retriever = bm25_retriever
-        self._rrf_k = rrf_k
+        self._rrf_k = rrf_k if rrf_k is not None else settings.RRF_K
 
     @property
     def rrf_k(self) -> int:
