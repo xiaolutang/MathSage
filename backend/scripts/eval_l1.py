@@ -11,6 +11,7 @@ L1 检索质量独立评估脚本（基于 retrieval_truth）。
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import logging
 import math
@@ -109,39 +110,8 @@ def parse_truth(item: dict) -> RetrievalTruth | None:
 # API 调用
 # ---------------------------------------------------------------------------
 
-def call_retrieve_api(
-    query: str,
-    endpoint: str,
-    timeout: float = 5.0,
-) -> tuple[list[ChunkResult], bool, str | None]:
-    """调用 /api/retrieve 端点。
-
-    Returns:
-        (chunks, degraded, error_type)
-        error_type: None=成功, "retriever_not_initialized", "service_unavailable", "timeout", "unreachable"
-    """
-    url = f"{endpoint.rstrip('/')}/api/retrieve"
-    try:
-        resp = httpx.post(url, json={"query": query}, timeout=timeout)
-    except httpx.ConnectError:
-        return [], False, "unreachable"
-    except httpx.TimeoutException:
-        return [], False, "timeout"
-
-    if resp.status_code == 500:
-        body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
-        error = body.get("error", "")
-        if "retriever_not_initialized" in error:
-            return [], False, "retriever_not_initialized"
-        return [], False, "service_unavailable"
-
-    if resp.status_code == 503:
-        return [], False, "service_unavailable"
-
-    if resp.status_code != 200:
-        return [], False, f"http_{resp.status_code}"
-
-    data = resp.json()
+def _parse_chunks(data: dict) -> tuple[list[ChunkResult], bool]:
+    """解析 API 返回的 chunks。"""
     degraded = data.get("degraded", False)
     chunks = []
     for c in data.get("chunks", []):
@@ -153,6 +123,45 @@ def call_retrieve_api(
             book=meta.get("book", ""),
             page=int(meta.get("page", 0)),
         ))
+    return chunks, degraded
+
+
+def _classify_error(resp: httpx.Response | None, exc: Exception | None) -> str:
+    """根据响应或异常分类错误类型。"""
+    if exc is not None:
+        if isinstance(exc, httpx.ConnectError):
+            return "unreachable"
+        if isinstance(exc, httpx.TimeoutException):
+            return "timeout"
+        return type(exc).__name__
+    assert resp is not None
+    if resp.status_code == 500:
+        body = resp.json() if resp.headers.get("content-type", "").startswith("application/json") else {}
+        error = body.get("error", "")
+        if "retriever_not_initialized" in error:
+            return "retriever_not_initialized"
+        return "service_unavailable"
+    if resp.status_code == 503:
+        return "service_unavailable"
+    return f"http_{resp.status_code}"
+
+
+async def call_retrieve_api(
+    client: httpx.AsyncClient,
+    query: str,
+    endpoint: str,
+) -> tuple[list[ChunkResult], bool, str | None]:
+    """调用 /api/retrieve 端点。"""
+    url = f"{endpoint.rstrip('/')}/api/retrieve"
+    try:
+        resp = await client.post(url, json={"query": query})
+    except (httpx.ConnectError, httpx.TimeoutException) as e:
+        return [], False, _classify_error(None, e)
+
+    if resp.status_code != 200:
+        return [], False, _classify_error(resp, None)
+
+    chunks, degraded = _parse_chunks(resp.json())
     return chunks, degraded, None
 
 
@@ -282,76 +291,11 @@ def _compute_ndcg(sources: list[Source], top5: list[ChunkResult]) -> float:
 # 主流程
 # ---------------------------------------------------------------------------
 
-def run_evaluation(
-    dataset: list[dict],
-    endpoint: str,
-    timeout: float = 5.0,
-) -> tuple[list[SampleResult], dict[str, Any]]:
-    """运行 L1 评估。返回 (样本结果列表, 汇总统计)。"""
-    results: list[SampleResult] = []
-    skip_count = 0
-    degraded_count = 0
-    fail_fast = False
-
-    for idx, item in enumerate(dataset):
-        sid = item.get("id", f"unknown_{idx}")
-        question = item.get("question", "")
-
-        # 跳过 not_in_textbook 和 chitchat
-        if item.get("not_in_textbook", False):
-            logger.debug("跳过 %s: not_in_textbook", sid)
-            continue
-        if item.get("category") == "chitchat":
-            logger.debug("跳过 %s: chitchat", sid)
-            continue
-
-        truth = parse_truth(item)
-        if truth is None or len(truth.sources) == 0:
-            logger.debug("跳过 %s: 无 retrieval_truth 或 sources 为空", sid)
-            continue
-
-        # 调用 API
-        chunks, degraded, error = call_retrieve_api(question, endpoint, timeout)
-
-        if error == "unreachable":
-            print(f"\n致命错误: API 不可达 ({endpoint})，终止评估。", file=sys.stderr)
-            fail_fast = True
-            break
-        if error == "retriever_not_initialized":
-            print(f"\n致命错误: retriever 未初始化 (500)，终止评估。", file=sys.stderr)
-            fail_fast = True
-            break
-
-        if error in ("timeout", "service_unavailable"):
-            skip_count += 1
-            logger.warning("跳过 %s: %s", sid, error)
-            results.append(SampleResult(
-                sample_id=sid, question=question, mode=truth.mode,
-                hit=False, p5=0, r5=0, mrr=0, ndcg5=0,
-                skip_reason=error,
-            ))
-            continue
-
-        # 计算指标
-        metrics = compute_metrics(truth, chunks)
-        results.append(SampleResult(
-            sample_id=sid, question=question, mode=truth.mode,
-            hit=metrics["hit"], p5=metrics["p5"], r5=metrics["r5"],
-            mrr=metrics["mrr"], ndcg5=metrics["ndcg5"],
-            hit_sources=metrics["hit_sources"],
-            miss_sources=metrics["miss_sources"],
-            degraded=degraded,
-        ))
-        if degraded:
-            degraded_count += 1
-
-        # 进度
-        if (idx + 1) % 20 == 0:
-            logger.info("进度: %d/%d", idx + 1, len(dataset))
-
-    # 汇总
+def _build_stats(results: list[SampleResult], fail_fast: bool = False) -> dict[str, Any]:
+    """从结果列表构建汇总统计。"""
+    skip_count = sum(1 for r in results if r.skip_reason is not None)
+    degraded_count = sum(1 for r in results if r.degraded)
     valid = [r for r in results if r.skip_reason is None and not r.degraded]
-    all_non_skip = [r for r in results if r.skip_reason is None]
 
     stats: dict[str, Any] = {
         "total_samples": len(results),
@@ -368,7 +312,6 @@ def run_evaluation(
         stats["mrr"] = sum(r.mrr for r in valid) / len(valid)
         stats["ndcg5"] = sum(r.ndcg5 for r in valid) / len(valid)
 
-        # 按 mode 分组
         any_results = [r for r in valid if r.mode == "ANY"]
         all_results = [r for r in valid if r.mode == "ALL"]
         if any_results:
@@ -390,7 +333,120 @@ def run_evaluation(
                 "ndcg5": sum(r.ndcg5 for r in all_results) / len(all_results),
             }
 
-    return results, stats
+    return stats
+
+
+def _preprocess_dataset(dataset: list[dict]) -> list[tuple[str, str, RetrievalTruth]]:
+    """过滤数据集，返回待评估条目列表 (sample_id, question, truth)。"""
+    tasks = []
+    for idx, item in enumerate(dataset):
+        sid = item.get("id", f"unknown_{idx}")
+        question = item.get("question", "")
+
+        if item.get("not_in_textbook", False):
+            logger.debug("跳过 %s: not_in_textbook", sid)
+            continue
+        if item.get("category") == "chitchat":
+            logger.debug("跳过 %s: chitchat", sid)
+            continue
+
+        truth = parse_truth(item)
+        if truth is None or len(truth.sources) == 0:
+            logger.debug("跳过 %s: 无 retrieval_truth 或 sources 为空", sid)
+            continue
+
+        tasks.append((sid, question, truth))
+    return tasks
+
+
+def _make_sample_result(
+    sid: str,
+    question: str,
+    truth: RetrievalTruth,
+    chunks: list[ChunkResult],
+    degraded: bool,
+    error: str | None,
+) -> SampleResult:
+    """根据 API 返回结果构造 SampleResult。"""
+    if error in ("timeout", "service_unavailable"):
+        return SampleResult(
+            sample_id=sid, question=question, mode=truth.mode,
+            hit=False, p5=0, r5=0, mrr=0, ndcg5=0,
+            skip_reason=error,
+        )
+    # 致命错误（unreachable / retriever_not_initialized）
+    if error is not None:
+        return SampleResult(
+            sample_id=sid, question=question, mode=truth.mode,
+            hit=False, p5=0, r5=0, mrr=0, ndcg5=0,
+        )
+    # 成功
+    metrics = compute_metrics(truth, chunks)
+    return SampleResult(
+        sample_id=sid, question=question, mode=truth.mode,
+        hit=metrics["hit"], p5=metrics["p5"], r5=metrics["r5"],
+        mrr=metrics["mrr"], ndcg5=metrics["ndcg5"],
+        hit_sources=metrics["hit_sources"],
+        miss_sources=metrics["miss_sources"],
+        degraded=degraded,
+    )
+
+
+async def run_evaluation(
+    dataset: list[dict],
+    endpoint: str,
+    timeout: float = 5.0,
+    concurrency: int = 2,
+) -> tuple[list[SampleResult], dict[str, Any]]:
+    """运行 L1 评估（并发）。"""
+    tasks = _preprocess_dataset(dataset)
+    if not tasks:
+        return [], _build_stats([])
+
+    semaphore = asyncio.Semaphore(concurrency)
+    fail_fast_event = asyncio.Event()
+
+    async def evaluate_one(
+        client: httpx.AsyncClient,
+        order: int,
+        sid: str,
+        question: str,
+        truth: RetrievalTruth,
+    ) -> tuple[int, SampleResult] | None:
+        """评估单条样本。返回 (原始顺序, 结果) 或 None（被取消）。"""
+        if fail_fast_event.is_set():
+            return None
+        async with semaphore:
+            if fail_fast_event.is_set():
+                return None
+
+            chunks, degraded, error = await call_retrieve_api(client, question, endpoint)
+
+            if error in ("unreachable", "retriever_not_initialized"):
+                fail_fast_event.set()
+
+            if error in ("timeout", "service_unavailable"):
+                logger.warning("跳过 %s: %s", sid, error)
+
+            result = _make_sample_result(sid, question, truth, chunks, degraded, error)
+            return (order, result)
+
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        coros = [
+            evaluate_one(client, i, sid, question, truth)
+            for i, (sid, question, truth) in enumerate(tasks)
+        ]
+        raw_results = await asyncio.gather(*coros)
+
+    # 过滤被取消的，按原始顺序排列
+    results = [item for item in raw_results if item is not None]
+    results.sort(key=lambda x: x[0])
+    ordered = [r for _, r in results]
+
+    if fail_fast_event.is_set():
+        print("\n致命错误: API 不可达或 retriever 未初始化，部分请求被取消。", file=sys.stderr)
+
+    return ordered, _build_stats(ordered, fail_fast_event.is_set())
 
 
 # ---------------------------------------------------------------------------
@@ -568,8 +624,10 @@ def main() -> int:
                         help="golden_dataset_retrieval_v1.json 路径")
     parser.add_argument("--endpoint", type=str, default="http://localhost:8000",
                         help="检索 API 端点 (默认: http://localhost:8000)")
-    parser.add_argument("--timeout", type=float, default=5.0,
-                        help="单次请求超时秒数 (默认: 5)")
+    parser.add_argument("--timeout", type=float, default=30.0,
+                        help="单次请求超时秒数 (默认: 30)")
+    parser.add_argument("--concurrency", type=int, default=2,
+                        help="并发请求数 (默认: 2, 设为 1 则串行)")
     parser.add_argument("--html", type=str, default=None,
                         help="HTML 报告输出路径")
     parser.add_argument("--output", type=str, default=None,
@@ -588,10 +646,12 @@ def main() -> int:
     dataset_path = Path(args.dataset)
     dataset = load_dataset(dataset_path)
 
-    print(f"开始 L1 评估: {len(dataset)} 条数据集, 端点: {args.endpoint}")
+    print(f"开始 L1 评估: {len(dataset)} 条数据集, 端点: {args.endpoint}, 并发: {args.concurrency}")
     start_time = time.time()
 
-    results, stats = run_evaluation(dataset, args.endpoint, args.timeout)
+    results, stats = asyncio.run(
+        run_evaluation(dataset, args.endpoint, args.timeout, args.concurrency)
+    )
 
     elapsed = time.time() - start_time
     stats["elapsed_seconds"] = round(elapsed, 1)

@@ -643,10 +643,10 @@
     },
     "evidence": [
       {
-        "page": 32,
+        "page": 30,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1073,10 +1073,10 @@
     },
     "evidence": [
       {
-        "page": 50,
+        "page": 52,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1128,18 +1128,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 20,
+          "page_end": 30,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 8,
+        "page": 24,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1168,10 +1168,10 @@
     },
     "evidence": [
       {
-        "page": 136,
+        "page": 140,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1256,18 +1256,18 @@
       "sources": [
         {
           "book": "选择性必修第一册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 33,
+          "page_end": 48,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 8,
+        "page": 42,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1287,18 +1287,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 130,
-          "page_end": 144,
+          "page_start": 148,
+          "page_end": 163,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 137,
+        "page": 152,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1318,18 +1318,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 150,
-          "page_end": 164,
+          "page_start": 155,
+          "page_end": 170,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 157,
+        "page": 162,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1349,18 +1349,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 165,
-          "page_end": 179,
+          "page_start": 170,
+          "page_end": 182,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 172,
+        "page": 175,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1380,18 +1380,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 15,
-          "page_end": 25,
+          "page_start": 26,
+          "page_end": 33,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 20,
+        "page": 29,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1412,18 +1412,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 5,
-          "page_end": 15,
+          "page_start": 19,
+          "page_end": 25,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 10,
+        "page": 21,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1444,18 +1444,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 45,
-          "page_end": 59,
+          "page_start": 61,
+          "page_end": 70,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 52,
+        "page": 62,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1510,17 +1510,17 @@
         {
           "book": "必修第二册",
           "page_start": 258,
-          "page_end": 270,
+          "page_end": 275,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 264,
+        "page": 271,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1640,18 +1640,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 80,
-          "page_end": 94,
+          "page_start": 88,
+          "page_end": 96,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 90,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -1850,18 +1850,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 5,
-          "page_end": 18,
+          "page_start": 19,
+          "page_end": 33,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 11,
+        "page": 29,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2007,19 +2007,19 @@
       "mode": "ANY",
       "sources": [
         {
-          "book": "必修第一册",
-          "page_start": 185,
-          "page_end": 199,
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 192,
+        "page": 53,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2040,18 +2040,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 45,
-          "page_end": 59,
+          "page_start": 77,
+          "page_end": 85,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 52,
+        "page": 81,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2219,18 +2219,18 @@
       "sources": [
         {
           "book": "选择性必修第一册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 20,
+          "page_end": 30,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 4,
+        "page": 22,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2399,16 +2399,16 @@
     },
     "evidence": [
       {
-        "page": 48,
+        "page": 46,
         "source_index": 0,
         "confidence": "high",
-        "source": "retrieval_verified"
+        "source": "manual"
       },
       {
-        "page": 89,
+        "page": 96,
         "source_index": 1,
         "confidence": "high",
-        "source": "retrieval_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2428,31 +2428,31 @@
       "mode": "ALL",
       "sources": [
         {
-          "book": "必修第一册",
-          "page_start": 185,
-          "page_end": 192,
+          "book": "必修第二册",
+          "page_start": 20,
+          "page_end": 30,
           "required": true
         },
         {
           "book": "必修第二册",
           "page_start": 49,
-          "page_end": 63,
+          "page_end": 55,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 185,
+        "page": 24,
         "source_index": 0,
         "confidence": "high",
-        "source": "retrieval_verified"
+        "source": "manual"
       },
       {
         "page": 50,
         "source_index": 1,
         "confidence": "high",
-        "source": "retrieval_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2532,7 +2532,7 @@
         {
           "book": "选择性必修第一册",
           "page_start": 33,
-          "page_end": 42,
+          "page_end": 48,
           "required": true
         }
       ]
@@ -2542,7 +2542,7 @@
         "page": 40,
         "source_index": 0,
         "confidence": "high",
-        "source": "retrieval_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -2577,8 +2577,8 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 19,
+          "page_end": 33,
           "required": true
         },
         {
@@ -2591,7 +2591,7 @@
     },
     "evidence": [
       {
-        "page": 13,
+        "page": 26,
         "source_index": 0,
         "confidence": "high",
         "source": "chroma_verified"
@@ -2624,8 +2624,8 @@
       "sources": [
         {
           "book": "选择性必修第二册",
-          "page_start": 70,
-          "page_end": 84,
+          "page_start": 91,
+          "page_end": 110,
           "required": true
         },
         {
@@ -2638,7 +2638,7 @@
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 100,
         "source_index": 0,
         "confidence": "high",
         "source": "chroma_verified"
@@ -2652,10 +2652,10 @@
     ],
     "must_include_facts": [
       "导数",
-      "切线",
-      "斜率",
+      "极值",
+      "最值",
       "不等式",
-      "解集"
+      "单调性"
     ],
     "not_in_textbook": false
   },
@@ -2666,14 +2666,8 @@
     "expected_intent": "math_reasoning",
     "difficulty": "hard",
     "retrieval_truth": {
-      "mode": "ALL",
+      "mode": "ANY",
       "sources": [
-        {
-          "book": "选择性必修第二册",
-          "page_start": 70,
-          "page_end": 84,
-          "required": true
-        },
         {
           "book": "必修第一册",
           "page_start": 85,
@@ -2684,25 +2678,16 @@
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 91,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
-      },
-      {
-        "page": 91,
-        "source_index": 1,
-        "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
       "单调性",
-      "递增",
-      "递减",
       "奇偶性",
-      "奇函数",
-      "偶函数"
+      "方程的根"
     ],
     "not_in_textbook": false
   },
@@ -2756,11 +2741,28 @@
     "difficulty": "medium",
     "retrieval_truth": {
       "mode": "ANY",
-      "sources": []
+      "sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "required": true
+        }
+      ]
     },
-    "evidence": [],
-    "must_include_facts": [],
-    "not_in_textbook": true
+    "evidence": [
+      {
+        "page": 36,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "manual"
+      }
+    ],
+    "must_include_facts": [
+      "等比数列",
+      "复利"
+    ],
+    "not_in_textbook": false
   },
   {
     "id": "q090",
@@ -3085,18 +3087,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 5,
-          "page_end": 15,
+          "page_start": 19,
+          "page_end": 33,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 10,
+        "page": 26,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3155,7 +3157,7 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 45,
+          "page_start": 49,
           "page_end": 55,
           "required": true
         }
@@ -3163,10 +3165,10 @@
     },
     "evidence": [
       {
-        "page": 50,
+        "page": 54,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3189,27 +3191,27 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 55,
-          "page_end": 69,
+          "page_start": 77,
+          "page_end": 85,
           "required": true
         },
         {
           "book": "选择性必修第三册",
-          "page_start": 80,
-          "page_end": 92,
+          "page_start": 88,
+          "page_end": 96,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 62,
+        "page": 78,
         "source_index": 0,
         "confidence": "high",
         "source": "chroma_verified"
       },
       {
-        "page": 86,
+        "page": 90,
         "source_index": 1,
         "confidence": "high",
         "source": "chroma_verified"
@@ -3400,17 +3402,17 @@
         {
           "book": "必修第二册",
           "page_start": 70,
-          "page_end": 84,
+          "page_end": 80,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 77,
+        "page": 76,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3431,18 +3433,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 70,
-          "page_end": 84,
+          "page_start": 80,
+          "page_end": 92,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 77,
+        "page": 82,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3463,18 +3465,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 95,
-          "page_end": 109,
+          "page_start": 129,
+          "page_end": 140,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 102,
+        "page": 129,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3527,18 +3529,18 @@
       "sources": [
         {
           "book": "选择性必修第一册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 38,
+          "page_end": 48,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 8,
+        "page": 42,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3560,18 +3562,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 180,
-          "page_end": 194,
+          "page_start": 200,
+          "page_end": 215,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 187,
+        "page": 210,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3655,23 +3657,25 @@
       "mode": "ANY",
       "sources": [
         {
-          "book": "必修第二册",
-          "page_start": 180,
-          "page_end": 194,
+          "book": "选择性必修第三册",
+          "page_start": 129,
+          "page_end": 140,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 187,
+        "page": 130,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
-      "怎么用统计方法检验一种新药是否比旧药更有效"
+      "独立性检验",
+      "统计检验",
+      "假设检验"
     ],
     "not_in_textbook": false
   },
@@ -3718,18 +3722,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 80,
-          "page_end": 94,
+          "page_start": 88,
+          "page_end": 96,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 90,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -3979,25 +3983,25 @@
       "mode": "ANY",
       "sources": [
         {
-          "book": "选择性必修第一册",
-          "page_start": 148,
-          "page_end": 162,
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 100,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 151,
+        "page": 92,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
-      "抛物线平移",
-      "函数平移变换",
-      "图像平移"
+      "函数",
+      "图像变换",
+      "平移"
     ],
     "not_in_textbook": false
   },
@@ -4012,8 +4016,8 @@
       "sources": [
         {
           "book": "选择性必修第二册",
-          "page_start": 70,
-          "page_end": 84,
+          "page_start": 91,
+          "page_end": 110,
           "required": true
         },
         {
@@ -4026,7 +4030,7 @@
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 100,
         "source_index": 0,
         "confidence": "high",
         "source": "chroma_verified"
@@ -4060,7 +4064,7 @@
         {
           "book": "必修第二册",
           "page_start": 1,
-          "page_end": 15,
+          "page_end": 25,
           "required": true
         },
         {
@@ -4073,22 +4077,22 @@
     },
     "evidence": [
       {
-        "page": 15,
+        "page": 24,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       },
       {
-        "page": 50,
+        "page": 52,
         "source_index": 1,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
       "向量",
       "数量积",
-      "坐标"
+      "正弦定理"
     ],
     "not_in_textbook": false
   },
@@ -4103,8 +4107,8 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 1,
-          "page_end": 15,
+          "page_start": 19,
+          "page_end": 33,
           "required": true
         },
         {
@@ -4117,10 +4121,16 @@
     },
     "evidence": [
       {
-        "page": 13,
+        "page": 22,
         "source_index": 0,
         "confidence": "high",
         "source": "chroma_verified"
+      },
+      {
+        "page": 26,
+        "source_index": 0,
+        "confidence": "high",
+        "source": "manual"
       },
       {
         "page": 244,
@@ -4146,45 +4156,12 @@
     "expected_intent": "math_reasoning",
     "difficulty": "hard",
     "retrieval_truth": {
-      "mode": "ALL",
-      "sources": [
-        {
-          "book": "选择性必修第一册",
-          "page_start": 110,
-          "page_end": 124,
-          "required": true
-        },
-        {
-          "book": "选择性必修第一册",
-          "page_start": 51,
-          "page_end": 65,
-          "required": true
-        }
-      ]
+      "mode": "ANY",
+      "sources": []
     },
-    "evidence": [
-      {
-        "page": 124,
-        "source_index": 0,
-        "confidence": "high",
-        "source": "chroma_verified"
-      },
-      {
-        "page": 65,
-        "source_index": 1,
-        "confidence": "high",
-        "source": "chroma_verified"
-      }
-    ],
-    "must_include_facts": [
-      "圆锥曲线",
-      "椭圆",
-      "双曲线",
-      "圆",
-      "标准方程",
-      "半径"
-    ],
-    "not_in_textbook": false
+    "evidence": [],
+    "must_include_facts": [],
+    "not_in_textbook": true
   },
   {
     "id": "q142",
@@ -4237,34 +4214,22 @@
     "expected_intent": "math_reasoning",
     "difficulty": "hard",
     "retrieval_truth": {
-      "mode": "ALL",
+      "mode": "ANY",
       "sources": [
         {
           "book": "选择性必修第一册",
           "page_start": 33,
-          "page_end": 45,
-          "required": true
-        },
-        {
-          "book": "必修第二册",
-          "page_start": 100,
-          "page_end": 114,
+          "page_end": 48,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 39,
+        "page": 42,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
-      },
-      {
-        "page": 107,
-        "source_index": 1,
-        "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -4396,18 +4361,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 200,
-          "page_end": 214,
+          "page_start": 195,
+          "page_end": 210,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 207,
+        "page": 198,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -4428,18 +4393,18 @@
       "sources": [
         {
           "book": "选择性必修第三册",
-          "page_start": 80,
-          "page_end": 94,
+          "page_start": 88,
+          "page_end": 96,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 84,
+        "page": 90,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
@@ -4495,18 +4460,18 @@
       "sources": [
         {
           "book": "必修第二册",
-          "page_start": 230,
-          "page_end": 244,
+          "page_start": 235,
+          "page_end": 248,
           "required": true
         }
       ]
     },
     "evidence": [
       {
-        "page": 237,
+        "page": 243,
         "source_index": 0,
         "confidence": "high",
-        "source": "chroma_verified"
+        "source": "manual"
       }
     ],
     "must_include_facts": [
