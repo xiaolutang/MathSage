@@ -16,17 +16,25 @@
       "archive_dir": "_archive/R003_rag-improvement",
       "total_tasks": 26,
       "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R004",
+      "name": "l3-rerank-context",
+      "status": "completed",
+      "archive_dir": "_archive/R004_l3-rerank-context",
+      "total_tasks": 5,
+      "completed_at": "2026-05-14"
     }
   ],
   "archived_phases": [],
   "active_requirement_cycle": {
-    "id": "R004",
-    "name": "l3-rerank-context",
-    "branch": "feat/R004-l3-rerank-context",
-    "status": "completed"
+    "id": "R005",
+    "name": "promote-score-filter",
+    "branch": "feat/R005-promote-score-filter",
+    "status": "active"
   },
   "workflow": {
-    "name": "l3-rerank-context",
+    "name": "promote-score-filter",
     "mode": "B",
     "runtime": "skill_orchestrated",
     "review_provider": "codex_plugin",
@@ -36,195 +44,93 @@
   },
   "features": [
     {
-      "id": "B15",
+      "id": "B18",
       "phase": 1,
       "module": "rag",
-      "name": "Retrieve API 诊断模式",
-      "description": "为 run_retrieval_pipeline 增加 debug 模式，捕获 pre-rerank/post-rerank/post-promote 三阶段中间结果。通过 POST /api/retrieve body 新增 debug 字段暴露，供 L3 评估脚本使用。不改默认行为。",
+      "name": "Promote 阶段 score 相对阈值过滤",
+      "description": "在 promote_children_to_parents() 截断 top_n 之前，对 non-fallback 结果过滤 score < top_score * PROMOTE_SCORE_RATIO 的 chunk。Fallback 结果（_fallback=True）不过滤，因为其 score 是 RRF 分数而非 reranker relevance score。过滤后结果为空时回退到不过滤（保护 Context Recall）。默认 PROMOTE_SCORE_RATIO=0.0 即关闭过滤，向后完全兼容。",
       "verification": "L2",
       "depends_on": [],
       "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
-        "run_retrieval_pipeline() 新增 debug=False 参数，debug=True 时在返回结构中携带 pre_rerank_results 和 post_rerank_results",
-        "POST /api/retrieve body 新增 debug: bool = False 字段（RetrieveRequest 模型扩展），debug=True 时返回 JSON 包含 pre_rerank/post_rerank/post_promote 三段 chunk 列表",
-        "三段数据结构统一为 [{chunk_id, text, score, metadata:{book, page, ...}}]，包括 hybrid 原始结果也转换为相同结构",
-        "/api/retrieve（body 无 debug 或 debug=false）行为完全不变，向后兼容",
-        "RetrievalPipelineResult 新增可选字段 pre_rerank_results: Optional[List[RerankResult]] 和 post_rerank_results: Optional[List[RerankResult]]，debug=False 时为 None",
-        "debug=true 返回的中间数据不包含在默认响应中，仅限评估场景使用",
-        "单元测试覆盖 debug=True 和 debug=False 两条路径"
+        "config.py 新增 PROMOTE_SCORE_RATIO: float = 0.0，验证器限制 0.0~1.0 范围",
+        "parent_promoter.py 的 promote_children_to_parents() 新增 promote_score_ratio: float = 0.0 参数",
+        "组装最终结果后、截断 top_n 前：计算 non-fallback 结果的 top_score，过滤 score < top_score * ratio 的结果",
+        "Fallback 结果（metadata._fallback=True）不参与 score 过滤，始终保留",
+        "过滤后 non-fallback 结果为空时，回退到不过滤（保留全部结果，保护 Context Recall）",
+        "pipeline.py 透传 settings.PROMOTE_SCORE_RATIO 到 promote_children_to_parents() 调用",
+        "默认 PROMOTE_SCORE_RATIO=0.0 时行为与修改前完全一致（向后兼容）",
+        "单元测试覆盖：ratio=0 不过滤、ratio>0 过滤低分、全 fallback 跳过过滤、过滤后为空回退、混合 fallback+non-fallback 场景"
       ],
-      "risk_tags": [],
-      "test_tasks": [
-        "正常：debug=False 时返回结构与修改前完全一致",
-        "正常：debug=True 时返回三阶段数据，每阶段为统一结构的 chunk 列表",
-        "边界：reranker fallback 时 post_rerank 与 pre_rerank 前 top_n 一致",
-        "边界：promote 异常降级时 post_promote 与 post_rerank 一致",
-        "边界：hybrid 返回空结果时三阶段均为空列表，不返回 None",
-        "回归：已有 test_retrieve_api.py 全部通过"
-      ],
-      "files": ["backend/app/rag/retrievers/pipeline.py", "backend/app/api/routes/retrieve.py", "backend/tests/test_retrieve_api.py"],
-      "planning_notes": "核心改动：(1) pipeline.py 中 hybrid 原始结果（HybridResult）需转换为与 RerankResult 兼容的统一结构；(2) retrieve API route 的 RetrieveRequest 模型新增 debug 字段。三阶段数据在 API 层统一序列化。",
-      "started_at": "2026-05-14",
+      "risk_tags": ["config"],
+      "evidence_file": ".dev-flow/evidence/B18.md",
+      "commit": "d6580b1",
+      "summary": "新增 promote_score_ratio 参数，支持在 promote 阶段对 non-fallback 结果按 score 相对阈值过滤。默认 0.0 关闭，向后兼容。31 个单元测试全部通过。",
       "completed_at": "2026-05-14",
-      "commit": "6dd89f4",
-      "summary": "为 run_retrieval_pipeline 增加 debug 模式，捕获三阶段中间结果。RetrieveRequest 新增 debug 字段，向后兼容。22 个单元测试全部通过。",
-      "evidence_file": ".dev-flow/evidence/B15.md"
+      "test_tasks": [
+        "正常：ratio=0.0 时结果与修改前完全一致（回归）",
+        "正常：ratio=0.2 时 score < top_score*0.2 的 non-fallback 结果被过滤",
+        "边界：全 fallback 结果时跳过 score 过滤，所有结果保留",
+        "边界：过滤后 non-fallback 为空时回退到不过滤",
+        "边界：混合 fallback + non-fallback，只过滤 non-fallback 部分",
+        "异常：ratio=1.0 时只有 top_score 本身保留（极端值不崩溃）",
+        "回归：已有 test_parent_promoter.py / test_retrieve_api.py 全部通过"
+      ],
+      "files": ["backend/app/config.py", "backend/app/rag/retrievers/parent_promoter.py", "backend/app/rag/retrievers/pipeline.py", "backend/tests/test_parent_promoter.py"],
+      "planning_notes": "核心设计决策：(1) 只对 non-fallback 结果做 score 过滤，fallback score 是 RRF 分数不可与 rerank score 同阈值；(2) 过滤后为空时回退到不过滤，保护 Context Recall；(3) 默认 0.0 关闭，通过 .env 或环境变量开启。不改 promote 的去重和 child→parent 替换逻辑。"
     },
     {
-      "id": "B16",
+      "id": "S14",
       "phase": 1,
       "module": "evals",
-      "name": "L3 评估脚本 eval_l3.py",
-      "description": "实现 L3 重排与上下文组装评估脚本。对 golden_dataset 每条有效题目调用 POST /api/retrieve（body 含 debug=true），计算 6 个 L3 指标：Rerank HitRate@K、Rerank Precision、Context Recall、Evidence Coverage（ALL 模式）、Context Noise Ratio、Promote Effect。支持 ANY/ALL 分组。",
+      "name": "L3 复评 + score 过滤效果验证",
+      "description": "部署 PROMOTE_SCORE_RATIO 配置后重跑 eval_l3.py 和 eval_l1.py，与 R004 基线对比。额外检查：final_context_count 分布、分 degraded/non-degraded 统计、ALL 模式逐 source 覆盖情况。输出对比报告。",
       "verification": "L1",
-      "depends_on": ["B15"],
-      "status": "completed",
+      "depends_on": ["B18"],
+      "status": "pending",
       "priority": "P0",
       "acceptance_criteria": [
-        "scripts/eval_l3.py 支持 --dataset/--endpoint/--timeout/--concurrency/--output 参数",
-        "对每条有效题目（not_in_textbook=false）调用 POST /api/retrieve，body 为 {query, debug=true}",
-        "计算 6 个指标：(1) Rerank HitRate@K: rerank 后正确 source 是否保留在 top_n; (2) Rerank Precision: rerank top_n 中正确 source 占比; (3) Context Recall: 最终 context 包含任一 required source 的比例; (4) Evidence Coverage: ALL 模式所有 required source 进入 context 的比例; (5) Context Noise Ratio: context 中非正确 source 占比; (6) Promote Effect: promote 前后正确 source 数量变化",
-        "按 ANY/ALL 分组输出统计",
-        "输出 JSON 报告 + CLI 摘要打印",
-        "至少 20 个单元测试覆盖指标计算逻辑（含手工构造数据验证）",
-        "source 匹配逻辑复用 eval_l1.py 的 book+page 范围匹配"
+        "重跑 eval_l3.py 生成 evals/l3_score_filter_report.json",
+        "重跑 eval_l1.py 确认 L2 指标不回归：HitRate@5 >= 0.709",
+        "输出 evals/l3_score_filter_comparison.md 对比报告，包含：",
+        "  - L2 和 L3 每个指标的基线值/优化值/delta/方向",
+        "  - final_context_count 分布统计（过滤后平均 context 条数，不能从 12 暴跌到 5 以下）",
+        "  - 分 degraded / non-degraded 的 Noise Ratio 统计",
+        "  - ALL 模式每个 required source 的覆盖情况（score 过滤不能误杀低分但必要 source）",
+        "Noise Ratio 下降（delta < 0）",
+        "Context Recall >= 0.828（不退步）",
+        "ALL Evidence Coverage >= 0.538（不退步）"
       ],
       "risk_tags": ["network"],
       "test_tasks": [
-        "正常：完整 golden dataset 评估，6 个指标在 0-1 范围",
-        "边界：reranker fallback 时 Context Recall 与 Rerank HitRate 相同",
-        "边界：空结果时各指标为 0，不除零不 NaN",
-        "异常：API 超时时 skip 并记录 skip_count",
-        "正常：ANY 模式只计算 HitRate 相关指标，ALL 模式额外计算 Evidence Coverage",
-        "正常：Promote Effect 正负均可，统计 promote 后正确 source 增减"
+        "正常：对比报告格式正确，L2+L3 所有指标有数值",
+        "验证：L2 HitRate@5 >= 0.709（不回归）",
+        "验证：Noise Ratio 下降",
+        "验证：Context Recall >= 0.828",
+        "验证：final_context_count 平均值 >= 8（不会过度过滤）",
+        "验证：ALL 模式逐 source 覆盖无新增 miss"
       ],
       "smoke_required": true,
-      "files": ["backend/scripts/eval_l3.py", "backend/tests/test_eval_l3.py"],
-      "planning_notes": "source 匹配逻辑：从 chunk metadata 的 book/page 与 golden_dataset retrieval_truth.sources 的 book/page_start/page_end 匹配。复用 eval_l1.py 中的匹配函数或提取为共享模块。eval_l3.py 使用 POST 请求（与 eval_l1.py 一致），body 中传 debug=true。",
-      "started_at": "2026-05-14",
-      "completed_at": "2026-05-14",
-      "commit": "eadbc0c",
-      "summary": "L3 评估脚本完成。6 个指标计算 + source_details 诊断数据 + eval_shared.py 共享模块。59 个单元测试全部通过。",
-      "evidence_file": ".dev-flow/evidence/B16.md"
-    },
-    {
-      "id": "S12",
-      "phase": 1,
-      "module": "evals",
-      "name": "L3 基线评估 + 根因诊断报告",
-      "description": "运行 eval_l3.py 生成 L3 基线报告。逐条分析 ALL 模式所有 miss 条目的根因（hybrid 未召回 / rerank 丢弃 / promote 丢失），按 source 粒度标注（支持多标签），输出诊断报告和优化方向。",
-      "verification": "L1",
-      "depends_on": ["B16"],
-      "status": "completed",
-      "priority": "P0",
-      "acceptance_criteria": [
-        "运行 eval_l3.py 成功，118 条有效样本全部评估（skip < 5）",
-        "生成 evals/l3_baseline_report.json 包含 6 个 L3 指标基线 + ANY/ALL 分组",
-        "输出 evals/l3_diagnosis.md 诊断报告，包含：",
-        "  - 三阶段对比表：pre-rerank/post-rerank/post-promote 各阶段的正确 source 保留率",
-        "  - ALL 模式所有 miss 条目逐条按 source 粒度根因标注（支持多标签：hybrid_miss / rerank_drop / promote_drop，同一题不同 required source 可标注不同根因）",
-        "  - 噪声分布：post-rerank 中非正确 source 的 page/book 分布",
-        "  - Promote 效果统计：promote 提升正确 source 次数 vs 引入冗余次数",
-        "  - 优化建议：基于诊断给出 1-3 个优化方向和预期收益"
-      ],
-      "risk_tags": [],
-      "test_tasks": [
-        "正常：基线报告 JSON 格式合法，6 个指标均有数值",
-        "正常：诊断报告 markdown 格式正确",
-        "验证：ANY 模式 Context Recall 与 L2 HitRate@5 趋势一致"
-      ],
-      "files": ["backend/evals/l3_baseline_report.json", "backend/evals/l3_diagnosis.md"],
-      "planning_notes": "根因判断逻辑（按 source 粒度，支持多标签）：对每个 required source，检查其在三阶段的存在情况：pre_rerank 无 → hybrid_miss; pre_rerank 有但 post_rerank 无 → rerank_drop; post_rerank 有但 post_promote 无 → promote_drop。同一题的多个 required source 可能有不同根因。",
-      "started_at": "2026-05-14",
-      "completed_at": "2026-05-14",
-      "commit": "242618b",
-      "summary": "L3 基线评估完成。118 条全评估，skip=0。根因：hybrid_miss 48.4% + rerank_drop 51.6%，promote 零丢弃。3 个优化方向已明确。",
-      "evidence_file": ".dev-flow/evidence/S12.md"
-    },
-    {
-      "id": "B17",
-      "phase": 2,
-      "module": "rag",
-      "name": "基于 S12 诊断的 Reranker 与 Context 优化",
-      "description": "基于 S12 诊断报告实施针对性优化。可能方向：增大 RERANK_TOP_K、ALL 模式多源保障策略、rerank 后去噪、promote 策略调整。具体优化项由 S12 根因诊断决定。",
-      "verification": "L2",
-      "depends_on": ["S12"],
-      "status": "completed",
-      "priority": "P1",
-      "acceptance_criteria": [
-        "根据 S12 诊断实施至少 1 项优化（以代码变更 + 单元测试通过为准，效果验证由 S13 完成）",
-        "所有配置变更通过 config.py 管理，有合理默认值，不硬编码",
-        "优化不改变 /api/retrieve 的返回结构（向后兼容）",
-        "单元测试覆盖新增/修改逻辑的 happy path + 边界",
-        "已有 test_retrieve_api.py / test_hybrid.py 全部通过（回归保护）"
-      ],
-      "risk_tags": [],
-      "test_tasks": [
-        "正常：优化后 /api/retrieve 返回结果结构不变",
-        "正常：优化参数可通过 config.py 配置",
-        "回归：已有 test_retrieve_api.py / test_hybrid.py 全部通过",
-        "边界：优化参数取极端值时不崩溃"
-      ],
-      "files": ["backend/app/rag/retrievers/pipeline.py", "backend/app/rag/retrievers/reranker.py", "backend/app/config.py"],
-      "planning_notes": "具体优化项待 S12 诊断后确定。可能的优化：(1) RERANK_TOP_K 从 8 提到 12-15；(2) ALL 模式保留更多候选；(3) rerank 后按 source book/page 去重降噪；(4) promote 策略增加去重逻辑。",
-      "started_at": "2026-05-14",
-      "completed_at": "2026-05-14",
-      "commit": "401a38e",
-      "summary": "基于 S12 诊断优化：RETRIEVAL_TOP_K 20→30, RERANK_TOP_K 8→12。64 个已有测试全部通过。",
-      "evidence_file": ".dev-flow/evidence/B17.md"
-    },
-    {
-      "id": "S13",
-      "phase": 2,
-      "module": "evals",
-      "name": "L3 复评 + 优化效果确认",
-      "description": "重新运行 eval_l3.py 和 eval_l1.py，与基线对比确认优化效果。输出对比报告。",
-      "verification": "L1",
-      "depends_on": ["B17"],
-      "status": "completed",
-      "priority": "P1",
-      "acceptance_criteria": [
-        "重跑 eval_l3.py 生成 evals/l3_post_optimization_report.json",
-        "重跑 eval_l1.py 确认 L2 指标：HitRate@5 >= 0.69，ALL HitRate@5 >= 基线 0.31",
-        "输出 evals/l3_comparison.md 对比报告，包含 L2 和 L3 每个指标的基线值/优化值/delta/方向",
-        "ALL 模式至少 1 个 L3 指标有正向 delta > 0",
-        "ANY 模式 L3 指标不退化（delta >= -0.05）",
-        "B17 新增的配置项有合理默认值且不影响默认行为"
-      ],
-      "risk_tags": [],
-      "test_tasks": [
-        "正常：对比报告格式正确，L2+L3 所有指标有数值",
-        "验证：L2 基线与 v9 一致或更好（HitRate@5 >= 0.69）",
-        "验证：ALL 模式至少 1 个 L3 指标正向 delta > 0",
-        "验证：ANY 模式 L3 指标 delta >= -0.05",
-        "验证：B17 新增配置项默认值与优化前行为一致"
-      ],
-      "files": ["backend/evals/l3_post_optimization_report.json", "backend/evals/l3_comparison.md"],
-      "planning_notes": "对比报告需同时展示 L2 和 L3 指标变化，证明优化有效且无回归。",
-      "started_at": "2026-05-14",
-      "completed_at": "2026-05-14",
-      "commit": "0c1edb0",
-      "summary": "L3 复评确认优化有效：L2 HitRate@5 0.69→0.71, L3 Context Recall 0.78→0.83, ALL Evidence Coverage 0.38→0.54。核心指标全面改善。",
-      "evidence_file": ".dev-flow/evidence/S13.md"
+      "files": ["backend/evals/l3_score_filter_report.json", "backend/evals/l3_score_filter_comparison.md"],
+      "planning_notes": "需要调参：先用 PROMOTE_SCORE_RATIO=0.15 跑一次，观察 final_context_count 和 Noise Ratio 变化。如果过滤过猛（context 条数 < 8），降到 0.10 重跑。如果效果不明显，升到 0.20 重跑。最终选择 Noise Ratio 改善最大且 Context Recall 不退步的配置值。"
     }
   ],
   "summary": {
-    "total": 5,
+    "total": 2,
     "by_status": {
-      "pending": 0,
+      "pending": 1,
       "in_progress": 0,
-      "completed": 5,
+      "completed": 1,
       "blocked": 0,
       "cancelled": 0
     },
     "by_priority": {
-      "P0": 0,
+      "P0": 2,
       "P1": 0
     },
     "by_phase": {
-      "1": 0,
-      "2": 0
+      "1": 2
     }
   },
   "updated_at": "2026-05-14"
