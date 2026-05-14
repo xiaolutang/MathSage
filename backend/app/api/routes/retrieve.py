@@ -31,6 +31,7 @@ class RetrieveRequest(BaseModel):
     """检索请求体。"""
 
     query: str
+    debug: bool = False
 
 
 def _error_response(status_code: int, error: str) -> JSONResponse:
@@ -75,6 +76,7 @@ def retrieve_chunks(body: RetrieveRequest, request: Request):
             embedder=embedder,
             vector_store=vector_store,
             promote_fallback_results=False,
+            debug=body.debug,
         )
     except Exception as exc:
         logger.warning("Retrieve API dependency failure: %s: %s", type(exc).__name__, exc)
@@ -86,5 +88,12 @@ def retrieve_chunks(body: RetrieveRequest, request: Request):
     if pipeline_result.reranker_degraded:
         response["degraded"] = True
         response["fallback_reason"] = _FALLBACK_REASON
+
+    if body.debug:
+        response["debug"] = {
+            "pre_rerank": pipeline_result.pre_rerank_results or [],
+            "post_rerank": pipeline_result.post_rerank_results or [],
+            "post_promote": [_serialize_chunk(chunk) for chunk in pipeline_result.chunks],
+        }
 
     return response
