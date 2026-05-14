@@ -23,7 +23,7 @@
     "id": "R004",
     "name": "l3-rerank-context",
     "branch": "feat/R004-l3-rerank-context",
-    "status": "planning"
+    "status": "completed"
   },
   "workflow": {
     "name": "l3-rerank-context",
@@ -43,7 +43,7 @@
       "description": "为 run_retrieval_pipeline 增加 debug 模式，捕获 pre-rerank/post-rerank/post-promote 三阶段中间结果。通过 POST /api/retrieve body 新增 debug 字段暴露，供 L3 评估脚本使用。不改默认行为。",
       "verification": "L2",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "run_retrieval_pipeline() 新增 debug=False 参数，debug=True 时在返回结构中携带 pre_rerank_results 和 post_rerank_results",
@@ -64,7 +64,12 @@
         "回归：已有 test_retrieve_api.py 全部通过"
       ],
       "files": ["backend/app/rag/retrievers/pipeline.py", "backend/app/api/routes/retrieve.py", "backend/tests/test_retrieve_api.py"],
-      "planning_notes": "核心改动：(1) pipeline.py 中 hybrid 原始结果（HybridResult）需转换为与 RerankResult 兼容的统一结构；(2) retrieve API route 的 RetrieveRequest 模型新增 debug 字段。三阶段数据在 API 层统一序列化。"
+      "planning_notes": "核心改动：(1) pipeline.py 中 hybrid 原始结果（HybridResult）需转换为与 RerankResult 兼容的统一结构；(2) retrieve API route 的 RetrieveRequest 模型新增 debug 字段。三阶段数据在 API 层统一序列化。",
+      "started_at": "2026-05-14",
+      "completed_at": "2026-05-14",
+      "commit": "6dd89f4",
+      "summary": "为 run_retrieval_pipeline 增加 debug 模式，捕获三阶段中间结果。RetrieveRequest 新增 debug 字段，向后兼容。22 个单元测试全部通过。",
+      "evidence_file": ".dev-flow/evidence/B15.md"
     },
     {
       "id": "B16",
@@ -74,7 +79,7 @@
       "description": "实现 L3 重排与上下文组装评估脚本。对 golden_dataset 每条有效题目调用 POST /api/retrieve（body 含 debug=true），计算 6 个 L3 指标：Rerank HitRate@K、Rerank Precision、Context Recall、Evidence Coverage（ALL 模式）、Context Noise Ratio、Promote Effect。支持 ANY/ALL 分组。",
       "verification": "L1",
       "depends_on": ["B15"],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "scripts/eval_l3.py 支持 --dataset/--endpoint/--timeout/--concurrency/--output 参数",
@@ -96,7 +101,12 @@
       ],
       "smoke_required": true,
       "files": ["backend/scripts/eval_l3.py", "backend/tests/test_eval_l3.py"],
-      "planning_notes": "source 匹配逻辑：从 chunk metadata 的 book/page 与 golden_dataset retrieval_truth.sources 的 book/page_start/page_end 匹配。复用 eval_l1.py 中的匹配函数或提取为共享模块。eval_l3.py 使用 POST 请求（与 eval_l1.py 一致），body 中传 debug=true。"
+      "planning_notes": "source 匹配逻辑：从 chunk metadata 的 book/page 与 golden_dataset retrieval_truth.sources 的 book/page_start/page_end 匹配。复用 eval_l1.py 中的匹配函数或提取为共享模块。eval_l3.py 使用 POST 请求（与 eval_l1.py 一致），body 中传 debug=true。",
+      "started_at": "2026-05-14",
+      "completed_at": "2026-05-14",
+      "commit": "eadbc0c",
+      "summary": "L3 评估脚本完成。6 个指标计算 + source_details 诊断数据 + eval_shared.py 共享模块。59 个单元测试全部通过。",
+      "evidence_file": ".dev-flow/evidence/B16.md"
     },
     {
       "id": "S12",
@@ -106,7 +116,7 @@
       "description": "运行 eval_l3.py 生成 L3 基线报告。逐条分析 ALL 模式所有 miss 条目的根因（hybrid 未召回 / rerank 丢弃 / promote 丢失），按 source 粒度标注（支持多标签），输出诊断报告和优化方向。",
       "verification": "L1",
       "depends_on": ["B16"],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "运行 eval_l3.py 成功，118 条有效样本全部评估（skip < 5）",
@@ -125,7 +135,12 @@
         "验证：ANY 模式 Context Recall 与 L2 HitRate@5 趋势一致"
       ],
       "files": ["backend/evals/l3_baseline_report.json", "backend/evals/l3_diagnosis.md"],
-      "planning_notes": "根因判断逻辑（按 source 粒度，支持多标签）：对每个 required source，检查其在三阶段的存在情况：pre_rerank 无 → hybrid_miss; pre_rerank 有但 post_rerank 无 → rerank_drop; post_rerank 有但 post_promote 无 → promote_drop。同一题的多个 required source 可能有不同根因。"
+      "planning_notes": "根因判断逻辑（按 source 粒度，支持多标签）：对每个 required source，检查其在三阶段的存在情况：pre_rerank 无 → hybrid_miss; pre_rerank 有但 post_rerank 无 → rerank_drop; post_rerank 有但 post_promote 无 → promote_drop。同一题的多个 required source 可能有不同根因。",
+      "started_at": "2026-05-14",
+      "completed_at": "2026-05-14",
+      "commit": "242618b",
+      "summary": "L3 基线评估完成。118 条全评估，skip=0。根因：hybrid_miss 48.4% + rerank_drop 51.6%，promote 零丢弃。3 个优化方向已明确。",
+      "evidence_file": ".dev-flow/evidence/S12.md"
     },
     {
       "id": "B17",
@@ -135,7 +150,7 @@
       "description": "基于 S12 诊断报告实施针对性优化。可能方向：增大 RERANK_TOP_K、ALL 模式多源保障策略、rerank 后去噪、promote 策略调整。具体优化项由 S12 根因诊断决定。",
       "verification": "L2",
       "depends_on": ["S12"],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "根据 S12 诊断实施至少 1 项优化（以代码变更 + 单元测试通过为准，效果验证由 S13 完成）",
@@ -152,7 +167,12 @@
         "边界：优化参数取极端值时不崩溃"
       ],
       "files": ["backend/app/rag/retrievers/pipeline.py", "backend/app/rag/retrievers/reranker.py", "backend/app/config.py"],
-      "planning_notes": "具体优化项待 S12 诊断后确定。可能的优化：(1) RERANK_TOP_K 从 8 提到 12-15；(2) ALL 模式保留更多候选；(3) rerank 后按 source book/page 去重降噪；(4) promote 策略增加去重逻辑。"
+      "planning_notes": "具体优化项待 S12 诊断后确定。可能的优化：(1) RERANK_TOP_K 从 8 提到 12-15；(2) ALL 模式保留更多候选；(3) rerank 后按 source book/page 去重降噪；(4) promote 策略增加去重逻辑。",
+      "started_at": "2026-05-14",
+      "completed_at": "2026-05-14",
+      "commit": "401a38e",
+      "summary": "基于 S12 诊断优化：RETRIEVAL_TOP_K 20→30, RERANK_TOP_K 8→12。64 个已有测试全部通过。",
+      "evidence_file": ".dev-flow/evidence/B17.md"
     },
     {
       "id": "S13",
@@ -162,7 +182,7 @@
       "description": "重新运行 eval_l3.py 和 eval_l1.py，与基线对比确认优化效果。输出对比报告。",
       "verification": "L1",
       "depends_on": ["B17"],
-      "status": "pending",
+      "status": "completed",
       "priority": "P1",
       "acceptance_criteria": [
         "重跑 eval_l3.py 生成 evals/l3_post_optimization_report.json",
@@ -181,25 +201,30 @@
         "验证：B17 新增配置项默认值与优化前行为一致"
       ],
       "files": ["backend/evals/l3_post_optimization_report.json", "backend/evals/l3_comparison.md"],
-      "planning_notes": "对比报告需同时展示 L2 和 L3 指标变化，证明优化有效且无回归。"
+      "planning_notes": "对比报告需同时展示 L2 和 L3 指标变化，证明优化有效且无回归。",
+      "started_at": "2026-05-14",
+      "completed_at": "2026-05-14",
+      "commit": "0c1edb0",
+      "summary": "L3 复评确认优化有效：L2 HitRate@5 0.69→0.71, L3 Context Recall 0.78→0.83, ALL Evidence Coverage 0.38→0.54。核心指标全面改善。",
+      "evidence_file": ".dev-flow/evidence/S13.md"
     }
   ],
   "summary": {
     "total": 5,
     "by_status": {
-      "pending": 5,
+      "pending": 0,
       "in_progress": 0,
-      "completed": 0,
+      "completed": 5,
       "blocked": 0,
       "cancelled": 0
     },
     "by_priority": {
-      "P0": 3,
-      "P1": 2
+      "P0": 0,
+      "P1": 0
     },
     "by_phase": {
-      "1": 3,
-      "2": 2
+      "1": 0,
+      "2": 0
     }
   },
   "updated_at": "2026-05-14"
