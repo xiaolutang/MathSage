@@ -59,12 +59,12 @@
 - **判定**: 通过
 - **明细**:
   - must_include_facts 非空率: 1.0（118/118）
-  - evidence/source 比值: 1.0（134 evidence / 133 sources）
-  - 总 evidence 数: 134
+  - evidence 二值覆盖率: 1.0（133/133 sources 有至少 1 条 evidence）
+  - 有 evidence 覆盖的 source 数: 133
   - 总 source 数: 133
 - **改进建议**:
   - must_include_facts 非空率完美，所有有效条目均包含事实要点
-  - evidence/source 比为 134/133 > 1.0（clamp 后为 1.0），说明有 1 个 source 拥有 2 条 evidence，覆盖充分
+  - evidence 二值覆盖率为 133/133=1.0，所有 source 均有至少 1 条 evidence 覆盖
   - 建议后续对 must_include_facts 内容质量做语义级验证（如 LLM 自动校验 facts 是否与 question 强相关），当前仅检查非空
 
 ### 2.4 ANY/ALL 标注正确率

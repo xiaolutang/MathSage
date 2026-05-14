@@ -190,7 +190,7 @@ def compute_truth_completeness(data: list, verbose: bool = False) -> dict:
             "score": 0.0,
             "is_proxy": True,
             "must_include_facts_nonempty_rate": 0.0,
-            "evidence_source_ratio": 0.0,
+            "evidence_binary_coverage": 0.0,
             "fail_list": [],
         }
 

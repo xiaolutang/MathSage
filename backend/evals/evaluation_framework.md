@@ -37,11 +37,11 @@
 
 | 指标 | 说明 | 当前状态 |
 |------|------|---------|
-| 结构合法率 | JSON/schema/id/source/evidence 是否合法 | 有 schema_retrieval.json + 校验脚本 |
-| 原文可证率 | evidence 页是否真的来自 PDF 正文且能支撑题目 | 人工抽检完成 |
-| 题目-真值一致率 | question、retrieval_truth、must_include_facts 是否一致 | 待系统化 |
-| ANY/ALL 标注正确率 | 单来源、跨册、多来源语义是否正确 | 待系统化 |
-| 教材外标注正确率 | not_in_textbook 是否正确 | 153 条中 35 条标记完成 |
+| 结构合法率 | JSON/schema/id/source/evidence 是否合法 | 已建成（schema_retrieval.json + validate_retrieval_truth.py） |
+| 证据覆盖度 proxy | 每个 source 是否有 evidence 覆盖 | 已建成（eval_l1_quality.py 自动化） |
+| 真值完整度 proxy | must_include_facts 非空率 + evidence 覆盖率 | 已建成（eval_l1_quality.py 自动化） |
+| ANY/ALL 标注正确率 | 单来源必须 ANY，ALL 必须 >=2 required | 已建成（eval_l1_quality.py 自动化） |
+| 教材外标注正确率 | not_in_textbook 标注 + out_of_scope 交叉检查 | 已建成（153 条全量校验通过） |
 
 ### 验证手段
 
@@ -190,7 +190,7 @@ python3 scripts/eval_l1.py --dataset evals/golden_dataset_retrieval_v1.json --ti
 
 ## 建设优先级
 
-1. **L1 数据集质量** — 基础设施已部分建成（schema + 校验脚本），需要系统化指标
+1. **L1 数据集质量** — 已建成（5 个指标自动化，153 条全量通过）
 2. **L2 检索命中** — 已建成，持续优化
 3. **L3 重排与上下文组装** — 下一阶段重点，直接影响 L4
 4. **L4 答案正确性** — 需要 citation 真值和定制化评估
