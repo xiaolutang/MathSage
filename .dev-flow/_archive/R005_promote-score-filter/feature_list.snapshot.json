@@ -1,0 +1,141 @@
+{
+  "version": "1.4",
+  "archived_requirement_cycles": [
+    {
+      "id": "R002",
+      "name": "arch-optimization",
+      "status": "completed",
+      "archive_dir": "_archive/R002_arch-optimization",
+      "total_tasks": 55,
+      "completed_at": "2026-05-12"
+    },
+    {
+      "id": "R003",
+      "name": "rag-improvement",
+      "status": "completed",
+      "archive_dir": "_archive/R003_rag-improvement",
+      "total_tasks": 26,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R004",
+      "name": "l3-rerank-context",
+      "status": "completed",
+      "archive_dir": "_archive/R004_l3-rerank-context",
+      "total_tasks": 5,
+      "completed_at": "2026-05-14"
+    }
+  ],
+  "archived_phases": [],
+  "active_requirement_cycle": {
+    "id": "R005",
+    "name": "promote-score-filter",
+    "branch": "feat/R005-promote-score-filter",
+    "status": "active"
+  },
+  "workflow": {
+    "name": "promote-score-filter",
+    "mode": "B",
+    "runtime": "skill_orchestrated",
+    "review_provider": "codex_plugin",
+    "audit_provider": "codex_plugin",
+    "risk_provider": "codex_plugin",
+    "stop_hook_enabled": false
+  },
+  "features": [
+    {
+      "id": "B18",
+      "phase": 1,
+      "module": "rag",
+      "name": "Promote 阶段 score 相对阈值过滤",
+      "description": "在 promote_children_to_parents() 截断 top_n 之前，对 non-fallback 结果过滤 score < top_score * PROMOTE_SCORE_RATIO 的 chunk。Fallback 结果（_fallback=True）不过滤，因为其 score 是 RRF 分数而非 reranker relevance score。过滤后结果为空时回退到不过滤（保护 Context Recall）。默认 PROMOTE_SCORE_RATIO=0.0 即关闭过滤，向后完全兼容。",
+      "verification": "L2",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "config.py 新增 PROMOTE_SCORE_RATIO: float = 0.0，验证器限制 0.0~1.0 范围",
+        "parent_promoter.py 的 promote_children_to_parents() 新增 promote_score_ratio: float = 0.0 参数",
+        "组装最终结果后、截断 top_n 前：计算 non-fallback 结果的 top_score，过滤 score < top_score * ratio 的结果",
+        "Fallback 结果（metadata._fallback=True）不参与 score 过滤，始终保留",
+        "过滤后 non-fallback 结果为空时，回退到不过滤（保留全部结果，保护 Context Recall）",
+        "pipeline.py 透传 settings.PROMOTE_SCORE_RATIO 到 promote_children_to_parents() 调用",
+        "默认 PROMOTE_SCORE_RATIO=0.0 时行为与修改前完全一致（向后兼容）",
+        "单元测试覆盖：ratio=0 不过滤、ratio>0 过滤低分、全 fallback 跳过过滤、过滤后为空回退、混合 fallback+non-fallback 场景"
+      ],
+      "risk_tags": ["config"],
+      "evidence_file": ".dev-flow/evidence/B18.md",
+      "commit": "d6580b1",
+      "summary": "新增 promote_score_ratio 参数，支持在 promote 阶段对 non-fallback 结果按 score 相对阈值过滤。默认 0.0 关闭，向后兼容。31 个单元测试全部通过。",
+      "completed_at": "2026-05-14",
+      "test_tasks": [
+        "正常：ratio=0.0 时结果与修改前完全一致（回归）",
+        "正常：ratio=0.2 时 score < top_score*0.2 的 non-fallback 结果被过滤",
+        "边界：全 fallback 结果时跳过 score 过滤，所有结果保留",
+        "边界：过滤后 non-fallback 为空时回退到不过滤",
+        "边界：混合 fallback + non-fallback，只过滤 non-fallback 部分",
+        "异常：ratio=1.0 时只有 top_score 本身保留（极端值不崩溃）",
+        "回归：已有 test_parent_promoter.py / test_retrieve_api.py 全部通过"
+      ],
+      "files": ["backend/app/config.py", "backend/app/rag/retrievers/parent_promoter.py", "backend/app/rag/retrievers/pipeline.py", "backend/tests/test_parent_promoter.py"],
+      "planning_notes": "核心设计决策：(1) 只对 non-fallback 结果做 score 过滤，fallback score 是 RRF 分数不可与 rerank score 同阈值；(2) 过滤后为空时回退到不过滤，保护 Context Recall；(3) 默认 0.0 关闭，通过 .env 或环境变量开启。不改 promote 的去重和 child→parent 替换逻辑。"
+    },
+    {
+      "id": "S14",
+      "phase": 1,
+      "module": "evals",
+      "name": "L3 复评 + score 过滤效果验证",
+      "description": "部署 PROMOTE_SCORE_RATIO 配置后重跑 eval_l3.py 和 eval_l1.py，与 R004 基线对比。额外检查：final_context_count 分布、分 degraded/non-degraded 统计、ALL 模式逐 source 覆盖情况。输出对比报告。",
+      "verification": "L1",
+      "depends_on": ["B18"],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "重跑 eval_l3.py 生成 evals/l3_score_filter_report.json",
+        "重跑 eval_l1.py 确认 L2 指标不回归：HitRate@5 >= 0.709",
+        "输出 evals/l3_score_filter_comparison.md 对比报告，包含：",
+        "  - L2 和 L3 每个指标的基线值/优化值/delta/方向",
+        "  - final_context_count 分布统计（过滤后平均 context 条数，不能从 12 暴跌到 5 以下）",
+        "  - 分 degraded / non-degraded 的 Noise Ratio 统计",
+        "  - ALL 模式每个 required source 的覆盖情况（score 过滤不能误杀低分但必要 source）",
+        "Noise Ratio 下降（delta < 0）",
+        "Context Recall >= 0.828（不退步）",
+        "ALL Evidence Coverage >= 0.538（不退步）"
+      ],
+      "risk_tags": ["network"],
+      "evidence_file": null,
+      "commit": "f5deca4",
+      "summary": "三组 ratio 实验（0.15/0.5/0.7）结论：score filter 对 Noise 优化效果极其有限（最大 -0.0083），ratio=0.7 时 Recall 退步。根因是 reranker score 中 correct 和 noise 分布重叠。建议保持 ratio=0.0 关闭。",
+      "completed_at": "2026-05-14",
+      "test_tasks": [
+        "正常：对比报告格式正确，L2+L3 所有指标有数值",
+        "验证：L2 HitRate@5 >= 0.709（不回归）",
+        "验证：Noise Ratio 下降",
+        "验证：Context Recall >= 0.828",
+        "验证：final_context_count 平均值 >= 8（不会过度过滤）",
+        "验证：ALL 模式逐 source 覆盖无新增 miss"
+      ],
+      "smoke_required": true,
+      "files": ["backend/evals/l3_score_filter_report.json", "backend/evals/l3_score_filter_comparison.md"],
+      "planning_notes": "需要调参：先用 PROMOTE_SCORE_RATIO=0.15 跑一次，观察 final_context_count 和 Noise Ratio 变化。如果过滤过猛（context 条数 < 8），降到 0.10 重跑。如果效果不明显，升到 0.20 重跑。最终选择 Noise Ratio 改善最大且 Context Recall 不退步的配置值。"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "by_status": {
+      "pending": 0,
+      "in_progress": 0,
+      "completed": 2,
+      "blocked": 0,
+      "cancelled": 0
+    },
+    "by_priority": {
+      "P0": 2,
+      "P1": 0
+    },
+    "by_phase": {
+      "1": 2
+    }
+  },
+  "updated_at": "2026-05-14"
+}

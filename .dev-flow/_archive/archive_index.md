@@ -5,3 +5,5 @@
 | R001 | 高中数学 RAG 系统 | completed | 44 | _archive/R001_rag-system |
 | R002 | arch-optimization | completed | 55 | _archive/R002_arch-optimization |
 | R003 | rag-improvement | completed | 26 | _archive/R003_rag-improvement |
+| R004 | l3-rerank-context | completed | 5 | _archive/R004_l3-rerank-context |
+| R005 | promote-score-filter | completed | 2 | _archive/R005_promote-score-filter |
