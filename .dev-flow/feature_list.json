@@ -952,28 +952,150 @@
         "backend/evals/l1_baseline.md"
       ],
       "planning_notes": "Fix: 旧基线来源明确为 evals/latest_report.html，不存在时标注而非阻塞。增加 skip_reason 标注。Phase 5 收尾任务。"
+    },
+    {
+      "id": "S09",
+      "phase": 6,
+      "module": "evals",
+      "name": "L1 Schema 确认 + 全量校验基线报告",
+      "description": "确认 schema_retrieval.json 已与实际数据同步（evidence.source 枚举已含 retrieval_verified/chroma_verified）。运行 validate_retrieval_truth.py 全量 153 条确认 100% 通过，产出校验基线报告。同步更新 schema_retrieval.md 中 evidence.source 的文档描述。",
+      "verification": "L1",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "确认 schema_retrieval.json 的 evidence.source 枚举已包含全部 5 个值（pdf_verified/ai_draft/manual/retrieval_verified/chroma_verified）",
+        "python3 scripts/validate_retrieval_truth.py --data evals/golden_dataset_retrieval_v1.json --schema evals/schema_retrieval.json --output evals/validation_report_l1_quality.json 全量 153 条通过，0 错误",
+        "schema_retrieval.md 的 evidence.source 文档描述与 JSON Schema 一致",
+        "产出 evals/validation_report_l1_quality.json（结构合法率 = 100%）"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：python3 scripts/validate_retrieval_truth.py --data evals/golden_dataset_retrieval_v1.json --schema evals/schema_retrieval.json --output evals/validation_report_l1_quality.json 退出码 0",
+        "正常：validation_report_l1_quality.json 包含 total_records=153, total_errors=0, errors=[]",
+        "边界：故意改坏一条数据的 id 格式，校验脚本报告错误（退出码非 0）",
+        "回归：schema_retrieval.md 中 evidence.source 描述与 JSON Schema 枚举完全一致"
+      ],
+      "smoke_required": false,
+      "files": [
+        "backend/evals/schema_retrieval.json",
+        "backend/evals/schema_retrieval.md",
+        "backend/evals/validation_report_l1_quality.json"
+      ],
+      "planning_notes": "Phase 6 L1 数据集质量建设。Schema 枚举已在 Phase 5 中隐式完成，本任务是确认+文档同步+产出基线报告。审核发现原描述与事实不符，已修正。",
+      "started_at": "2026-05-14T20:30:00+0800",
+      "completed_at": "2026-05-14T20:35:00+0800",
+      "actual_minutes": 5,
+      "summary": "L1 Schema确认完成。153条全量校验100%通过。schema_retrieval.md evidence.source描述已从3值同步为5值。产出validation_report_l1_quality.json。",
+      "evidence_file": "evidence/S09.md"
+    },
+    {
+      "id": "S10",
+      "phase": 6,
+      "module": "evals",
+      "name": "L1 数据集质量度量脚本",
+      "description": "创建 scripts/eval_l1_quality.py，自动计算 5 个 L1 数据集质量代理指标：结构合法率、证据覆盖度（原文可证率 proxy）、真值完整度（题目-真值一致率 proxy）、ANY/ALL 标注正确率、教材外标注正确率。输出结构化 JSON 报告。指标明确标注为 proxy_score，不等于 PDF 原文人工验证。",
+      "verification": "L1",
+      "depends_on": [
+        "S09"
+      ],
+      "status": "completed",
+      "priority": "P0",
+      "acceptance_criteria": [
+        "脚本接受 --dataset 参数，读取 golden_dataset_retrieval_v1.json",
+        "计算 5 个质量代理指标，各输出 0-1 分数，报告字段标 is_proxy=true",
+        "结构合法率（完全自动）：调用现有校验脚本统计 pass/total",
+        "证据覆盖度 proxy（原文可证率代理）：统计每个 required source 是否有 evidence 覆盖，以及 evidence 数量/置信度/source_type 分布",
+        "真值完整度 proxy（题目-真值一致率代理）：检查 must_include_facts 与 sources 的 evidence 覆盖比例、evidence 总数/sources 总数比",
+        "ANY/ALL 标注正确率：按标注指南（labeling_guide_retrieval.md §9）判定——单来源必须 ANY；多来源可以是 ANY（任一即可）或 ALL（都必需），由 mode 字段本身决定而非 required 字段；ALL 必须 >=2 required=true；不能按 category 强判 mode；具体规则写死在脚本中",
+        "教材外标注正确率（完全自动）：not_in_textbook=true 时 sources 必须为空（hard fail）；expected_intent=out_of_scope/chitchat 但 not_in_textbook=false 且有 sources 时报 warning/manual_review（如 q089 复利题挂了等比数列来源，属于边界合理标注）",
+        "输出 JSON 报告含每个指标的 pass/fail 条目列表和数值明细",
+        "支持 --verbose 输出逐条详情"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：对 153 条数据运行输出 5 个指标分数",
+        "正常：故意破坏一条数据（如 not_in_textbook=true 但 sources 非空）检测到并报告",
+        "正常：--verbose 模式输出逐条详情",
+        "边界：构造 5 条已知数据集（含 1 条 not_in_textbook、1 条 ALL 模式、1 条缺 evidence）手动计算预期分数，脚本输出与预期一致",
+        "边界：空数据集输入时脚本不崩溃，输出全 0 报告",
+        "回归：5 个 proxy 指标的 is_proxy=true 字段存在"
+      ],
+      "smoke_required": false,
+      "files": [
+        "backend/scripts/eval_l1_quality.py",
+        "backend/tests/test_eval_l1_quality.py"
+      ],
+      "planning_notes": "Phase 6 L1 数据集质量建设。审核指出原文可证率和题目-真值一致率启发式区分度低，已改为证据覆盖度和真值完整度 proxy，明确标注 proxy 性质。证据覆盖度看每个 source 是否有 evidence（当前有 evidence 的 source 比例），真值完整度看 evidence/sources 比例分布。",
+      "started_at": "2026-05-14T20:35:00+0800",
+      "completed_at": "2026-05-14T20:55:00+0800",
+      "actual_minutes": 20,
+      "summary": "L1质量度量脚本完成。5个代理指标：结构合法率1.0、证据覆盖度1.0、真值完整度1.0、ANY/ALL正确率1.0、教材外正确率1.0（1条warning:q089）。29个测试全通过。",
+      "evidence_file": "evidence/S10.md"
+    },
+    {
+      "id": "S11",
+      "phase": 6,
+      "module": "evals",
+      "name": "L1 质量基线报告",
+      "description": "运行 eval_l1_quality.py 生成 evals/l1_quality_report.json，产出 evals/l1_quality_baseline.md 人类可读基线报告。含 5 个代理指标分数、三级判定（通过/警告/需改进）、具体改进建议和优先级排序。报告数据必须来自同一次 JSON 产物。",
+      "verification": "L1",
+      "depends_on": [
+        "S10"
+      ],
+      "status": "completed",
+      "priority": "P1",
+      "acceptance_criteria": [
+        "运行 eval_l1_quality.py 生成 evals/l1_quality_report.json",
+        "产出 evals/l1_quality_baseline.md 人类可读报告",
+        "报告包含 5 个代理指标的具体分数和三级判定（通过≥0.9/警告0.7-0.9/需改进<0.7）",
+        "l1_quality_baseline.md 中 5 个分数和三级判定与 l1_quality_report.json 完全一致",
+        "每个指标有明细列表和改进建议",
+        "有全局质量总结和优先级排序的改进方向"
+      ],
+      "risk_tags": [],
+      "test_tasks": [
+        "正常：l1_quality_baseline.md 包含 5 个指标分数",
+        "正常：每个指标有三级判定之一",
+        "正常：改进建议不为空（至少有 1 条建议）",
+        "一致性：l1_quality_baseline.md 中 5 个数值与 l1_quality_report.json 对应字段完全匹配",
+        "边界：如果某个 proxy 指标分数为 1.0，报告中标注为'通过'且标注 is_proxy=true"
+      ],
+      "smoke_required": false,
+      "files": [
+        "backend/evals/l1_quality_report.json",
+        "backend/evals/l1_quality_baseline.md",
+        "backend/tests/test_eval_l1_quality.py"
+      ],
+      "planning_notes": "Phase 6 L1 数据集质量建设。审核指出 Markdown 报告可能与 JSON 不一致，已加一致性验收条件和测试。基线报告为后续优化提供参照点。",
+      "started_at": "2026-05-14T20:55:00+0800",
+      "completed_at": "2026-05-14T21:10:00+0800",
+      "actual_minutes": 15,
+      "summary": "L1质量基线报告完成。5个指标全部通过（1.0），含1条warning(q089)。Markdown与JSON一致性验证通过。29个单元测试全通过。",
+      "evidence_file": "evidence/S11.md"
     }
   ],
   "summary": {
-    "total": 23,
+    "total": 26,
     "by_status": {
       "pending": 0,
       "in_progress": 0,
-      "completed": 21,
+      "completed": 24,
       "blocked": 0,
       "cancelled": 2
     },
     "by_priority": {
-      "P0": 15,
-      "P1": 6
+      "P0": 17,
+      "P1": 7
     },
     "by_phase": {
       "1": 2,
       "2": 4,
       "3": 2,
       "4": 5,
-      "5": 10
+      "5": 10,
+      "6": 3
     }
   },
-  "updated_at": "2026-05-14T18:50:00+0800"
+  "updated_at": "2026-05-14T21:10:00+0800"
 }

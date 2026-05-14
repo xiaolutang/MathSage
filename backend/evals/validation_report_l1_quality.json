@@ -1,0 +1,10 @@
+{
+  "data_file": "evals/golden_dataset_retrieval_v1.json",
+  "schema_file": "evals/schema_retrieval.json",
+  "total_records": 153,
+  "total_errors": 0,
+  "passed": true,
+  "pass_rate": "100%",
+  "rule_breakdown": {},
+  "errors": []
+}

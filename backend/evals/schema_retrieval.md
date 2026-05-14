@@ -139,7 +139,7 @@
 | `page` | integer | 是 | >= 1 | 证据所在的 PDF 页码 |
 | `source_index` | integer | 是 | >= 0, < sources.length | 对应 `sources` 数组的下标 |
 | `confidence` | string | 是 | 枚举: high / medium / low | 标注置信度 |
-| `source` | string | 是 | 枚举: pdf_verified / ai_draft / manual | 证据来源 |
+| `source` | string | 是 | 枚举: pdf_verified / ai_draft / manual / retrieval_verified / chroma_verified | 证据来源 |
 
 ### 4.1 source_index 关联规则
 
@@ -162,6 +162,8 @@
 | `pdf_verified` | 从 PDF 中人工验证 |
 | `ai_draft` | AI 辅助生成的草稿标注 |
 | `manual` | 纯人工标注（无 AI 辅助） |
+| `retrieval_verified` | 基于检索结果验证 |
+| `chroma_verified` | 基于 Chroma chunk 内容验证 |
 
 ---
 
