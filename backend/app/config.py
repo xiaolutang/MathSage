@@ -74,8 +74,8 @@ class Settings(BaseSettings):
 
     # ---- Agent 配置 ----
     MAX_HISTORY_TURNS: int = 10
-    RETRIEVAL_TOP_K: int = 20
-    RERANK_TOP_K: int = 8
+    RETRIEVAL_TOP_K: int = 30
+    RERANK_TOP_K: int = 12
     RERANKER_TIMEOUT: int = 10
     CHUNK_SIZE: int = 512
     CHUNK_OVERLAP: int = 50
