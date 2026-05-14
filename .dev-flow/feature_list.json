@@ -88,7 +88,7 @@
       "description": "部署 PROMOTE_SCORE_RATIO 配置后重跑 eval_l3.py 和 eval_l1.py，与 R004 基线对比。额外检查：final_context_count 分布、分 degraded/non-degraded 统计、ALL 模式逐 source 覆盖情况。输出对比报告。",
       "verification": "L1",
       "depends_on": ["B18"],
-      "status": "pending",
+      "status": "completed",
       "priority": "P0",
       "acceptance_criteria": [
         "重跑 eval_l3.py 生成 evals/l3_score_filter_report.json",
@@ -103,6 +103,10 @@
         "ALL Evidence Coverage >= 0.538（不退步）"
       ],
       "risk_tags": ["network"],
+      "evidence_file": null,
+      "commit": "f5deca4",
+      "summary": "三组 ratio 实验（0.15/0.5/0.7）结论：score filter 对 Noise 优化效果极其有限（最大 -0.0083），ratio=0.7 时 Recall 退步。根因是 reranker score 中 correct 和 noise 分布重叠。建议保持 ratio=0.0 关闭。",
+      "completed_at": "2026-05-14",
       "test_tasks": [
         "正常：对比报告格式正确，L2+L3 所有指标有数值",
         "验证：L2 HitRate@5 >= 0.709（不回归）",
@@ -119,9 +123,9 @@
   "summary": {
     "total": 2,
     "by_status": {
-      "pending": 1,
+      "pending": 0,
       "in_progress": 0,
-      "completed": 1,
+      "completed": 2,
       "blocked": 0,
       "cancelled": 0
     },
