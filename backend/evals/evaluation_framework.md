@@ -45,9 +45,10 @@
 
 ### 验证手段
 
-- Schema 校验脚本（`scripts/validate_dataset.py`）
+- Schema 校验脚本（`scripts/validate_retrieval_truth.py`）
+- L1 质量度量脚本（`scripts/eval_l1_quality.py`，5 个指标自动化）
 - 人工抽检 evidence 页码与 PDF 原文对应
-- 20 条试点 + 全量 108 条的逐条审核
+- 20 条试点 + 全量 153 条的逐条审核
 
 ---
 

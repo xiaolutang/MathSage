@@ -28,18 +28,8 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
-# 尝试导入 jsonschema
-try:
-    import jsonschema
-    HAS_JSONSCHEMA = True
-except ImportError:
-    HAS_JSONSCHEMA = False
-
-
-def load_json(path: str) -> Any:
-    """加载 JSON 文件"""
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+# 复用已有校验模块
+from validate_retrieval_truth import load_json, validate_schema, validate_business_rules
 
 
 # ---------------------------------------------------------------------------
@@ -48,7 +38,7 @@ def load_json(path: str) -> Any:
 
 def compute_structure_validity(data: list, schema: dict, verbose: bool = False) -> dict:
     """
-    结构合法率（完全自动）：调用校验逻辑统计 pass/total。
+    结构合法率（完全自动）：复用 validate_retrieval_truth 的校验逻辑。
     """
     total = len(data)
     if total == 0:
@@ -60,30 +50,14 @@ def compute_structure_validity(data: list, schema: dict, verbose: bool = False) 
             "details": {},
         }
 
-    # Schema 校验
-    schema_errors = []
-    if HAS_JSONSCHEMA:
-        for item in data:
-            item_id = item.get("id", "unknown")
-            try:
-                jsonschema.validate(instance=item, schema=schema)
-            except jsonschema.ValidationError as e:
-                schema_errors.append({
-                    "id": item_id,
-                    "rule": "json_schema",
-                    "message": str(e.message),
-                })
-
-    # 业务规则校验（核心规则子集）
-    business_errors = _validate_business_rules_subset(data, schema)
+    # 复用已有校验函数
+    schema_errors = validate_schema(data, schema) if schema else []
+    business_errors = validate_business_rules(data, schema) if schema else []
 
     all_errors = schema_errors + business_errors
-    error_ids = set()
-    for err in all_errors:
-        if "id" in err:
-            error_ids.add(err["id"])
-
-    pass_count = total - len(error_ids)
+    # 一条记录可能产生多个错误，只计为一个 failed record
+    failed_ids = set(err["id"] for err in all_errors if "id" in err)
+    pass_count = total - len(failed_ids)
     score = pass_count / total if total > 0 else 0.0
 
     # 按规则分组
@@ -108,131 +82,6 @@ def compute_structure_validity(data: list, schema: dict, verbose: bool = False) 
         result["fail_list"] = all_errors
 
     return result
-
-
-def _validate_business_rules_subset(data: list, schema: dict) -> list:
-    """
-    业务规则校验子集，用于结构合法率计算。
-    包含: id 唯一性、question 非空、book 合法、page 范围、mode 规则、
-    not_in_textbook 空 sources、evidence source_index 有效。
-    """
-    errors = []
-
-    # 从 schema 提取合法 book 名
-    valid_books = set()
-    try:
-        book_enum = (
-            schema["properties"]["retrieval_truth"]["properties"]["sources"]
-            ["items"]["properties"]["book"]["enum"]
-        )
-        valid_books = set(book_enum)
-    except (KeyError, TypeError):
-        valid_books = {
-            "必修第一册", "必修第二册", "选择性必修第一册",
-            "选择性必修第二册", "选择性必修第三册"
-        }
-
-    # id 唯一性
-    seen_ids = set()
-    for item in data:
-        item_id = item.get("id", "")
-        if item_id in seen_ids:
-            errors.append({
-                "id": item_id,
-                "rule": "unique_id",
-                "message": f"id 重复: {item_id}"
-            })
-        seen_ids.add(item_id)
-
-    for item in data:
-        item_id = item.get("id", "unknown")
-        question = item.get("question", "")
-        retrieval_truth = item.get("retrieval_truth", {})
-        sources = retrieval_truth.get("sources", [])
-        mode = retrieval_truth.get("mode", "")
-        evidence_list = item.get("evidence", [])
-        not_in_textbook = item.get("not_in_textbook", False)
-
-        # question 非空
-        if not question or not question.strip():
-            errors.append({
-                "id": item_id,
-                "rule": "question_nonempty",
-                "message": "question 为空"
-            })
-
-        # book 合法
-        for src in sources:
-            book = src.get("book", "")
-            if book and book not in valid_books:
-                errors.append({
-                    "id": item_id,
-                    "rule": "valid_book",
-                    "message": f"book '{book}' 不在法定名列表中"
-                })
-
-        # page_start <= page_end
-        for i, src in enumerate(sources):
-            ps = src.get("page_start")
-            pe = src.get("page_end")
-            if ps is not None and pe is not None and ps > pe:
-                errors.append({
-                    "id": item_id,
-                    "rule": "page_range",
-                    "message": f"source[{i}] page_start({ps}) > page_end({pe})"
-                })
-
-        # mode=ALL 时 >= 2 个 required=true
-        if mode == "ALL":
-            required_count = sum(1 for s in sources if s.get("required") is True)
-            if required_count < 2:
-                errors.append({
-                    "id": item_id,
-                    "rule": "all_mode_min_sources",
-                    "message": f"mode=ALL 但只有 {required_count} 个 required=true 来源"
-                })
-
-        # not_in_textbook=true 时 sources 为空
-        if not_in_textbook and sources:
-            errors.append({
-                "id": item_id,
-                "rule": "not_in_textbook_empty_sources",
-                "message": f"not_in_textbook=true 但 sources 非空（{len(sources)} 个）"
-            })
-
-        # evidence.source_index 有效
-        for ev_idx, ev in enumerate(evidence_list):
-            src_idx = ev.get("source_index")
-            if src_idx is not None and sources:
-                if src_idx < 0 or src_idx >= len(sources):
-                    errors.append({
-                        "id": item_id,
-                        "rule": "evidence_source_index_valid",
-                        "message": f"evidence[{ev_idx}].source_index={src_idx} 越界"
-                    })
-
-        # evidence.page 在 source 范围内
-        for ev_idx, ev in enumerate(evidence_list):
-            src_idx = ev.get("source_index")
-            ev_page = ev.get("page")
-            if (
-                src_idx is not None
-                and ev_page is not None
-                and sources
-                and 0 <= src_idx < len(sources)
-            ):
-                src = sources[src_idx]
-                ps = src.get("page_start")
-                pe = src.get("page_end")
-                if ps is not None and pe is not None:
-                    if not (ps <= ev_page <= pe):
-                        errors.append({
-                            "id": item_id,
-                            "rule": "evidence_page_in_range",
-                            "message": f"evidence[{ev_idx}].page={ev_page} 不在范围 [{ps}, {pe}]"
-                        })
-
-    return errors
 
 
 # ---------------------------------------------------------------------------
@@ -347,20 +196,11 @@ def compute_truth_completeness(data: list, verbose: bool = False) -> dict:
 
     total = len(valid_items)
     facts_nonempty_count = 0
-    total_evidence = 0
-    total_sources = 0
     fail_list = []
 
     for item in valid_items:
         item_id = item.get("id", "unknown")
-        sources = item.get("retrieval_truth", {}).get("sources", [])
-        evidence_list = item.get("evidence", [])
         must_include_facts = item.get("must_include_facts", [])
-
-        src_count = len(sources)
-        ev_count = len(evidence_list)
-        total_sources += src_count
-        total_evidence += ev_count
 
         # must_include_facts 非空
         if must_include_facts and len(must_include_facts) > 0:
@@ -374,18 +214,27 @@ def compute_truth_completeness(data: list, verbose: bool = False) -> dict:
                 })
 
     facts_nonempty_rate = facts_nonempty_count / total if total > 0 else 0.0
-    # evidence/source 比值，clamp 到 [0, 1]
-    ev_src_ratio = min(total_evidence / total_sources, 1.0) if total_sources > 0 else 0.0
+    # binary 覆盖率：有 evidence 的 source 占比（每个 source 至少 1 条 evidence 即算覆盖）
+    sources_with_evidence = sum(
+        1 for item in valid_items
+        for i, src in enumerate(item.get("retrieval_truth", {}).get("sources", []))
+        if any(ev.get("source_index") == i for ev in item.get("evidence", []))
+    )
+    total_sources = sum(
+        len(item.get("retrieval_truth", {}).get("sources", []))
+        for item in valid_items
+    )
+    binary_coverage = sources_with_evidence / total_sources if total_sources > 0 else 0.0
 
     # 综合评分: 两个子指标加权平均
-    score = 0.5 * facts_nonempty_rate + 0.5 * ev_src_ratio
+    score = 0.5 * facts_nonempty_rate + 0.5 * binary_coverage
 
     result = {
         "score": round(score, 4),
         "is_proxy": True,
         "must_include_facts_nonempty_rate": round(facts_nonempty_rate, 4),
-        "evidence_source_ratio": round(ev_src_ratio, 4),
-        "total_evidence": total_evidence,
+        "evidence_binary_coverage": round(binary_coverage, 4),
+        "sources_with_evidence": sources_with_evidence,
         "total_sources": total_sources,
         "facts_nonempty_count": facts_nonempty_count,
         "valid_records": total,

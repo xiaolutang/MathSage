@@ -94,7 +94,7 @@
 - **改进建议**:
   - 无 hard fail，教材外标注核心规则全部通过
   - q089 存在 warning：该条目标注为 out_of_scope 但未设置 not_in_textbook=true 且有 source。建议人工复核该条目：
-    - 如果确实需要检索教材内容来回答，则 expected_intent 应从 out_of_scope 改为 math_question
+    - 如果确实需要检索教材内容来回答，则 expected_intent 应从 out_of_scope 改为 math_reasoning
     - 如果确实是教材外题目，则应设置 not_in_textbook=true 并移除 sources
   - 建议在标注指南中明确 out_of_scope 与 not_in_textbook 的区别，减少类似歧义
 
