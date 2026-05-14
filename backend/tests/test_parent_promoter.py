@@ -1,7 +1,7 @@
 """
 promote_children_to_parents() 单元测试。
 
-测试覆盖（对应 B07 acceptance criteria）：
+测试覆盖（对应 B07 + B18 acceptance criteria）：
 1. 单 child → parent 替换，内容完整
 2. 多 child 同 parent 去重（3 个 child 命中同一 parent，去重后返回 1 个）
 3. parent_id 为空时 fallback 保留原 child
@@ -10,6 +10,12 @@ promote_children_to_parents() 单元测试。
 6. 去重后不足 top_n 时从候选池补充
 7. 纯 parent 结果不做处理
 8. 空输入返回空列表
+9. ratio=0.0 时不过滤（向后兼容）
+10. ratio>0 时过滤低分 non-fallback 结果
+11. 全 fallback 结果跳过 score 过滤
+12. 过滤后 non-fallback 为空时回退到不过滤
+13. 混合 fallback + non-fallback 场景
+14. ratio=1.0 极端值
 """
 
 import sys
@@ -553,3 +559,310 @@ class TestDeduplicationEdgeCases:
         # 去重后只有 1 个 parent_A
         assert len(result) == 1
         assert result[0].chunk_id == parent_id
+
+
+# ---------------------------------------------------------------------------
+# B18: Score 相对阈值过滤测试
+# ---------------------------------------------------------------------------
+
+
+def _make_fallback_parent(
+    chunk_id: str,
+    score: float,
+    text: str = "",
+) -> RerankResult:
+    """构建带 _fallback=True 标记的 parent 类型 RerankResult。"""
+    return RerankResult(
+        chunk_id=chunk_id,
+        text=text or f"fallback content for {chunk_id}",
+        score=score,
+        metadata={
+            "chunk_type": "parent",
+            "_fallback": True,
+            "_original_source": "hybrid",
+        },
+    )
+
+
+class TestScoreFilterDisabled:
+    """ratio=0.0 时不过滤（向后兼容）。"""
+
+    def test_ratio_zero_no_filtering(self):
+        """promote_score_ratio=0.0 时所有结果保留，行为与修改前一致。"""
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.5),
+            _make_parent("p3", score=0.1),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.0,
+        )
+
+        assert len(result) == 3
+
+    def test_ratio_zero_default_parameter(self):
+        """不传 promote_score_ratio 参数时默认不过滤。"""
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.1),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(nodes, vs, top_n=5)
+
+        assert len(result) == 2
+
+
+class TestScoreFilterActive:
+    """ratio>0 时过滤低分 non-fallback 结果。"""
+
+    def test_filter_low_score_results(self):
+        """ratio=0.2 时 score < top_score*0.2 的 non-fallback 结果被过滤。"""
+        # top_score = 0.9, threshold = 0.9 * 0.2 = 0.18
+        # score=0.1 < 0.18 → 被过滤
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.5),
+            _make_parent("p3", score=0.1),  # 应被过滤
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.2,
+        )
+
+        assert len(result) == 2
+        ids = [r.chunk_id for r in result]
+        assert "p1" in ids
+        assert "p2" in ids
+        assert "p3" not in ids
+
+    def test_ratio_0_5_filters_half(self):
+        """ratio=0.5 时 score < top_score*0.5 的结果被过滤。"""
+        # top_score = 0.8, threshold = 0.4
+        nodes = [
+            _make_parent("p1", score=0.8),
+            _make_parent("p2", score=0.5),
+            _make_parent("p3", score=0.3),  # 被过滤
+            _make_parent("p4", score=0.1),  # 被过滤
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.5,
+        )
+
+        assert len(result) == 2
+        ids = [r.chunk_id for r in result]
+        assert "p1" in ids
+        assert "p2" in ids
+
+
+class TestScoreFilterAllFallback:
+    """全 fallback 结果时跳过 score 过滤。"""
+
+    def test_all_fallback_preserved(self):
+        """所有结果都是 fallback 时，不管 ratio 多大都不过滤。"""
+        nodes = [
+            _make_fallback_parent("fb1", score=0.9),
+            _make_fallback_parent("fb2", score=0.1),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.9,
+        )
+
+        assert len(result) == 2
+
+    def test_all_fallback_with_children(self):
+        """全 fallback child 结果不过滤。"""
+        child = _make_child("child_fb", "parent_X", 0, 0.1)
+        child.metadata["_fallback"] = True
+
+        vs = _make_vector_store({})
+
+        result = promote_children_to_parents(
+            [child], vs, top_n=5, promote_score_ratio=0.9,
+        )
+
+        assert len(result) == 1
+        assert result[0].chunk_id == "child_fb"
+
+
+class TestScoreFilterNoNonFallback:
+    """non-fallback 为空时（全部 fallback）跳过 score 过滤。"""
+
+    def test_all_fallback_skip_filter(self):
+        """所有结果都是 fallback 时跳过 score 过滤，全部保留。"""
+        nodes = [
+            _make_fallback_parent("fb1", score=0.9),
+            _make_fallback_parent("fb2", score=0.1),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.5,
+        )
+
+        # 全 fallback，不过滤
+        assert len(result) == 2
+
+
+class TestScoreFilterMixedFallbackNonFallback:
+    """混合 fallback + non-fallback 场景。"""
+
+    def test_only_non_fallback_filtered(self):
+        """只过滤 non-fallback 部分，fallback 始终保留。"""
+        # non-fallback: top_score=0.9, threshold=0.9*0.3=0.27
+        # p2 score=0.5 >= 0.27 → 保留
+        # p3 score=0.1 < 0.27 → 过滤
+        # fallback fb1 fb2 始终保留
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.5),
+            _make_parent("p3", score=0.1),
+            _make_fallback_parent("fb1", score=0.3),
+            _make_fallback_parent("fb2", score=0.05),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.3,
+        )
+
+        assert len(result) == 4
+        ids = [r.chunk_id for r in result]
+        assert "p1" in ids
+        assert "p2" in ids
+        assert "p3" not in ids
+        assert "fb1" in ids
+        assert "fb2" in ids
+
+    def test_mixed_with_child_promotion(self):
+        """混合 fallback 和 child promotion 场景下 score 过滤正常工作。"""
+        # child 被提升后为 non-fallback，score 来自 child
+        nodes = [
+            _make_child("child_A", "parent_X", 0, 0.9),
+            _make_child("child_B", "parent_Y", 0, 0.1),  # 低分 child
+            _make_fallback_parent("fb1", score=0.05),
+        ]
+
+        vs = _make_vector_store({
+            "parent_X": {
+                "id": "parent_X",
+                "text": "parent X content",
+                "metadata": {"chunk_type": "parent"},
+            },
+            "parent_Y": {
+                "id": "parent_Y",
+                "text": "parent Y content",
+                "metadata": {"chunk_type": "parent"},
+            },
+        })
+
+        # ratio=0.5, threshold=0.9*0.5=0.45
+        # child_B promoted score=0.1 < 0.45 → 过滤
+        # fb1 始终保留
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.5,
+        )
+
+        assert len(result) == 2
+        ids = [r.chunk_id for r in result]
+        assert "parent_X" in ids
+        assert "fb1" in ids
+        assert "parent_Y" not in ids
+
+
+class TestScoreFilterExtremeRatio:
+    """ratio=1.0 极端值。"""
+
+    def test_ratio_one_keeps_only_top_score(self):
+        """ratio=1.0 时只有 score >= top_score 的结果保留（即 top_score 本身和等分的）。"""
+        nodes = [
+            _make_parent("p1", score=0.9),  # top_score, threshold=0.9
+            _make_parent("p2", score=0.9),  # 等于 threshold，保留
+            _make_parent("p3", score=0.89), # < threshold，过滤
+            _make_parent("p4", score=0.5),  # < threshold，过滤
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=1.0,
+        )
+
+        assert len(result) == 2
+        ids = [r.chunk_id for r in result]
+        assert "p1" in ids
+        assert "p2" in ids
+
+    def test_ratio_one_with_fallback(self):
+        """ratio=1.0 时 fallback 结果不受影响。"""
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.5),
+            _make_fallback_parent("fb1", score=0.1),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=1.0,
+        )
+
+        assert len(result) == 2
+        ids = [r.chunk_id for r in result]
+        assert "p1" in ids
+        assert "fb1" in ids
+
+
+class TestScoreFilterBackwardCompatible:
+    """回归测试：默认参数行为与修改前完全一致。"""
+
+    def test_default_ratio_same_as_before(self):
+        """默认 promote_score_ratio=0.0 时结果与修改前完全一致。"""
+        nodes = [
+            _make_parent("p1", score=0.9),
+            _make_parent("p2", score=0.1),
+            _make_fallback_parent("fb1", score=0.05),
+        ]
+
+        vs = MagicMock()
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5,
+        )
+
+        assert len(result) == 3
+
+    def test_with_child_promotion_no_ratio(self):
+        """有 child promotion 但 ratio=0 时行为不变。"""
+        nodes = [
+            _make_child("child_A", "parent_X", 0, 0.95),
+            _make_parent("p1", score=0.85),
+            _make_child("child_B", "parent_Y", 0, 0.75),
+        ]
+
+        vs = _make_vector_store({
+            "parent_X": {
+                "id": "parent_X",
+                "text": "parent X content",
+                "metadata": {"chunk_type": "parent"},
+            },
+            "parent_Y": {
+                "id": "parent_Y",
+                "text": "parent Y content",
+                "metadata": {"chunk_type": "parent"},
+            },
+        })
+
+        result = promote_children_to_parents(
+            nodes, vs, top_n=5, promote_score_ratio=0.0,
+        )
+
+        assert len(result) == 3
+        ids = [r.chunk_id for r in result]
+        assert "parent_X" in ids
+        assert "p1" in ids
+        assert "parent_Y" in ids

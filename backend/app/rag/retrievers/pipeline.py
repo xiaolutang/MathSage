@@ -92,6 +92,7 @@ def run_retrieval_pipeline(
                 nodes=reranked,
                 vector_store=vector_store,
                 top_n=settings.RERANK_TOP_K,
+                promote_score_ratio=settings.PROMOTE_SCORE_RATIO,
             )
         except Exception as exc:
             if not fail_open_on_promotion_error:

@@ -99,6 +99,55 @@ def _make_promoted_result(
     )
 
 
+def _apply_score_filter(
+    results: List[RerankResult],
+    promote_score_ratio: float,
+) -> List[RerankResult]:
+    """对 non-fallback 结果应用 score 相对阈值过滤。
+
+    仅过滤 metadata._fallback 不为 True 的结果。
+    Fallback 结果始终保留。
+    过滤后 non-fallback 为空时回退到不过滤（保护 Context Recall）。
+
+    Args:
+        results: 待过滤的结果列表。
+        promote_score_ratio: score 相对阈值比例（>0 时生效）。
+
+    Returns:
+        过滤后的结果列表（保持原始顺序）。
+    """
+    non_fallback = [r for r in results if not r.metadata.get("_fallback")]
+    fallback = [r for r in results if r.metadata.get("_fallback")]
+
+    if not non_fallback:
+        logger.debug("Score 过滤跳过: non-fallback 为空（全部 fallback），不过滤")
+        return results
+
+    top_score = max(r.score for r in non_fallback)
+    threshold = top_score * promote_score_ratio
+    before_count = len(non_fallback)
+    filtered_non_fallback = [
+        r for r in non_fallback if r.score >= threshold
+    ]
+    if filtered_non_fallback:
+        non_fallback = filtered_non_fallback
+        logger.info(
+            "Score 过滤: ratio=%.2f, top_score=%.4f, threshold=%.4f, "
+            "filtered %d → %d non-fallback results",
+            promote_score_ratio, top_score, threshold,
+            before_count, len(filtered_non_fallback),
+        )
+    else:
+        logger.info(
+            "Score 过滤后 non-fallback 为空，回退到不过滤: "
+            "ratio=%.2f, top_score=%.4f, threshold=%.4f",
+            promote_score_ratio, top_score, threshold,
+        )
+    # 重新组装，保持原始相对顺序（输入已排序，filter 只删除元素）
+    merged = non_fallback + fallback
+    return merged
+
+
 # ---------------------------------------------------------------------------
 # 主入口
 # ---------------------------------------------------------------------------
@@ -108,6 +157,7 @@ def promote_children_to_parents(
     nodes: List[RerankResult],
     vector_store: Any,
     top_n: int,
+    promote_score_ratio: float = 0.0,
 ) -> List[RerankResult]:
     """对 Rerank 结果执行 Child → Parent 回溯后处理。
 
@@ -122,10 +172,18 @@ def promote_children_to_parents(
       5. parent 查找失败时（parent_id 为空或 Chroma 查不到）fallback 保留原 child
       6. 去重后若结果不足 top_n，从候选池补充（按原始 rerank 顺序）
 
+    Score 过滤（promote_score_ratio > 0 时生效）：
+      - 对 non-fallback 结果（metadata._fallback 不为 True），
+        过滤 score < top_score * promote_score_ratio 的结果
+      - Fallback 结果（metadata._fallback=True）不参与 score 过滤，始终保留
+      - 过滤后 non-fallback 结果为空时，回退到不过滤（保护 Context Recall）
+
     Args:
         nodes: Reranker 重排后的 RerankResult 列表。
         vector_store: 实现 get_by_ids() 协议的向量存储实例。
         top_n: 期望的最终结果数量。
+        promote_score_ratio: score 相对阈值比例（0.0~1.0），
+            默认 0.0 即关闭过滤。仅对 non-fallback 结果生效。
 
     Returns:
         经过 child→parent 提升和去重后的 RerankResult 列表，长度不超过 top_n。
@@ -148,9 +206,12 @@ def promote_children_to_parents(
         else:
             parent_nodes.append(node)
 
-    # 没有 child，直接截断返回
+    # 没有 child，直接截断返回（但仍需做 score 过滤）
     if not child_nodes:
-        return nodes[:top_n]
+        result = nodes
+        if promote_score_ratio > 0:
+            result = _apply_score_filter(result, promote_score_ratio)
+        return result[:top_n]
 
     # ------------------------------------------------------------------
     # 第二步：批量查找 parent 文档
@@ -241,6 +302,14 @@ def promote_children_to_parents(
         return original_order.get(lookup_id, len(nodes))
 
     deduped_results.sort(key=_original_sort_key)
+
+    # ------------------------------------------------------------------
+    # Score 相对阈值过滤（仅 non-fallback 结果）
+    # ------------------------------------------------------------------
+    if promote_score_ratio > 0:
+        deduped_results = _apply_score_filter(
+            deduped_results, promote_score_ratio,
+        )
 
     # 截断到 top_n
     final_results = deduped_results[:top_n]

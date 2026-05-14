@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     MAX_RETRY_COUNT: int = 2
     RETRIEVAL_SCORE_THRESHOLD: float = 0.6
 
+    # ---- Promote 阶段 score 过滤 ----
+    PROMOTE_SCORE_RATIO: float = 0.0
+
     # ---- RRF 融合参数 ----
     RRF_K: int = 20
 
@@ -166,6 +169,13 @@ class Settings(BaseSettings):
     def score_threshold_in_range(cls, v: float) -> float:
         if not 0.0 <= v <= 1.0:
             raise ValueError("RETRIEVAL_SCORE_THRESHOLD must be between 0.0 and 1.0")
+        return v
+
+    @field_validator("PROMOTE_SCORE_RATIO")
+    @classmethod
+    def promote_score_ratio_in_range(cls, v: float) -> float:
+        if not 0.0 <= v <= 1.0:
+            raise ValueError("PROMOTE_SCORE_RATIO must be between 0.0 and 1.0")
         return v
 
     @field_validator("API_PORT")
