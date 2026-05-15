@@ -89,32 +89,44 @@ EXPERIMENTS: dict[str, dict[str, Any]] = {
 # ---------------------------------------------------------------------------
 
 class EnvManager:
-    """管理 .env 文件的备份、修改、恢复。"""
+    """管理 .env 文件的备份、修改、恢复。
+
+    内存中保存原始内容用于恢复。磁盘 .backup 文件作为 kill -9 防御，
+    可在进程异常终止后手动恢复。
+    """
 
     def __init__(self, env_path: Path):
         self.env_path = env_path
         self.backup_path = Path(str(env_path) + ".backup")
         self._original_content: str | None = None
-        self._restored = False
 
     def backup(self) -> None:
-        """备份 .env 原始内容到内存和文件。"""
+        """备份 .env 原始内容到内存和磁盘（防御 kill -9）。"""
         self._original_content = self.env_path.read_text(encoding="utf-8")
         shutil.copy2(self.env_path, self.backup_path)
-        self._restored = False  # 重置状态，允许后续 restore
         logger.info("已备份 .env -> %s", self.backup_path)
 
     def restore(self) -> None:
-        """恢复 .env 到原始内容。"""
-        if self._restored:
+        """恢复 .env 到原始内容并清除状态。"""
+        if self._original_content is None:
             return
-        if self._original_content is not None:
-            self.env_path.write_text(self._original_content, encoding="utf-8")
-            logger.info("已恢复 .env 到原始状态")
+        self.env_path.write_text(self._original_content, encoding="utf-8")
+        logger.info("已恢复 .env 到原始状态")
         if self.backup_path.exists():
             self.backup_path.unlink()
             logger.debug("已删除备份文件 %s", self.backup_path)
-        self._restored = True
+        self._original_content = None
+
+    def reset_to_original(self) -> None:
+        """恢复 .env 但保留内存备份（用于多实验循环中的 restore+re-arm）。
+
+        比 restore() + backup() 节省 3 次文件 I/O（删除 .backup、
+        重新读取 .env、重新复制 .backup），只做 1 次写回。
+        """
+        if self._original_content is None:
+            return
+        self.env_path.write_text(self._original_content, encoding="utf-8")
+        logger.info("已恢复 .env 到原始状态（保留备份用于下一实验）")
 
     def update_config(self, config: dict[str, Any]) -> None:
         """修改 .env 中指定配置项的值。"""
@@ -296,6 +308,17 @@ def run_eval_l3(
 
 
 # ---------------------------------------------------------------------------
+# 指标格式化
+# ---------------------------------------------------------------------------
+
+def _format_metric(val: float | None, width: int = 4) -> str:
+    """格式化指标值为字符串。None 返回 N/A。"""
+    if val is None:
+        return "N/A".rjust(width)
+    return f"{val:.{width}f}"
+
+
+# ---------------------------------------------------------------------------
 # 指标提取
 # ---------------------------------------------------------------------------
 
@@ -373,22 +396,17 @@ def print_comparison_table(results: list[ExperimentResult]) -> None:
     print("-" * 100)
 
     for r in results:
-        def fmt(val: float | None, width: int = 4) -> str:
-            if val is None:
-                return "N/A".rjust(width)
-            return f"{val:.{width}f}"
-
         row = (
             f"{r.name:<12} {r.status:<10} "
-            f"{fmt(r.context_recall):>8} "
-            f"{fmt(r.all_evidence_coverage):>10} "
-            f"{fmt(r.context_noise_ratio):>8} "
-            f"{fmt(r.hit_rate):>8} "
-            f"{fmt(r.cr_any):>8} "
-            f"{fmt(r.cr_all):>8} "
-            f"{fmt(r.noise_any):>11} "
-            f"{fmt(r.noise_all):>11} "
-            f"{fmt(r.avg_chunks):>10}"
+            f"{_format_metric(r.context_recall):>8} "
+            f"{_format_metric(r.all_evidence_coverage):>10} "
+            f"{_format_metric(r.context_noise_ratio):>8} "
+            f"{_format_metric(r.hit_rate):>8} "
+            f"{_format_metric(r.cr_any):>8} "
+            f"{_format_metric(r.cr_all):>8} "
+            f"{_format_metric(r.noise_any):>11} "
+            f"{_format_metric(r.noise_all):>11} "
+            f"{_format_metric(r.avg_chunks):>10}"
         )
         if r.error:
             row += f"  [error: {r.error}]"
@@ -620,10 +638,9 @@ def run_single_experiment(
             elapsed_seconds=elapsed,
         )
     finally:
-        # 每个实验后恢复 .env 并重新备份（为下个实验准备）
+        # 每个实验后恢复 .env 并保留内存备份（为下个实验准备）
         if mutated_env:
-            env_mgr.restore()
-            env_mgr.backup()
+            env_mgr.reset_to_original()
 
 
 def main() -> int:
@@ -759,11 +776,8 @@ def main() -> int:
     else:
         print(f"\n最优实验组: {best.name}")
         print(f"  配置: {best.config}")
-        def _fmt(val: float | None) -> str:
-            return f"{val:.4f}" if val is not None else "N/A"
-
-        print(f"  CR={_fmt(best.context_recall)}, ALL EVC={_fmt(best.all_evidence_coverage)}, "
-              f"Noise={_fmt(best.context_noise_ratio)}")
+        print(f"  CR={_format_metric(best.context_recall)}, ALL EVC={_format_metric(best.all_evidence_coverage)}, "
+              f"Noise={_format_metric(best.context_noise_ratio)}")
 
         if args.select_best and best.config:
             # 校验 Baseline 存在且有有效 CR，否则拒绝持久化

@@ -105,8 +105,8 @@ class TestEnvManager:
         # 第二次恢复不会崩溃
         env_manager.restore()
 
-    def test_backup_resets_restored_flag(self, env_manager, tmp_env_file):
-        """backup() 后可以再次 restore，不会因为 _restored=True 跳过。"""
+    def test_backup_restore_cycle_repeats(self, env_manager, tmp_env_file):
+        """backup() → restore() → backup() → restore() 循环正常工作。"""
         original = tmp_env_file.read_text()
         env_manager.backup()
         tmp_env_file.write_text("FIRST=true\n", encoding="utf-8")
@@ -569,8 +569,9 @@ class TestRunSingleExperiment:
         mock_eval.assert_not_called()
 
         # .env 仍可恢复
+        original = tmp_env_file.read_text()
         env_mgr.restore()
-        assert tmp_env_file.read_text() == env_mgr._original_content
+        assert tmp_env_file.read_text() == original
 
     @patch("scripts.run_l3_experiments.run_eval_l3")
     @patch("scripts.run_l3_experiments.health_check")
