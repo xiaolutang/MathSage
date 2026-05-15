@@ -7,3 +7,4 @@
 | R003 | rag-improvement | completed | 26 | _archive/R003_rag-improvement |
 | R004 | l3-rerank-context | completed | 5 | _archive/R004_l3-rerank-context |
 | R005 | promote-score-filter | completed | 2 | _archive/R005_promote-score-filter |
+| R006 | pipeline-diversity-experiment | completed | 3 | _archive/R006_pipeline-diversity-experiment |

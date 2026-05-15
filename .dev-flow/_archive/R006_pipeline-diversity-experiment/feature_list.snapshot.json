@@ -1,0 +1,169 @@
+{
+  "version": "1.4",
+  "archived_requirement_cycles": [
+    {
+      "id": "R002",
+      "name": "arch-optimization",
+      "status": "completed",
+      "archive_dir": "_archive/R002_arch-optimization",
+      "total_tasks": 55,
+      "completed_at": "2026-05-12"
+    },
+    {
+      "id": "R003",
+      "name": "rag-improvement",
+      "status": "completed",
+      "archive_dir": "_archive/R003_rag-improvement",
+      "total_tasks": 26,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R004",
+      "name": "l3-rerank-context",
+      "status": "completed",
+      "archive_dir": "_archive/R004_l3-rerank-context",
+      "total_tasks": 5,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R005",
+      "name": "promote-score-filter",
+      "status": "completed",
+      "archive_dir": "_archive/R005_promote-score-filter",
+      "total_tasks": 2,
+      "completed_at": "2026-05-14"
+    }
+  ],
+  "archived_phases": [],
+  "active_requirement_cycle": {
+    "id": "R006",
+    "name": "pipeline-diversity-experiment",
+    "status": "active",
+    "branch": "feat/R006-pipeline-diversity"
+  },
+  "workflow": {
+    "name": "R006 pipeline-diversity-experiment",
+    "mode": "B",
+    "runtime": "skill_orchestrated",
+    "review_provider": "codex_plugin",
+    "audit_provider": "codex_plugin",
+    "risk_provider": "codex_plugin",
+    "stop_hook_enabled": false
+  },
+  "features": [
+    {
+      "id": "B19",
+      "phase": 1,
+      "module": "rag/retrievers",
+      "name": "Pipeline source_key diversity 实现",
+      "description": "在 pipeline.py 的 promote 之后插入 source_key diversity 后处理。source_key = book|chapter|section，同一 source_key 最多保留 N 个结果，超出降级到后面。fallback 保护：多样性控制后结果不足 min_results 时从溢出池补充高分结果。同时新增 config.py 的 SOURCE_KEY_MAX_PER 配置项（0=禁用）。",
+      "verification": "L2",
+      "depends_on": [],
+      "status": "completed",
+      "priority": 0,
+      "acceptance_criteria": [
+        "config.py 新增 SOURCE_KEY_MAX_PER: int = 0 配置项，含验证器（>=0）",
+        "pipeline.py 新增 _extract_source_key(result) 函数，拼接 book|chapter|section（缺失字段用空字符串）",
+        "pipeline.py 新增 ensure_source_diversity(results, max_per_source_key, min_results) 函数",
+        "ensure_source_diversity 在 max_per_source_key=0 时直接返回原列表",
+        "ensure_source_diversity 在所有 source_key 未超限时直接返回原列表",
+        "ensure_source_diversity 溢出时保留高分优先顺序",
+        "ensure_source_diversity 结果不足 min_results 时从溢出池按 score 降序补充",
+        "min_results 默认值 = max(3, RERANK_TOP_K // 3)，由调用方显式传入",
+        "run_retrieval_pipeline 中 promote 后调用 diversity（SOURCE_KEY_MAX_PER > 0 时生效）",
+        "单元测试覆盖：无需 diversify / 单 source_key 占主导 / 多 source_key 均衡 / min_results fallback / max_per=0 禁用 / 元数据缺失 / fallback 结果 / score 相等"
+      ],
+      "risk_tags": ["config", "retrieval"],
+      "test_tasks": [
+        "正常：3 个 source_key 各 2 个结果，max_per=2，输出不变",
+        "正常：1 个 source_key 占 5 个，max_per=2，输出该 key 最多 2 个，其余由其他 key 填补",
+        "边界：所有结果同一 source_key，max_per=2，输出最多 2 个 + min_results fallback 补充",
+        "边界：max_per=0，输出与输入完全一致",
+        "异常：空列表输入，返回空列表",
+        "异常：metadata 中 book/chapter/section 缺失时，source_key 用空字符串拼接（如 |chapter|section），同一缺失字段结果归入同一 source_key，不崩溃",
+        "异常：results 中包含 _fallback=True 的结果，diversity 不影响 fallback 结果",
+        "边界：多个结果 score 完全相同时，按原始输入顺序处理"
+      ],
+      "files": [
+        "backend/app/config.py",
+        "backend/app/rag/retrievers/pipeline.py",
+        "backend/tests/test_pipeline_diversity.py"
+      ],
+      "planning_notes": "source_key 粒度：book|chapter|section（不是只按 book）。promote 后结果已是 parent 级别，parent 元数据中有 chapter/section。metadata 字段缺失时用空字符串拼接（如 book 缺失则 source_key 为 |chapter|section），同一缺失字段的结果归入同一 source_key，不崩溃不抛异常。"
+    },
+    {
+      "id": "B20",
+      "phase": 1,
+      "module": "scripts",
+      "name": "L3 实验矩阵运行脚本",
+      "description": "创建 scripts/run_l3_experiments.py，自动循环执行 5 组实验（Baseline/A/B/C/D）。每组实验：修改 .env → 备份原始 .env → 部署 → 健康检查 → 运行 eval_l3 → 收集指标 → 对比输出。实验结束后恢复原始 .env。输出包含 ANY/ALL 分组指标的对比表。脚本使用 atexit + signal handler 确保异常退出时 .env 也能恢复。",
+      "verification": "L3",
+      "depends_on": ["B19"],
+      "status": "completed",
+      "priority": 1,
+      "acceptance_criteria": [
+        "脚本支持 --experiments 参数选择性运行实验组（默认全部 5 组）",
+        "脚本支持 --skip-deploy 跳过部署（假设服务已运行）",
+        "每组实验自动备份/恢复 .env，不残留修改",
+        "脚本注册 atexit + signal(SIGTERM/SIGINT) handler 确保异常退出时恢复 .env",
+        "健康检查超时时跳过该实验并记录错误",
+        "输出对比表包含：CR、ALL EVC、Noise Ratio、HitRate、CR(ANY)、CR(ALL)、Noise(ANY)、Noise(ALL)、AvgChunks",
+        "l3_comparison.json 中每条实验结果包含 config 快照（RERANK_TOP_K/PROMOTE_SCORE_RATIO/SOURCE_KEY_MAX_PER）",
+        "对比结果保存为 evals/experiments/l3_comparison.json"
+      ],
+      "risk_tags": ["network", "config"],
+      "test_tasks": [
+        "正常：--skip-deploy 模式跑 1 个实验（baseline），验证 .env 恢复",
+        "边界：健康检查失败时不崩溃，记录错误继续",
+        "边界：eval_l3 返回空结果时不崩溃，该实验记为 failed",
+        "异常：脚本中途被 SIGINT 中断，.env 仍恢复为原始内容",
+        "异常：部署失败时 .env 仍恢复，不阻塞后续实验"
+      ],
+      "files": [
+        "backend/scripts/run_l3_experiments.py"
+      ],
+      "planning_notes": "实验矩阵定义（RATIO = PROMOTE_SCORE_RATIO）：Baseline(RERANK_TOP_K=12, SOURCE_KEY_MAX_PER=0, PROMOTE_SCORE_RATIO=0.4) / A(18,0,0.4) / B(18,3,0.4) / C(18,3,0.3) / D(18,2,0.4)"
+    },
+    {
+      "id": "B21",
+      "phase": 1,
+      "module": "evals",
+      "name": "运行 5 组实验 + 选最优配置",
+      "description": "运行实验矩阵全部 5 组，对比 L3 指标，按排序规则选择最优配置：先过滤 CR 不低于 Baseline 的候选组，再按 ALL EVC 降序 → Noise 升序排序。将最优配置写入 .env 并可选验证 L4。",
+      "verification": "L4",
+      "depends_on": ["B20"],
+      "status": "completed",
+      "priority": 1,
+      "acceptance_criteria": [
+        "5 组实验全部运行完成（或明确记录跳过原因）",
+        "输出对比表，按 ANY/ALL 分组展示指标",
+        "l3_comparison.json 包含每条实验的完整 config 快照和指标",
+        "按排序规则选出最优实验组：① 过滤 CR >= Baseline.CR 的候选组 → ② 候选组按 ALL EVC 降序排序 → ③ ALL EVC 并列时按 Noise 升序 → ④ Noise 也并列时取 B→C→D→A 优先（diversity 优先）",
+        "实验失败的组从排序中排除，不参与选型",
+        "指标缺失时该组视为排序末位（不低于 Baseline 的条件不满足则排除）",
+        "最优配置写入 .env（RERANK_TOP_K/PROMOTE_SCORE_RATIO/SOURCE_KEY_MAX_PER）"
+      ],
+      "risk_tags": ["network", "config"],
+      "test_tasks": [
+        "正常：5 组全部完成，对比表完整，明确最优组",
+        "异常：某组失败，其余组正常对比，失败组排除出排序",
+        "边界：所有实验组 CR 均低于 Baseline，保留 Baseline 配置不变",
+        "边界：两组 ALL EVC 相同且 Noise 相同，按 B→C→D→A 优先级选 diversity 实验组",
+        "边界：某组 CR/ALL EVC 指标缺失（eval_l3 返回空），该组排末位"
+      ],
+      "files": [
+        "backend/evals/experiments/l3_comparison.json",
+        "backend/.env"
+      ],
+      "planning_notes": "排序规则：CR 是门槛（不低于 Baseline 即可），不是排序因子。通过门槛后按 ALL EVC 降序 → Noise 升序排序。L4 Faithfulness/AC 验证不在本轮实验范围，选型后如需验证可单独跑 eval_l4。排序边界：失败排除、缺失末位、并列取 diversity 优先。"
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "completed": 3,
+    "in_progress": 0,
+    "pending": 0,
+    "by_priority": { "P0": 0, "P1": 2 }
+  },
+  "updated_at": "2026-05-15"
+}
