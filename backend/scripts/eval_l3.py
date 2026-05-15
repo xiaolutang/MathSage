@@ -82,6 +82,9 @@ class L3SampleResult:
     # source 粒度诊断数据（供 S12 根因分析使用）
     source_details: list[SourceDetail] = field(default_factory=list)
 
+    # 最终 context chunk 数量（post_promote）
+    num_chunks: int = 0
+
     # 辅助信息
     skip_reason: str | None = None
     degraded: bool = False
@@ -178,6 +181,7 @@ def compute_l3_metrics(
             "context_noise_ratio": 0.0,
             "promote_effect": 0.0,
             "source_details": [],
+            "num_chunks": len(post_promote),
         }
 
     # 空结果 → 全部为 0，不除零
@@ -193,6 +197,7 @@ def compute_l3_metrics(
             "context_noise_ratio": 0.0,
             "promote_effect": 0.0,
             "source_details": source_details,
+            "num_chunks": 0,
         }
 
     # --- Rerank HitRate@K: post_rerank 中是否包含任一 required source ---
@@ -248,6 +253,7 @@ def compute_l3_metrics(
         "context_noise_ratio": context_noise_ratio,
         "promote_effect": promote_effect,
         "source_details": source_details,
+        "num_chunks": len(post_promote),
     }
 
 
@@ -386,6 +392,7 @@ def _make_l3_sample_result(
         context_noise_ratio=metrics["context_noise_ratio"],
         promote_effect=metrics["promote_effect"],
         source_details=metrics["source_details"],
+        num_chunks=metrics.get("num_chunks", 0),
         degraded=degraded,
     )
 
@@ -472,6 +479,7 @@ def _build_stats(results: list[L3SampleResult], fail_fast: bool = False) -> dict
         stats["context_recall"] = sum(r.context_recall for r in valid) / len(valid)
         stats["context_noise_ratio"] = sum(r.context_noise_ratio for r in valid) / len(valid)
         stats["promote_effect"] = sum(r.promote_effect for r in valid) / len(valid)
+        stats["avg_chunks"] = round(sum(r.num_chunks for r in valid) / len(valid), 1)
 
         # ANY 模式分组
         any_results = [r for r in valid if r.mode == "ANY"]
@@ -638,6 +646,7 @@ def main() -> int:
                     "evidence_coverage": r.evidence_coverage,
                     "context_noise_ratio": r.context_noise_ratio,
                     "promote_effect": r.promote_effect,
+                    "num_chunks": r.num_chunks,
                     "source_details": [
                         {
                             "book": sd.book,

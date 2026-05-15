@@ -99,7 +99,7 @@
       "description": "创建 scripts/run_l3_experiments.py，自动循环执行 5 组实验（Baseline/A/B/C/D）。每组实验：修改 .env → 备份原始 .env → 部署 → 健康检查 → 运行 eval_l3 → 收集指标 → 对比输出。实验结束后恢复原始 .env。输出包含 ANY/ALL 分组指标的对比表。脚本使用 atexit + signal handler 确保异常退出时 .env 也能恢复。",
       "verification": "L3",
       "depends_on": ["B19"],
-      "status": "pending",
+      "status": "completed",
       "priority": 1,
       "acceptance_criteria": [
         "脚本支持 --experiments 参数选择性运行实验组（默认全部 5 组）",
@@ -160,9 +160,9 @@
   ],
   "summary": {
     "total": 3,
-    "completed": 1,
+    "completed": 2,
     "in_progress": 0,
-    "pending": 2,
+    "pending": 1,
     "by_priority": { "P0": 0, "P1": 2 }
   },
   "updated_at": "2026-05-15"
