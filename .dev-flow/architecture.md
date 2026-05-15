@@ -57,6 +57,8 @@ React+Vite+MathJax (前端)
 | SqliteSaver Checkpointer | LangGraph 内置，零额外依赖 |
 | SSE 流式输出 | 单向推送足够，比 WebSocket 简单 |
 | Langfuse 可观测性 | 成本监控内置，@observe 装饰器覆盖图节点和 LLM 调用 |
+| Evidence Pack 分组覆盖 | rerank 后按 book|chapter 分组、覆盖优先选择，替代纯 score topN |
+| format_chunks 元数据输出 | 参考资料携带来源信息，修复 LLM 引用断裂 |
 
 ## 模块职责
 
@@ -65,7 +67,7 @@ React+Vite+MathJax (前端)
 | `rag/readers/` | PDF 解析（双通道） |
 | `rag/parsers/` | 字符映射、文本清洗、公式检测 |
 | `rag/chunkers/` | 结构识别、双层切割 |
-| `rag/retrievers/` | 混合检索、RRF 融合、Reranker |
+| `rag/retrievers/` | 混合检索、RRF 融合、Reranker、Evidence Pack（分组覆盖优先选择） |
 | `agent/` | LangGraph 状态图、节点、Prompt |
 | `api/` | FastAPI 路由、SSE、依赖注入 |
 | `ingestion/` | 入库流水线编排 |
