@@ -442,6 +442,74 @@ def save_comparison_json(
 
 
 # ---------------------------------------------------------------------------
+# 最优配置选型
+# ---------------------------------------------------------------------------
+
+# 并列时的优先级：diversity 实验优先（B→C→D→A），Baseline 最低
+DIVERSITY_PRIORITY: dict[str, int] = {
+    "B": 0,
+    "C": 1,
+    "D": 2,
+    "A": 3,
+    "Baseline": 4,
+}
+
+
+def select_best_config(results: list[ExperimentResult]) -> ExperimentResult | None:
+    """按排序规则选出最优实验配置。
+
+    规则:
+      1. 排除 status != "success" 的实验
+      2. 以 Baseline 的 CR 为门槛，过滤 CR >= Baseline.CR 的候选组
+         （指标缺失视为不满足门槛）
+      3. 候选组按 ALL EVC 降序排序
+      4. ALL EVC 并列时按 Noise 升序
+      5. Noise 也并列时按 B→C→D→A 优先（diversity 优先）
+      6. 所有候选组 CR 均低于 Baseline → 返回 Baseline
+      7. 无 Baseline 且无候选 → 返回 None
+    """
+    # 1. 只考虑成功的实验
+    successful = [r for r in results if r.status == "success"]
+
+    if not successful:
+        return None
+
+    # 2. 找到 Baseline 的 CR 作为门槛
+    baseline = next((r for r in successful if r.name == "Baseline"), None)
+    if baseline is None:
+        # 没有 Baseline，无法确定门槛，所有成功的都是候选
+        candidates = successful
+    else:
+        baseline_cr = baseline.context_recall
+        if baseline_cr is None:
+            # Baseline CR 缺失，所有成功的都是候选
+            candidates = successful
+        else:
+            # 过滤 CR >= Baseline.CR（缺失 CR 的不满足门槛）
+            candidates = [
+                r for r in successful
+                if r.context_recall is not None and r.context_recall >= baseline_cr
+            ]
+
+    if not candidates:
+        # 所有候选组 CR 低于 Baseline，返回 Baseline
+        return baseline
+
+    # 3-5. 排序：ALL EVC 降序 → Noise 升序 → diversity 优先
+    def sort_key(r: ExperimentResult) -> tuple:
+        # ALL EVC: 缺失排最后（用 -inf）
+        evc = r.all_evidence_coverage if r.all_evidence_coverage is not None else float("-inf")
+        # Noise: 缺失排最后（用 +inf，升序中排末尾）
+        noise = r.context_noise_ratio if r.context_noise_ratio is not None else float("inf")
+        # Diversity priority: 数字越小优先级越高
+        priority = DIVERSITY_PRIORITY.get(r.name, 99)
+        return (-evc, noise, priority)
+
+    candidates.sort(key=sort_key)
+    return candidates[0]
+
+
+# ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
 
@@ -600,6 +668,10 @@ def main() -> int:
         "--verbose", action="store_true",
         help="详细日志输出",
     )
+    parser.add_argument(
+        "--select-best", action="store_true",
+        help="运行所有实验后自动选择最优配置并写入 .env",
+    )
 
     args = parser.parse_args()
 
@@ -679,6 +751,50 @@ def main() -> int:
     success_count = sum(1 for r in results if r.status == "success")
     failed_count = sum(1 for r in results if r.status == "failed")
     print(f"\n实验完成: 成功 {success_count}, 失败 {failed_count}, 总计 {len(results)}")
+
+    # 最优配置选型
+    best = select_best_config(results)
+    if best is None:
+        print("\n警告: 无法选出最优配置（无成功实验）")
+    else:
+        print(f"\n最优实验组: {best.name}")
+        print(f"  配置: {best.config}")
+        def _fmt(val: float | None) -> str:
+            return f"{val:.4f}" if val is not None else "N/A"
+
+        print(f"  CR={_fmt(best.context_recall)}, ALL EVC={_fmt(best.all_evidence_coverage)}, "
+              f"Noise={_fmt(best.context_noise_ratio)}")
+
+        if args.select_best and best.config:
+            # 校验 Baseline 存在且有有效 CR，否则拒绝持久化
+            baseline_result = next(
+                (r for r in results if r.name == "Baseline" and r.status == "success"),
+                None,
+            )
+            if baseline_result is None or baseline_result.context_recall is None:
+                print(
+                    "\n错误: --select-best 要求 Baseline 实验成功且有有效 CR，"
+                    "无法安全选型。配置未写入 .env。",
+                    file=sys.stderr,
+                )
+            else:
+                env_mgr.update_config(best.config)
+                # 写入后不需要再恢复（这就是最终配置）
+                # 取消 atexit/signal 恢复，防止覆盖
+                global _env_manager
+                _env_manager = None
+                print(f"\n已将最优配置写入 .env: {best.config}")
+
+                # 更新 l3_comparison.json 添加选型结果
+                comparison = json.loads(output_path.read_text(encoding="utf-8"))
+                comparison["selected_best"] = best.name
+                comparison["selection_criteria"] = (
+                    "CR >= Baseline.CR → ALL EVC desc → Noise asc → B→C→D→A priority"
+                )
+                with open(output_path, "w", encoding="utf-8") as f:
+                    json.dump(comparison, f, ensure_ascii=False, indent=2)
+        elif best.config:
+            print(f"\n提示: 使用 --select-best 可自动将最优配置写入 .env")
 
     return 0 if failed_count == 0 else 1
 

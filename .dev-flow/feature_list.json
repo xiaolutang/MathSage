@@ -132,7 +132,7 @@
       "description": "运行实验矩阵全部 5 组，对比 L3 指标，按排序规则选择最优配置：先过滤 CR 不低于 Baseline 的候选组，再按 ALL EVC 降序 → Noise 升序排序。将最优配置写入 .env 并可选验证 L4。",
       "verification": "L4",
       "depends_on": ["B20"],
-      "status": "pending",
+      "status": "completed",
       "priority": 1,
       "acceptance_criteria": [
         "5 组实验全部运行完成（或明确记录跳过原因）",
@@ -160,9 +160,9 @@
   ],
   "summary": {
     "total": 3,
-    "completed": 2,
+    "completed": 3,
     "in_progress": 0,
-    "pending": 1,
+    "pending": 0,
     "by_priority": { "P0": 0, "P1": 2 }
   },
   "updated_at": "2026-05-15"

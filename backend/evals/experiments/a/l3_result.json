@@ -1,0 +1,2990 @@
+{
+  "stats": {
+    "total_samples": 118,
+    "valid_samples": 118,
+    "skip_count": 0,
+    "degraded_count": 0,
+    "fail_fast": false,
+    "rerank_hit_rate": 0.8728813559322034,
+    "rerank_precision": 0.3347457627118644,
+    "context_recall": 0.8538135593220338,
+    "context_noise_ratio": 0.6766548271159437,
+    "promote_effect": -1.7118644067796611,
+    "avg_chunks": 13.9,
+    "any_mode": {
+      "count": 105,
+      "rerank_hit_rate": 0.8571428571428571,
+      "rerank_precision": 0.32222222222222224,
+      "context_recall": 0.8571428571428571,
+      "context_noise_ratio": 0.6889714013033341,
+      "promote_effect": -1.7142857142857142
+    },
+    "all_mode": {
+      "count": 13,
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4358974358974359,
+      "context_recall": 0.8269230769230769,
+      "evidence_coverage": 0.6153846153846154,
+      "context_noise_ratio": 0.5771748048331758,
+      "promote_effect": -1.6923076923076923
+    },
+    "elapsed_seconds": 52.1,
+    "evaluated_at": "2026-05-15T12:08:08.076674",
+    "dataset": "evals/golden_dataset_retrieval_v1.json",
+    "endpoint": "http://localhost:8000"
+  },
+  "samples": [
+    {
+      "id": "q001",
+      "question": "什么是函数？函数的定义是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6153846153846154,
+      "promote_effect": -3.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q002",
+      "question": "什么是集合？集合有哪些基本性质？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7142857142857143,
+      "promote_effect": 0.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 8,
+          "page_end": 13,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q003",
+      "question": "请解释等差数列的概念及其通项公式",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.7222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.3,
+      "promote_effect": -6.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q004",
+      "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7692307692307693,
+      "promote_effect": -3.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 199,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q005",
+      "question": "什么是概率？概率的基本性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7222222222222222,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 234,
+          "page_end": 248,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q006",
+      "question": "什么是向量？向量的加法和数乘运算有什么性质？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7857142857142857,
+      "promote_effect": 0.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q007",
+      "question": "已知等差数列的首项为3，公差为2，求前10项的和",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.6111111111111112,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.4,
+      "promote_effect": -5.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 21,
+          "page_end": 28,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q008",
+      "question": "解不等式 x² - 5x + 6 > 0",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5384615384615384,
+      "promote_effect": -3.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 45,
+          "page_end": 59,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q009",
+      "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.9444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.1111111111111111,
+      "promote_effect": -9.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 51,
+          "page_end": 62,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q010",
+      "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.8888888888888888,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.16666666666666666,
+      "promote_effect": -6.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 102,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q011",
+      "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.05555555555555555,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9166666666666666,
+      "promote_effect": 0.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 49,
+          "page_end": 59,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q012",
+      "question": "证明：对任意实数 a、b，不等式 a² + b² ≥ 2ab 成立",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5384615384615384,
+      "promote_effect": -2.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 35,
+          "page_end": 49,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q013",
+      "question": "如何通过函数图像判断函数的奇偶性？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5384615384615384,
+      "promote_effect": -4.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 90,
+          "page_end": 98,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q014",
+      "question": "正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 185,
+          "page_end": 199,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q015",
+      "question": "二次函数 y = ax² + bx + c (a≠0) 的图像是什么形状？a 的正负对图像开口方向有什么影响？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8666666666666667,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q016",
+      "question": "如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 170,
+          "page_end": 184,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q017",
+      "question": "指数函数 y = aˣ (a > 0, a ≠ 1) 的图像是什么样的？底数 a 大于1和小于1时图像有什么区别？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q018",
+      "question": "对数函数 y = logₐx 的图像与指数函数 y = aˣ 的图像有什么关系？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q019",
+      "question": "什么是空间向量的坐标表示？如何用坐标计算空间向量的数量积？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7692307692307693,
+      "promote_effect": 0.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 1,
+          "page_end": 15,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q020",
+      "question": "用二项式定理展开 (x + 1)⁵",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.625,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 25,
+          "page_end": 39,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q021",
+      "question": "求椭圆 x²/9 + y²/4 = 1 的长轴长、短轴长、焦距和离心率",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.3,
+      "promote_effect": -5.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q022",
+      "question": "圆锥曲线包括哪几种曲线？它们分别是怎么定义的？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.75,
+      "promote_effect": -1.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q023",
+      "question": "双曲线的图像有什么特征？渐近线是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7272727272727273,
+      "promote_effect": -3.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 130,
+          "page_end": 144,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q024",
+      "question": "抛物线的标准方程和图像有什么特征？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.75,
+      "promote_effect": -2.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 148,
+          "page_end": 162,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q025",
+      "question": "什么是充要条件？举例说明充分条件和必要条件的区别",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.8333333333333334,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.2222222222222222,
+      "promote_effect": -8.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 19,
+          "page_end": 30,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q026",
+      "question": "什么是等比数列？等比数列的通项公式和前n项和公式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6363636363636364,
+      "promote_effect": -4.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q027",
+      "question": "求解方程组：2x + 3y = 7，4x - y = 5",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 35,
+          "page_end": 48,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q028",
+      "question": "用导数求函数 f(x) = x·eˣ 的极值",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.6111111111111112,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.46153846153846156,
+      "promote_effect": -4.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q029",
+      "question": "如何利用余弦定理求解三角形？已知两边及夹角如何求第三边？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.4166666666666667,
+      "promote_effect": 0.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 60,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q030",
+      "question": "如何画出正切函数 y = tanx 的图像？它有什么特点？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6666666666666666,
+      "promote_effect": -2.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 210,
+          "page_end": 224,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q031",
+      "question": "什么是导数？导数的几何意义是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.46153846153846156,
+      "promote_effect": -3.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 70,
+          "page_end": 84,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q035",
+      "question": "什么是正弦定理？正弦定理的内容是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.75,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q036",
+      "question": "什么是坐标系？如何用坐标系表示点的位置？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 42,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q037",
+      "question": "什么是向量的数量积（点积）？数量积的性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7692307692307693,
+      "promote_effect": 0.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 20,
+          "page_end": 30,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q038",
+      "question": "什么是线面平行？线面平行的判定定理是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8666666666666667,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 130,
+          "page_end": 142,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q039",
+      "question": "什么是面面平行？面面平行的判定定理和性质定理是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5333333333333333,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 142,
+          "page_end": 152,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q040",
+      "question": "什么是线面垂直？线面垂直的判定定理是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 152,
+          "page_end": 164,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q041",
+      "question": "什么是二面角？二面角的平面角如何定义？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7857142857142857,
+      "promote_effect": -4.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 48,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q042",
+      "question": "什么是棱柱？棱柱的性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8823529411764706,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 148,
+          "page_end": 163,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q043",
+      "question": "什么是棱锥？正棱锥的性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7777777777777778,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 155,
+          "page_end": 170,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q044",
+      "question": "什么是球？球的表面积和体积公式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7647058823529411,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 170,
+          "page_end": 182,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q045",
+      "question": "什么是组合？组合数公式及性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6470588235294118,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 26,
+          "page_end": 33,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q046",
+      "question": "什么是排列？排列数公式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5882352941176471,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 19,
+          "page_end": 25,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q047",
+      "question": "什么是随机变量？离散型随机变量和连续型随机变量有什么区别？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5555555555555556,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 61,
+          "page_end": 70,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q048",
+      "question": "什么是条件概率？条件概率的计算公式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6666666666666666,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 45,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q049",
+      "question": "什么是事件的独立性？两个事件独立的充要条件是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7058823529411765,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 258,
+          "page_end": 275,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q050",
+      "question": "什么是数学期望？期望的性质有哪些？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7857142857142857,
+      "promote_effect": 0.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 60,
+          "page_end": 74,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q051",
+      "question": "什么是方差？方差和标准差有什么区别和联系？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8235294117647058,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 70,
+          "page_end": 80,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q052",
+      "question": "什么是二项分布？二项分布的期望和方差是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 55,
+          "page_end": 69,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q053",
+      "question": "什么是正态分布？正态分布的 3σ 原则是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.375,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 96,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q054",
+      "question": "什么是统计推断？统计推断包括哪些内容？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.05555555555555555,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9411764705882353,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 180,
+          "page_end": 194,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q055",
+      "question": "什么是线性回归？一元线性回归方程如何求解？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.875,
+      "promote_effect": -1.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 100,
+          "page_end": 114,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q056",
+      "question": "已知等比数列的首项为2，公比为3，求前5项的和",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.7222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.3333333333333333,
+      "promote_effect": -7.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q057",
+      "question": "求函数 f(x) = 2x³ - 3x² - 12x + 1 的极值",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5,
+      "promote_effect": -2.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q059",
+      "question": "在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 170,
+          "page_end": 184,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q060",
+      "question": "从 6 名男生和 4 名女生中选出 3 人组成小组，要求至少有 1 名女生，有多少种不同的选法？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5294117647058824,
+      "promote_effect": -1.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 19,
+          "page_end": 33,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q063",
+      "question": "已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 15,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q064",
+      "question": "一个袋子中有 5 个红球和 3 个白球，从中随机取出 2 个球，求取出的 2 个球都是红球的概率",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.875,
+      "promote_effect": -2.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q065",
+      "question": "证明：如果函数 f(x) 在区间 I 上可导，且 f'(x) > 0 对所有 x∈I 成立，则 f(x) 在 I 上单调递增",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5,
+      "promote_effect": -2.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 102,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q066",
+      "question": "在△ABC 中，已知 sinA = 3/5，sinB = 4/5，a = 6，求边长 b",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q067",
+      "question": "设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5555555555555556,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 77,
+          "page_end": 85,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q068",
+      "question": "求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 51,
+          "page_end": 65,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q070",
+      "question": "余弦函数 y = cosx 的图像有什么特征？它与正弦函数的图像有什么关系？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6,
+      "promote_effect": -4.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 195,
+          "page_end": 209,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q071",
+      "question": "幂函数 y = xᵃ（a 为常数）的图像有什么特点？a 的取值对图像有什么影响？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.75,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 95,
+          "page_end": 100,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q072",
+      "question": "如何通过函数图像判断函数的单调性和极值？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7692307692307693,
+      "promote_effect": -1.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q073",
+      "question": "空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7,
+      "promote_effect": -4.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 20,
+          "page_end": 30,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q074",
+      "question": "如何画出函数 y = |x| 的图像？绝对值函数的图像有什么特点？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.05555555555555555,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9333333333333333,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q075",
+      "question": "反比例函数 y = k/x（k≠0）的图像有什么特征？k 的正负对图像有什么影响？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8571428571428571,
+      "promote_effect": -1.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q076",
+      "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 0.75,
+      "evidence_coverage": 0.0,
+      "context_noise_ratio": 0.5384615384615384,
+      "promote_effect": -3.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 6,
+          "page_end": 14,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 40,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q077",
+      "question": "如何用导数解决不等式证明问题？举例说明",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.625,
+      "promote_effect": -1.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 44,
+          "page_end": 52,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 89,
+          "page_end": 102,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q078",
+      "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 0.5,
+      "evidence_coverage": 0.0,
+      "context_noise_ratio": 0.7058823529411765,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 20,
+          "page_end": 30,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 49,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q080",
+      "question": "什么是离散型随机变量的期望？正态分布中期望参数μ的含义是什么？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.6111111111111112,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 67,
+          "page_end": 70,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 92,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q081",
+      "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7142857142857143,
+      "promote_effect": -3.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 48,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q083",
+      "question": "如何用排列组合和概率结合的方法解决计数问题？举例说明",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.5,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 19,
+          "page_end": 33,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q084",
+      "question": "如何用导数和不等式结合的方法求最值？举例说明",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.5714285714285714,
+      "promote_effect": -1.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 110,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 44,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q085",
+      "question": "如何用函数的单调性和奇偶性解决方程的根的问题？举例说明",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6428571428571429,
+      "promote_effect": -1.0,
+      "num_chunks": 14,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 98,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q089",
+      "question": "如何计算银行的复利？如果存入10000元，年利率为3%，5年后能取出多少钱？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6666666666666666,
+      "promote_effect": -2.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q109",
+      "question": "等差数列和等比数列有什么区别和联系？各自的特点是什么？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.45454545454545453,
+      "promote_effect": -4.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 28,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q110",
+      "question": "排列与组合有什么区别？分别在什么情况下使用？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.4375,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 19,
+          "page_end": 33,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q111",
+      "question": "函数的单调性和奇偶性有什么区别？如何分别判断？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7333333333333333,
+      "promote_effect": -2.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q112",
+      "question": "条件概率与事件的独立性之间有什么关系？独立事件的条件概率有什么特点？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8333333333333334,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 49,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q113",
+      "question": "二项分布与正态分布有什么区别和联系？各适用于什么场景？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.625,
+      "promote_effect": -2.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 77,
+          "page_end": 85,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 96,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q114",
+      "question": "什么是直线的斜率？如何用斜率判断两条直线的平行和垂直？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.6111111111111112,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.36363636363636365,
+      "promote_effect": -4.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 51,
+          "page_end": 65,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q115",
+      "question": "圆的标准方程是什么？如何由标准方程确定圆心和半径？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.7222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.3,
+      "promote_effect": -6.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 80,
+          "page_end": 94,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q116",
+      "question": "直线与圆有哪些位置关系？如何用代数方法和几何方法判断？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.6111111111111112,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5384615384615384,
+      "promote_effect": -5.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 90,
+          "page_end": 104,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q117",
+      "question": "椭圆有哪些几何性质？长轴、短轴、焦距之间有什么关系？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.7222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.36363636363636365,
+      "promote_effect": -6.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q118",
+      "question": "双曲线的渐近线方程怎么求？离心率对双曲线的形状有什么影响？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7777777777777778,
+      "promote_effect": -3.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 130,
+          "page_end": 144,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q119",
+      "question": "什么是复数？复数的代数形式是什么？复数相等的条件是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7777777777777778,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 70,
+          "page_end": 80,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q120",
+      "question": "复数的加法和乘法怎么运算？复数的模是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.4444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5555555555555556,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 80,
+          "page_end": 92,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q121",
+      "question": "什么是独立性检验？卡方统计量有什么作用？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6470588235294118,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 129,
+          "page_end": 140,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q122",
+      "question": "什么是相关系数？相关系数的大小和正负分别表示什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6875,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 95,
+          "page_end": 109,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q123",
+      "question": "如何用空间向量求两条异面直线所成的角？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6923076923076923,
+      "promote_effect": -5.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 38,
+          "page_end": 48,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q124",
+      "question": "小明期末数学考了85分，想知道在班级中的排名情况，应该用什么统计方法？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 200,
+          "page_end": 215,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q125",
+      "question": "银行年利率5%，按月复利计算，1万元存3年后本息合计多少？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.75,
+      "promote_effect": -2.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 42,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q126",
+      "question": "10个零件中有3个次品，随机抽取2个，恰好抽到1个次品的概率是多少？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.05555555555555555,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9333333333333333,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q127",
+      "question": "怎么用统计方法检验一种新药是否比旧药更有效？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2222222222222222,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.7647058823529411,
+      "promote_effect": 0.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 129,
+          "page_end": 140,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q128",
+      "question": "一座抛物线形拱桥，最高点距水面4米，水面宽16米，求拱桥所在抛物线的方程",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9090909090909091,
+      "promote_effect": -2.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 148,
+          "page_end": 162,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q129",
+      "question": "某工厂日产量服从正态分布N(1000, 50的平方)，求日产量超过1100件的概率",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5333333333333333,
+      "promote_effect": -2.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 96,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q130",
+      "question": "把一根长为20cm的铁丝弯成一个矩形，怎样弯才能使矩形面积最大？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 92,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q131",
+      "question": "某商品售价10元时日销500件，售价12元时日销400件，假设线性关系求售价与销量方程",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 82,
+          "page_end": 95,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q132",
+      "question": "同时掷两颗骰子，求点数之和为7的概率",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.16666666666666666,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8333333333333334,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q133",
+      "question": "正弦函数图像的对称中心在哪里？余弦函数图像的对称中心呢？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.4444444444444444,
+      "promote_effect": -5.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 200,
+          "page_end": 214,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q134",
+      "question": "指数函数 y=2^x 的图像有哪些特征？它过哪个定点？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 101,
+          "page_end": 115,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q135",
+      "question": "椭圆的形状由什么决定？离心率越大椭圆越扁还是越圆？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.7777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.3,
+      "promote_effect": -7.0,
+      "num_chunks": 10,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 110,
+          "page_end": 124,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q136",
+      "question": "对数函数 y=log2(x) 的图像有什么特征？定义域和值域分别是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5454545454545454,
+      "promote_effect": -4.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 131,
+          "page_end": 145,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q137",
+      "question": "抛物线 y=x^2 的图像向右平移2个单位、向上平移1个单位后得到的函数表达式是什么？",
+      "mode": "ANY",
+      "rerank_hit_rate": 0.0,
+      "rerank_precision": 0.0,
+      "context_recall": 0.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 1.0,
+      "promote_effect": 0.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 100,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q138",
+      "question": "如何用导数研究函数的极值？极值点处函数图像有什么特征？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.9444444444444444,
+      "context_recall": 0.5,
+      "evidence_coverage": 0.0,
+      "context_noise_ratio": 0.08333333333333333,
+      "promote_effect": -6.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 110,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 85,
+          "page_end": 95,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q139",
+      "question": "如何用向量方法证明正弦定理？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 0.5,
+      "evidence_coverage": 0.0,
+      "context_noise_ratio": 0.6875,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 1,
+          "page_end": 25,
+          "in_pre_rerank": false,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 46,
+          "page_end": 55,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q140",
+      "question": "排列组合在概率计算中有什么应用？举例说明",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.6666666666666666,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 19,
+          "page_end": 33,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "必修第二册",
+          "page_start": 230,
+          "page_end": 244,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q142",
+      "question": "数列求和有哪些常用方法？错位相减法和裂项相消法分别适用于什么数列？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5555555555555556,
+      "context_recall": 1.0,
+      "evidence_coverage": 1.0,
+      "context_noise_ratio": 0.5454545454545454,
+      "promote_effect": -5.0,
+      "num_chunks": 11,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 30,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_start": 32,
+          "page_end": 45,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q143",
+      "question": "如何用空间向量求二面角的大小？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6153846153846154,
+      "promote_effect": -4.0,
+      "num_chunks": 13,
+      "source_details": [
+        {
+          "book": "选择性必修第一册",
+          "page_start": 33,
+          "page_end": 48,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q144",
+      "question": "回归分析与函数拟合有什么关系？如何用最小二乘法求回归方程？",
+      "mode": "ALL",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 0.5,
+      "evidence_coverage": 0.0,
+      "context_noise_ratio": 0.8888888888888888,
+      "promote_effect": 0.0,
+      "num_chunks": 18,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 100,
+          "page_end": 114,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        },
+        {
+          "book": "必修第一册",
+          "page_start": 67,
+          "page_end": 75,
+          "in_pre_rerank": true,
+          "in_post_rerank": false,
+          "in_post_promote": false
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q145",
+      "question": "如何用三角函数的图像变换理解 y=Asin(wx+p) 中各参数的意义？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.8666666666666667,
+      "promote_effect": 0.0,
+      "num_chunks": 15,
+      "source_details": [
+        {
+          "book": "必修第一册",
+          "page_start": 200,
+          "page_end": 214,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q146",
+      "question": "导数在优化问题中有哪些应用？如何用导数求实际问题的最大值和最小值？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.5,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.5833333333333334,
+      "promote_effect": -4.0,
+      "num_chunks": 12,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 91,
+          "page_end": 105,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q147",
+      "question": "数据的波动程度用什么衡量？标准差越大说明数据越怎样？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.1111111111111111,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.9411764705882353,
+      "promote_effect": -1.0,
+      "num_chunks": 17,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 195,
+          "page_end": 210,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q148",
+      "question": "怎么判断一组数据是否大致服从正态分布？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.3888888888888889,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.625,
+      "promote_effect": -1.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "选择性必修第三册",
+          "page_start": 88,
+          "page_end": 96,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q149",
+      "question": "生活中有哪些等差数列的例子？请举三个例子并说明公差",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.9444444444444444,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.1111111111111111,
+      "promote_effect": -9.0,
+      "num_chunks": 9,
+      "source_details": [
+        {
+          "book": "选择性必修第二册",
+          "page_start": 17,
+          "page_end": 30,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    },
+    {
+      "id": "q150",
+      "question": "\"抽签\"的数学原理是什么？为什么先抽后抽概率一样？",
+      "mode": "ANY",
+      "rerank_hit_rate": 1.0,
+      "rerank_precision": 0.2777777777777778,
+      "context_recall": 1.0,
+      "evidence_coverage": -1.0,
+      "context_noise_ratio": 0.6875,
+      "promote_effect": 0.0,
+      "num_chunks": 16,
+      "source_details": [
+        {
+          "book": "必修第二册",
+          "page_start": 235,
+          "page_end": 248,
+          "in_pre_rerank": true,
+          "in_post_rerank": true,
+          "in_post_promote": true
+        }
+      ],
+      "skip_reason": null,
+      "degraded": false
+    }
+  ]
+}

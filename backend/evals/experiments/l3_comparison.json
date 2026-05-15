@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-05-15T12:11:21.397556",
+  "experiments": [
+    {
+      "name": "Baseline",
+      "status": "success",
+      "config": {
+        "RERANK_TOP_K": 12,
+        "SOURCE_KEY_MAX_PER": 0,
+        "PROMOTE_SCORE_RATIO": 0.4
+      },
+      "metrics": {
+        "context_recall": 0.8283898305084746,
+        "all_evidence_coverage": 0.5384615384615384,
+        "context_noise_ratio": 0.6242549587888572,
+        "hit_rate": 0.847457627118644,
+        "cr_any": 0.8380952380952381,
+        "cr_all": 0.75,
+        "noise_any": 0.637507043221329,
+        "noise_all": 0.5172188922188922,
+        "avg_chunks": 9.5
+      },
+      "elapsed_seconds": 91.05010509490967,
+      "raw_stats": {
+        "total_samples": 118,
+        "valid_samples": 118,
+        "skip_count": 0,
+        "degraded_count": 0,
+        "fail_fast": false,
+        "rerank_hit_rate": 0.847457627118644,
+        "rerank_precision": 0.3848870056497175,
+        "context_recall": 0.8283898305084746,
+        "context_noise_ratio": 0.6242549587888572,
+        "promote_effect": -1.1694915254237288,
+        "avg_chunks": 9.5,
+        "any_mode": {
+          "count": 105,
+          "rerank_hit_rate": 0.8380952380952381,
+          "rerank_precision": 0.37222222222222223,
+          "context_recall": 0.8380952380952381,
+          "context_noise_ratio": 0.637507043221329,
+          "promote_effect": -1.1904761904761905
+        },
+        "all_mode": {
+          "count": 13,
+          "rerank_hit_rate": 0.9230769230769231,
+          "rerank_precision": 0.48717948717948717,
+          "context_recall": 0.75,
+          "evidence_coverage": 0.5384615384615384,
+          "context_noise_ratio": 0.5172188922188922,
+          "promote_effect": -1.0
+        },
+        "elapsed_seconds": 52.3,
+        "evaluated_at": "2026-05-15T12:07:03.910903",
+        "dataset": "evals/golden_dataset_retrieval_v1.json",
+        "endpoint": "http://localhost:8000"
+      }
+    },
+    {
+      "name": "A",
+      "status": "success",
+      "config": {
+        "RERANK_TOP_K": 18,
+        "SOURCE_KEY_MAX_PER": 0,
+        "PROMOTE_SCORE_RATIO": 0.4
+      },
+      "metrics": {
+        "context_recall": 0.8538135593220338,
+        "all_evidence_coverage": 0.6153846153846154,
+        "context_noise_ratio": 0.6766548271159437,
+        "hit_rate": 0.8728813559322034,
+        "cr_any": 0.8571428571428571,
+        "cr_all": 0.8269230769230769,
+        "noise_any": 0.6889714013033341,
+        "noise_all": 0.5771748048331758,
+        "avg_chunks": 13.9
+      },
+      "elapsed_seconds": 64.14479517936707,
+      "raw_stats": {
+        "total_samples": 118,
+        "valid_samples": 118,
+        "skip_count": 0,
+        "degraded_count": 0,
+        "fail_fast": false,
+        "rerank_hit_rate": 0.8728813559322034,
+        "rerank_precision": 0.3347457627118644,
+        "context_recall": 0.8538135593220338,
+        "context_noise_ratio": 0.6766548271159437,
+        "promote_effect": -1.7118644067796611,
+        "avg_chunks": 13.9,
+        "any_mode": {
+          "count": 105,
+          "rerank_hit_rate": 0.8571428571428571,
+          "rerank_precision": 0.32222222222222224,
+          "context_recall": 0.8571428571428571,
+          "context_noise_ratio": 0.6889714013033341,
+          "promote_effect": -1.7142857142857142
+        },
+        "all_mode": {
+          "count": 13,
+          "rerank_hit_rate": 1.0,
+          "rerank_precision": 0.4358974358974359,
+          "context_recall": 0.8269230769230769,
+          "evidence_coverage": 0.6153846153846154,
+          "context_noise_ratio": 0.5771748048331758,
+          "promote_effect": -1.6923076923076923
+        },
+        "elapsed_seconds": 52.1,
+        "evaluated_at": "2026-05-15T12:08:08.076674",
+        "dataset": "evals/golden_dataset_retrieval_v1.json",
+        "endpoint": "http://localhost:8000"
+      }
+    },
+    {
+      "name": "B",
+      "status": "success",
+      "config": {
+        "RERANK_TOP_K": 18,
+        "SOURCE_KEY_MAX_PER": 3,
+        "PROMOTE_SCORE_RATIO": 0.4
+      },
+      "metrics": {
+        "context_recall": 0.760593220338983,
+        "all_evidence_coverage": 0.38461538461538464,
+        "context_noise_ratio": 0.6654355766643902,
+        "hit_rate": 0.8728813559322034,
+        "cr_any": 0.7714285714285715,
+        "cr_all": 0.6730769230769231,
+        "noise_any": 0.68359484430913,
+        "noise_all": 0.5187645687645688,
+        "avg_chunks": 7.4
+      },
+      "elapsed_seconds": 65.54048418998718,
+      "raw_stats": {
+        "total_samples": 118,
+        "valid_samples": 118,
+        "skip_count": 0,
+        "degraded_count": 0,
+        "fail_fast": false,
+        "rerank_hit_rate": 0.8728813559322034,
+        "rerank_precision": 0.3347457627118644,
+        "context_recall": 0.760593220338983,
+        "context_noise_ratio": 0.6654355766643902,
+        "promote_effect": -3.7033898305084745,
+        "avg_chunks": 7.4,
+        "any_mode": {
+          "count": 105,
+          "rerank_hit_rate": 0.8571428571428571,
+          "rerank_precision": 0.32222222222222224,
+          "context_recall": 0.7714285714285715,
+          "context_noise_ratio": 0.68359484430913,
+          "promote_effect": -3.619047619047619
+        },
+        "all_mode": {
+          "count": 13,
+          "rerank_hit_rate": 1.0,
+          "rerank_precision": 0.4358974358974359,
+          "context_recall": 0.6730769230769231,
+          "evidence_coverage": 0.38461538461538464,
+          "context_noise_ratio": 0.5187645687645688,
+          "promote_effect": -4.384615384615385
+        },
+        "elapsed_seconds": 52.3,
+        "evaluated_at": "2026-05-15T12:09:13.614930",
+        "dataset": "evals/golden_dataset_retrieval_v1.json",
+        "endpoint": "http://localhost:8000"
+      }
+    },
+    {
+      "name": "C",
+      "status": "success",
+      "config": {
+        "RERANK_TOP_K": 18,
+        "SOURCE_KEY_MAX_PER": 3,
+        "PROMOTE_SCORE_RATIO": 0.3
+      },
+      "metrics": {
+        "context_recall": 0.760593220338983,
+        "all_evidence_coverage": 0.38461538461538464,
+        "context_noise_ratio": 0.6660561895731387,
+        "hit_rate": 0.8728813559322034,
+        "cr_any": 0.7714285714285715,
+        "cr_all": 0.6730769230769231,
+        "noise_any": 0.6842922950065807,
+        "noise_all": 0.5187645687645688,
+        "avg_chunks": 7.4
+      },
+      "elapsed_seconds": 64.0106041431427,
+      "raw_stats": {
+        "total_samples": 118,
+        "valid_samples": 118,
+        "skip_count": 0,
+        "degraded_count": 0,
+        "fail_fast": false,
+        "rerank_hit_rate": 0.8728813559322034,
+        "rerank_precision": 0.3347457627118644,
+        "context_recall": 0.760593220338983,
+        "context_noise_ratio": 0.6660561895731387,
+        "promote_effect": -3.7033898305084745,
+        "avg_chunks": 7.4,
+        "any_mode": {
+          "count": 105,
+          "rerank_hit_rate": 0.8571428571428571,
+          "rerank_precision": 0.32222222222222224,
+          "context_recall": 0.7714285714285715,
+          "context_noise_ratio": 0.6842922950065807,
+          "promote_effect": -3.619047619047619
+        },
+        "all_mode": {
+          "count": 13,
+          "rerank_hit_rate": 1.0,
+          "rerank_precision": 0.4358974358974359,
+          "context_recall": 0.6730769230769231,
+          "evidence_coverage": 0.38461538461538464,
+          "context_noise_ratio": 0.5187645687645688,
+          "promote_effect": -4.384615384615385
+        },
+        "elapsed_seconds": 52.5,
+        "evaluated_at": "2026-05-15T12:10:17.616218",
+        "dataset": "evals/golden_dataset_retrieval_v1.json",
+        "endpoint": "http://localhost:8000"
+      }
+    },
+    {
+      "name": "D",
+      "status": "success",
+      "config": {
+        "RERANK_TOP_K": 18,
+        "SOURCE_KEY_MAX_PER": 2,
+        "PROMOTE_SCORE_RATIO": 0.4
+      },
+      "metrics": {
+        "context_recall": 0.7521186440677966,
+        "all_evidence_coverage": 0.38461538461538464,
+        "context_noise_ratio": 0.6548477652291211,
+        "hit_rate": 0.8728813559322034,
+        "cr_any": 0.7619047619047619,
+        "cr_all": 0.6730769230769231,
+        "noise_any": 0.67280624137767,
+        "noise_all": 0.5097985347985348,
+        "avg_chunks": 6.7
+      },
+      "elapsed_seconds": 63.73985004425049,
+      "raw_stats": {
+        "total_samples": 118,
+        "valid_samples": 118,
+        "skip_count": 0,
+        "degraded_count": 0,
+        "fail_fast": false,
+        "rerank_hit_rate": 0.8728813559322034,
+        "rerank_precision": 0.3347457627118644,
+        "context_recall": 0.7521186440677966,
+        "context_noise_ratio": 0.6548477652291211,
+        "promote_effect": -3.788135593220339,
+        "avg_chunks": 6.7,
+        "any_mode": {
+          "count": 105,
+          "rerank_hit_rate": 0.8571428571428571,
+          "rerank_precision": 0.32222222222222224,
+          "context_recall": 0.7619047619047619,
+          "context_noise_ratio": 0.67280624137767,
+          "promote_effect": -3.6857142857142855
+        },
+        "all_mode": {
+          "count": 13,
+          "rerank_hit_rate": 1.0,
+          "rerank_precision": 0.4358974358974359,
+          "context_recall": 0.6730769230769231,
+          "evidence_coverage": 0.38461538461538464,
+          "context_noise_ratio": 0.5097985347985348,
+          "promote_effect": -4.615384615384615
+        },
+        "elapsed_seconds": 52.0,
+        "evaluated_at": "2026-05-15T12:11:21.371101",
+        "dataset": "evals/golden_dataset_retrieval_v1.json",
+        "endpoint": "http://localhost:8000"
+      }
+    }
+  ],
+  "selected_best": "A",
+  "selection_criteria": "CR >= Baseline.CR → ALL EVC desc → Noise asc → B→C→D→A priority"
+}

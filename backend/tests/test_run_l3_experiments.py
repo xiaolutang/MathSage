@@ -42,6 +42,7 @@ from scripts.run_l3_experiments import (
     run_eval_l3,
     run_single_experiment,
     save_comparison_json,
+    select_best_config,
 )
 
 
@@ -893,3 +894,163 @@ class TestExperimentMatrix:
         assert b["RERANK_TOP_K"] == 12
         assert b["SOURCE_KEY_MAX_PER"] == 0
         assert b["PROMOTE_SCORE_RATIO"] == 0.4
+
+
+# ---------------------------------------------------------------------------
+# 最优配置选型测试
+# ---------------------------------------------------------------------------
+
+class TestSelectBestConfig:
+    """测试 select_best_config() 排名选型逻辑。"""
+
+    @staticmethod
+    def _make_result(
+        name: str,
+        cr: float | None = 0.82,
+        evc: float | None = 0.5,
+        noise: float | None = 0.6,
+        status: str = "success",
+        config: dict | None = None,
+    ) -> ExperimentResult:
+        return ExperimentResult(
+            name=name,
+            status=status,
+            config=config or EXPERIMENTS.get(name, {}),
+            context_recall=cr,
+            all_evidence_coverage=evc,
+            context_noise_ratio=noise,
+        )
+
+    def test_all_five_success_pick_highest_evc(self):
+        """5 组全部成功，选 ALL EVC 最高的。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+            self._make_result("A", cr=0.84, evc=0.60, noise=0.64),
+            self._make_result("B", cr=0.85, evc=0.72, noise=0.58),
+            self._make_result("C", cr=0.83, evc=0.65, noise=0.55),
+            self._make_result("D", cr=0.84, evc=0.68, noise=0.60),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "B"  # ALL EVC 0.72 最高
+
+    def test_failed_experiments_excluded(self):
+        """失败的实验从排序中排除。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+            self._make_result("A", cr=0.84, evc=0.70, noise=0.60, status="failed"),
+            self._make_result("B", cr=0.85, evc=0.60, noise=0.58),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "B"  # A failed, excluded
+
+    def test_all_cr_below_baseline_keeps_baseline(self):
+        """所有实验 CR 低于 Baseline，保留 Baseline 配置。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+            self._make_result("A", cr=0.80, evc=0.70, noise=0.55),  # CR < Baseline
+            self._make_result("B", cr=0.79, evc=0.65, noise=0.50),  # CR < Baseline
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "Baseline"
+
+    def test_tie_evc_noise_uses_diversity_priority(self):
+        """ALL EVC 和 Noise 相同时，按 B→C→D→A 优先。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("A", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("B", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("C", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("D", cr=0.82, evc=0.60, noise=0.55),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "B"  # B highest priority
+
+    def test_tie_b_c_d_a_order(self):
+        """验证完整优先级链 B > C > D > A。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("A", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("C", cr=0.82, evc=0.60, noise=0.55),
+            self._make_result("D", cr=0.82, evc=0.60, noise=0.55),
+        ]
+        best = select_best_config(results)
+        assert best.name == "C"  # B absent, C next
+
+    def test_missing_evc_excluded_from_top(self):
+        """ALL EVC 缺失的组排末位。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+            self._make_result("A", cr=0.83, evc=None, noise=0.50),  # EVC 缺失
+            self._make_result("B", cr=0.84, evc=0.60, noise=0.58),
+        ]
+        best = select_best_config(results)
+        assert best.name == "B"
+
+    def test_missing_cr_excluded(self):
+        """CR 缺失的组不满足门槛。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+            self._make_result("A", cr=None, evc=0.80, noise=0.40),  # CR 缺失
+        ]
+        best = select_best_config(results)
+        assert best.name == "Baseline"  # A 不满足门槛
+
+    def test_no_successful_experiments(self):
+        """无成功实验返回 None。"""
+        results = [
+            self._make_result("Baseline", status="failed"),
+            self._make_result("A", status="failed"),
+        ]
+        best = select_best_config(results)
+        assert best is None
+
+    def test_noise_tiebreak(self):
+        """ALL EVC 相同时，Noise 低的胜出。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.60, noise=0.62),
+            self._make_result("A", cr=0.83, evc=0.65, noise=0.58),
+            self._make_result("B", cr=0.84, evc=0.65, noise=0.52),  # Same EVC, lower noise
+        ]
+        best = select_best_config(results)
+        assert best.name == "B"
+
+    def test_baseline_always_passes_threshold(self):
+        """Baseline 自身 CR 总是通过门槛。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62),
+        ]
+        best = select_best_config(results)
+        assert best.name == "Baseline"
+
+    def test_selected_with_missing_noise(self):
+        """被选中的最优结果 Noise 缺失时不会崩溃。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=None),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.context_noise_ratio is None  # None metric survives selection
+
+    def test_baseline_failed_no_cr_gate(self):
+        """Baseline 失败时无法建立 CR 门槛，所有成功的都是候选。"""
+        results = [
+            self._make_result("Baseline", cr=0.82, evc=0.54, noise=0.62, status="failed"),
+            self._make_result("A", cr=0.80, evc=0.60, noise=0.55),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "A"  # Baseline failed, no gate → A wins by EVC
+
+    def test_baseline_absent_all_candidates(self):
+        """无 Baseline 时所有成功的都是候选。"""
+        results = [
+            self._make_result("A", cr=0.84, evc=0.60, noise=0.58),
+            self._make_result("B", cr=0.85, evc=0.70, noise=0.55),
+        ]
+        best = select_best_config(results)
+        assert best is not None
+        assert best.name == "B"  # No Baseline, B has highest EVC
