@@ -85,6 +85,9 @@ class Settings(BaseSettings):
     # ---- Promote 阶段 score 过滤 ----
     PROMOTE_SCORE_RATIO: float = 0.0
 
+    # ---- Source Key Diversity 后处理 ----
+    SOURCE_KEY_MAX_PER: int = 0  # 0=禁用
+
     # ---- RRF 融合参数 ----
     RRF_K: int = 20
 
@@ -176,6 +179,13 @@ class Settings(BaseSettings):
     def promote_score_ratio_in_range(cls, v: float) -> float:
         if not 0.0 <= v <= 1.0:
             raise ValueError("PROMOTE_SCORE_RATIO must be between 0.0 and 1.0")
+        return v
+
+    @field_validator("SOURCE_KEY_MAX_PER")
+    @classmethod
+    def source_key_max_per_non_negative(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("SOURCE_KEY_MAX_PER must be >= 0")
         return v
 
     @field_validator("API_PORT")
