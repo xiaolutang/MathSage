@@ -1,12 +1,9 @@
 import { useState } from 'react'
+import { BookOpen, FileText, Image as ImageIcon, ChevronDown, Hash } from 'lucide-react'
 import type { Citation } from '../../types'
 
 /**
  * Props for a single CitationCard.
- *
- * @param citation - The citation data to display.
- * @param index - 1-based index for numbering display.
- * @param onViewImage - Optional callback to view the original page/image.
  */
 interface CitationCardProps {
   citation: Citation
@@ -16,130 +13,87 @@ interface CitationCardProps {
 
 /**
  * CitationCard displays a single reference with collapsible details.
- *
- * **Collapsed state** (default): Shows a one-line summary with index number,
- * book name, and page number.
- *
- * **Expanded state**: Reveals full source info (chapter, section, preview text)
- * and the "查看原文图片" action link.
  */
 export function CitationCard({ citation, index, onViewImage }: CitationCardProps) {
   const [expanded, setExpanded] = useState(false)
   const { source_book, chapter, section, page, chunk_type, preview } = citation
 
   return (
-    <div className="academic-card overflow-hidden transition-shadow hover:shadow-md">
+    <div className="academic-card overflow-hidden transition-all duration-200 hover:shadow-md border-slate-200">
       {/* Collapsed header — always visible */}
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left cursor-pointer hover:bg-slate-50 transition-colors"
+        className="w-full flex items-center gap-2.5 px-3 py-2 text-left cursor-pointer hover:bg-slate-50/80 transition-colors"
       >
         {/* Index badge */}
-        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold shrink-0">
+        <span className="inline-flex items-center justify-center w-5 h-5 rounded-lg bg-slate-100 text-slate-500 text-[10px] font-bold shrink-0 border border-slate-200">
           {index}
         </span>
 
         {/* One-line summary */}
-        <span className="text-sm text-slate-800 truncate flex-1">
+        <span className="text-xs font-medium text-slate-700 truncate flex-1">
           {source_book}
-          {chapter ? ` - ${chapter}` : ''}
-          {section ? `, ${section}` : ''}
-          {page ? `, p.${page}` : ''}
+          {chapter ? ` · ${chapter}` : ''}
+          {page ? ` · p.${page}` : ''}
         </span>
 
         {chunk_type && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 shrink-0">
+          <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-600 border border-blue-100 shrink-0">
             {chunk_type}
           </span>
         )}
 
         {/* Expand/collapse chevron */}
-        <svg
-          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {/* Expanded details */}
       {expanded && (
-        <div className="px-3 pb-3 pt-1 border-t border-slate-100">
+        <div className="px-3 pb-3 pt-2 border-t border-slate-100 bg-slate-50/30">
           {/* Source info with icons */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-2">
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
-              {source_book}
-            </span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+              <span className="truncate">{source_book}</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+              <FileText className="w-3.5 h-3.5 text-slate-400" />
+              <span>Page {page}</span>
+            </div>
             {chapter && (
-              <span className="flex items-center gap-1">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 6h16M4 12h16M4 18h7"
-                  />
-                </svg>
-                {chapter}
-              </span>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Hash className="w-3.5 h-3.5 text-slate-400" />
+                <span className="truncate">{chapter}</span>
+              </div>
             )}
             {section && (
-              <span className="flex items-center gap-1">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-                {section}
-              </span>
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Hash className="w-3.5 h-3.5 text-slate-400" />
+                <span className="truncate">{section}</span>
+              </div>
             )}
-            <span className="flex items-center gap-1">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-                />
-              </svg>
-              p.{page}
-            </span>
           </div>
 
           {/* Preview text */}
           {preview && (
-            <p className="mt-2 text-xs text-slate-500 leading-relaxed">{preview}</p>
+            <div className="relative">
+              <p className="text-[11px] text-slate-600 leading-relaxed pl-3 border-l-2 border-slate-200 py-0.5 italic">
+                "{preview}"
+              </p>
+            </div>
           )}
 
-          {/* View original image link — only shown when a handler is provided */}
+          {/* View original image link */}
           {onViewImage && (
             <button
               type="button"
               onClick={() => onViewImage(citation)}
-              className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+              className="mt-3 inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-slate-600 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 transition-all cursor-pointer shadow-sm"
             >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                />
-              </svg>
+              <ImageIcon className="w-3 h-3" />
               查看原文图片
             </button>
           )}
@@ -151,9 +105,6 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
 
 /**
  * Props for the CitationList component.
- *
- * @param citations - Array of citation objects to display.
- * @param onViewImage - Optional callback to view the original page/image.
  */
 interface CitationListProps {
   citations: Citation[]
@@ -162,15 +113,17 @@ interface CitationListProps {
 
 /**
  * CitationList renders multiple citations with numbered badges.
- * Each citation starts collapsed as a one-line summary and expands on click.
  */
 export function CitationList({ citations, onViewImage }: CitationListProps) {
   if (!citations || citations.length === 0) return null
 
   return (
-    <div className="mt-2 pt-2 border-t border-slate-200">
-      <p className="text-xs font-medium text-slate-500 mb-1.5">References:</p>
-      <div className="flex flex-col gap-1.5">
+    <div className="mt-3 pt-3 border-t border-slate-100">
+      <div className="flex items-center gap-1.5 mb-2">
+        <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">References</p>
+      </div>
+      <div className="flex flex-col gap-2">
         {citations.map((citation, index) => (
           <CitationCard
             key={index}
@@ -183,3 +136,4 @@ export function CitationList({ citations, onViewImage }: CitationListProps) {
     </div>
   )
 }
+

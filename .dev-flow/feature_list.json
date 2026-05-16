@@ -204,13 +204,18 @@
       "description": "Refine CitationCard and ImageModal to match the new academic theme.",
       "verification": "Visual check: Citation cards are more compact and elegant.",
       "depends_on": ["F003"],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "acceptance_criteria": [
         "Citation cards use consistent rounded-xl and slate-200 borders.",
         "Image modal has a backdrop-blur effect.",
         "Close buttons and headers use Lucide icons."
-      ]
+      ],
+      "started_at": "2026-05-16T12:45:00Z",
+      "completed_at": "2026-05-16T13:15:00Z",
+      "actual_minutes": 30,
+      "execution_notes": "Refined CitationCard and ImageModal with academic styling, Lucide icons, and backdrop-blur. Verified visually.",
+      "evidence_file": ".dev-flow/evidence/F004.md"
     },
     {
       "id": "F005",
