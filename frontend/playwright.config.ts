@@ -5,7 +5,7 @@ export default defineConfig({
   timeout: 60000,
   retries: 0,
   use: {
-    baseURL: 'https://localhost/rag/',
+    baseURL: 'http://localhost:4173/rag/',
     headless: true,
     actionTimeout: 10000,
     ignoreHTTPSErrors: true,
