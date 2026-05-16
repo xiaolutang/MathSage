@@ -149,7 +149,7 @@
       "description": "Redesign Sidebar to be more modern with lucide icons and refined spacing.",
       "verification": "Visual check: Sidebar has new icons and floating-like feel; Incremental visual test passed.",
       "depends_on": ["F001"],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "acceptance_criteria": [
         "All hand-written SVGs in Sidebar replaced with Lucide icons.",
@@ -161,7 +161,12 @@
           "name": "Incremental Visual Check",
           "command": "npx playwright test --grep @sidebar"
         }
-      ]
+      ],
+      "started_at": "2026-05-16T11:30:00Z",
+      "completed_at": "2026-05-16T12:00:00Z",
+      "actual_minutes": 30,
+      "execution_notes": "Redesigned Sidebar with Lucide icons and rounded-xl corners. Updated palette to slate. Verified via visual regression test tag @sidebar.",
+      "evidence_file": ".dev-flow/evidence/F002.md"
     },
     {
       "id": "F003",
