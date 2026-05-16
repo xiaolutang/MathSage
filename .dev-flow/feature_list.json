@@ -90,8 +90,11 @@
       "description": "定义视频元数据 JSON schema（id、title、file、keywords、chapters、duration、description）和匹配接口 match_video(query: str, chapters: list[str]) -> Optional[VideoMeta]。元数据文件位于 backend/app/video/video_metadata.json",
       "verification": "VideoMeta 数据模型定义完整，video_metadata.json schema 文件就绪，match_video 接口签名明确",
       "depends_on": [],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-05-16T22:00:00",
+      "completed_at": "2026-05-16T22:08:00",
+      "commit": "748a0c6",
+      "summary": "VideoMeta model 7字段定义完成，video_metadata.json 含极限条目，match_video 纯规则匹配实现，评估通过 Grade A",
       "priority": "high",
       "user_stories": [
         "作为开发者，我希望有统一的视频元数据格式，以便前后端能基于同一份契约开发"
@@ -109,7 +112,11 @@
       "description": "实现 match_video() 函数：对 rewritten_query 做关键词匹配，结合 retrieved_chunks 的 chapter 元数据进行二次确认。匹配逻辑：query 包含任一 keyword 且 chunks 的 chapter 与视频 chapters 有交集 → 命中",
       "verification": "输入'什么是函数极限'返回 limit VideoMeta，输入'椭圆的标准方程'返回 None",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-16T22:08:00",
+      "completed_at": "2026-05-16T22:08:00",
+      "commit": "748a0c6",
+      "summary": "S01 超额交付已完整实现 match_video，B01 范围被覆盖",
       "priority": "high",
       "user_stories": [
         "作为系统，我需要根据用户问题自动匹配最相关的教学视频",
@@ -128,7 +135,8 @@
       "description": "在 FastAPI main.py 中挂载 /api/videos/ 静态文件路由，指向 backend/static/videos/ 目录。创建目录结构，配置 Docker volume 挂载确保部署后视频可访问",
       "verification": "curl http://localhost:8000/api/videos/limit.mp4 返回 200 和视频内容（放置测试视频文件）",
       "depends_on": [],
-      "status": "pending",
+      "status": "in_progress",
+      "started_at": "2026-05-16T22:10:00",
       "priority": "medium",
       "user_stories": [
         "作为前端，我需要通过 URL 直接访问视频文件"
@@ -332,7 +340,7 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 0,
+    "completed": 2,
     "in_progress": 0,
     "pending": 12
   },

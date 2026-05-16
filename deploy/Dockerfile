@@ -49,7 +49,7 @@ COPY --from=builder /app/app /app/app
 COPY --from=frontend-builder /app/dist /app/static/frontend
 COPY deploy/static_app.py /app/static_app.py
 
-RUN mkdir -p data/chroma_db data/raw data/parsed data/images
+RUN mkdir -p data/chroma_db data/raw data/parsed data/images static/videos
 
 EXPOSE 8000
 
