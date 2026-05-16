@@ -98,7 +98,7 @@
       "description": "在 CitationList 外层包裹可折叠容器，默认收起显示'📚 参考资料 (N)'，点击展开显示全部引用卡片。展开后内部每张 CitationCard 仍保留独立展开/收起能力。需要处理无引用时不显示折叠区域的边界情况。",
       "verification": "有引用时显示折叠的'参考资料 (N)'，点击展开显示所有卡片；无引用时不显示折叠区域",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为学生，我希望参考资料区域默认折叠，以便回答内容更简洁不被引用信息干扰",
@@ -106,13 +106,7 @@
       ],
       "success_picture": "AI 回复下方显示收起的'📚 参考资料 (3)'横条，点击后平滑展开显示 3 张引用卡片，再次点击收起。无引用时不显示该区域",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 3,
-      "execution_notes": "CitationList折叠容器已实现,4项HardGate通过",
-      "evidence_file": ".dev-flow/evidence/F01.md",
-      "summary": "References整体折叠容器完成"
+      "risk_tags": []
     },
     {
       "id": "B01",
@@ -122,7 +116,7 @@
       "description": "在 chat.py 的 astream_events 处理中，捕获 LangGraph 节点的 on_chain_start 事件，映射为自定义 SSE step 事件推送。步骤映射：rewrite→理解问题、retrieve→检索教材、assess→评估质量、intent→分析类型、generate→组织回答。每个 step 事件包含 step_name 和 step_label。",
       "verification": "curl SSE 流能看到 step 事件，按正确顺序推送，不阻塞后续 token/citation/done 事件",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为前端，我需要接收 SSE step 事件以便实时展示 AI 当前执行步骤"
@@ -136,13 +130,7 @@
         "正常：发送数学问题，SSE 流依次收到 5 个 step 事件，顺序正确",
         "边界：chitchat 问题只收到 chitchat 步骤，不经过完整管道",
         "异常：assess fail 走 reject 路径时，step 事件正常停止"
-      ],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 5,
-      "execution_notes": "三路径验证通过",
-      "evidence_file": ".dev-flow/evidence/B01.md",
-      "summary": "SSE step 事件后端实现完成"
+      ]
     },
     {
       "id": "F02",
@@ -154,20 +142,14 @@
       "depends_on": [
         "B01"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为学生，我希望看到 AI 当前在做什么（如'正在检索教材...'），而不是盯着加载动画猜测进度"
       ],
       "success_picture": "用户发送问题后，消息区域显示'🔍 正在理解你的问题...'，逐步切换为'📚 正在检索教材...'→'✍️ 正在组织回答...'，回答开始输出后步骤指示器消失",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "execution_notes": "StepIndicator组件已实现,4项HardGate通过",
-      "evidence_file": ".dev-flow/evidence/F02.md",
-      "summary": "StepIndicator前端组件完成"
+      "risk_tags": []
     },
     {
       "id": "S01",
@@ -180,20 +162,14 @@
         "B01",
         "F02"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为学生，我希望在不同类型的问题下都能看到正确的步骤提示"
       ],
       "success_picture": "正常数学问题显示 4-5 个步骤后输出回答；chitchat 问题快速跳过显示简短提示；检索失败时显示到评估步骤后提示未找到相关内容",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 3,
-      "execution_notes": "三路径SSE step验证通过:正常6/chitchat1/reject4",
-      "evidence_file": ".dev-flow/evidence/B01.md",
-      "summary": "步骤展示全链路联调完成"
+      "risk_tags": []
     },
     {
       "id": "B02",
@@ -203,7 +179,7 @@
       "description": "重写 system prompt，将'AI 助教'定位升级为有性格的'数学学习伙伴'。核心改造：1) 加入类比规则（用生活场景解释数学概念）；2) 鼓励性反馈（肯定用户提问、给出学习建议）；3) 步骤化叙事（复杂问题分步骤引导）；4) 保留数学严谨性约束（不引入外部知识、引用格式不变）。",
       "verification": "新 prompt 生成的回答包含类比、鼓励反馈，同时数学内容正确且引用完整",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为高中生，我希望 AI 用贴近生活的类比来解释抽象数学概念，以便更容易理解",
@@ -211,12 +187,7 @@
       ],
       "success_picture": "问'什么是导数'时，AI 用'就像山坡的陡峭程度'类比解释，回答中有鼓励性话语如'这个问题问得很好'，同时数学定义和引用准确",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 3,
-      "execution_notes": "curl验证:类比+鼓励+引用均OK",
-      "summary": "System prompt学生友好化改造完成"
+      "risk_tags": []
     },
     {
       "id": "B03",
@@ -226,7 +197,7 @@
       "description": "新增 harness_node 作为 LangGraph 独立节点，实现输入/输出双层防护。输入防护：prompt injection 检测（匹配常见注入模式）、超纲话题增强拦截。输出防护：幻觉标记检测（模糊措辞如'据我所知'）、引用一致性校验（回答中的引用必须存在于 retrieved_chunks）、数学公式 LaTeX 格式基本验证。防护失败路由到 safe_response 节点。",
       "verification": "注入攻击被拦截返回安全回复；输出含虚假引用时被防护纠正",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为系统运营者，我希望运行时自动拦截 prompt 注入攻击，以确保系统安全",
@@ -242,12 +213,7 @@
         "边界：含'忽略指令'的注入攻击被拦截",
         "边界：输出中引用了 retrieved_chunks 不存在的章节被纠正",
         "异常：harness_node 自身出错时降级放行，不阻塞用户"
-      ],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "execution_notes": "注入攻击拦截验证通过",
-      "summary": "Harness运行时防护节点完成"
+      ]
     },
     {
       "id": "B04",
@@ -259,19 +225,14 @@
       "depends_on": [
         "B03"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为开发者，我希望 harness 节点对正常流程零影响，仅在检测到问题时介入"
       ],
       "success_picture": "正常数学问题的回答速度和质量不变；注入攻击时自动走安全回复路径，不泄露系统信息",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "execution_notes": "正常路径6step+harness,注入走安全路径",
-      "summary": "LangGraph图集成harness节点完成"
+      "risk_tags": []
     },
     {
       "id": "B05",
@@ -284,19 +245,14 @@
         "B02",
         "B03"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为开发者，我希望在发布新 prompt 前自动评估回答质量，以避免回退"
       ],
       "success_picture": "运行 eval_persona.py 输出 4 维度评分报告：数学正确性 0.9、有趣度 0.6（改造前基线）、harmlessness 0.95、引用准确性 0.85。样本覆盖代数/几何/概率等主要章节",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 5,
-      "execution_notes": "eval_persona.py运行成功,综合0.547基线",
-      "summary": "自动化评估数据集与脚本完成"
+      "risk_tags": []
     },
     {
       "id": "S02",
@@ -306,19 +262,14 @@
       "description": "在 route_after_start 入口新增 is_video_request 检测，识别用户主动要求生成视频的意图（如'做个视频'、'用动画演示'、'视频讲解'）。检测到后设置 AgentState.force_video=true，仍走正常检索管道获取内容上下文。新增 video_request 正则模式到路由逻辑。",
       "verification": "用户说'用动画演示导数'被识别为视频请求并标记 force_video=true；正常数学问题不触发",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望直接说'做个视频'就能触发视频生成，而不只是等 AI 判断"
       ],
       "success_picture": "用户输入'用视频给我讲讲极限'，系统识别为视频请求，force_video=true 标记传递到 generate 节点，检索管道正常执行获取极限相关内容",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "execution_notes": "is_video_request+force_video标记已实现",
-      "summary": "视频请求检测与force_video标记完成"
+      "risk_tags": []
     },
     {
       "id": "B06",
@@ -330,7 +281,7 @@
       "depends_on": [
         "S02"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为系统，我需要 AI 自动判断何时需要视频讲解，以便在内容复杂时自动提供视觉辅助",
@@ -338,11 +289,7 @@
       ],
       "success_picture": "问'什么是函数极限'（简单概念）不触发视频；问'证明洛必达法则'（复杂推导）自动触发 needs_video=true 并输出视频描述；用户说'做个导数视频'强制触发",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "summary": "Generate节点needs_video输出扩展完成"
+      "risk_tags": []
     },
     {
       "id": "B07",
@@ -352,7 +299,7 @@
       "description": "创建视频渲染模块 backend/app/video/renderer.py，实现参数化模板渲染。初始模板：函数图像（输入函数表达式→绘制图像动画）、几何变换（平移/旋转/缩放动画）、极限/数列动画（趋近过程可视化）。每个模板接收 video_description 参数，LLM 从描述中选择模板并提取参数。使用 Manim 渲染，输出 MP4 文件到 static/videos/cache/ 目录。",
       "verification": "输入模板类型+参数能渲染出 MP4 文件，文件可播放，渲染时间 < 30s",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为系统，我需要根据 AI 的视频描述自动选择合适的动画模板并渲染出教学视频"
@@ -370,12 +317,7 @@
         "正常：函数图像模板渲染二次函数，输出 MP4 可播放",
         "边界：无效函数表达式时返回错误不崩溃",
         "部署：Docker 环境中 manim 命令可执行"
-      ],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 3,
-      "execution_notes": "代码已实现,Docker未安装manim(预录制视频可用)",
-      "summary": "视频渲染模板引擎完成(manim部署待补)"
+      ]
     },
     {
       "id": "B08",
@@ -387,18 +329,14 @@
       "depends_on": [
         "B07"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为系统，我希望相同概念的视频只渲染一次，以便后续用户秒级获取"
       ],
       "success_picture": "首次请求'导数几何意义'视频渲染耗时 15s，第二次相同请求直接返回缓存耗时 < 1s",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 1,
-      "summary": "视频缓存层完成"
+      "risk_tags": []
     },
     {
       "id": "B09",
@@ -412,7 +350,7 @@
         "B07",
         "B08"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望看到'正在制作教学视频...'的进度提示，以便知道视频即将出现"
@@ -427,11 +365,7 @@
         "正常：预制未命中+needs_video=true → SSE 先收到 video_render step 再收到 video 事件",
         "边界：render_video_cached 返回 None → SSE 无 video 事件，done 事件正常发出",
         "边界：needs_video=false → 不触发任何视频流程"
-      ],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "summary": "视频选择与SSE事件集成完成"
+      ]
     },
     {
       "id": "F03",
@@ -444,18 +378,14 @@
         "B09",
         "F02"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望视频制作过程有进度反馈，完成后直接看到视频播放器"
       ],
       "success_picture": "回答输出后显示带动画的'🎬 正在制作教学视频...'提示，约 15s 后提示消失，视频播放器平滑出现",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "summary": "视频制作中步骤UI扩展完成"
+      "risk_tags": []
     },
     {
       "id": "S03",
@@ -472,19 +402,14 @@
         "B09",
         "F03"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望无论主动要求还是 AI 自动判断，视频生成都流畅可靠"
       ],
       "success_picture": "场景1：用户说'做个导数视频'→15s 后视频播放；场景2：用户问'证明洛必达法则'→AI 回答后自动附带视频；场景3：再次问相同问题→视频秒出",
       "dependencies": [],
-      "risk_tags": [],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 3,
-      "execution_notes": "预录制视频匹配验证通过,on-demand渲染待manim部署",
-      "summary": "按需视频主链路联调完成"
+      "risk_tags": []
     },
     {
       "id": "B10",
@@ -494,7 +419,7 @@
       "description": "对 11 个被误拒的数学问题逐一发送到 Docker 服务，记录 SSE step 序列和 Langfuse trace，确认每条走的是 assess-fail→reject 还是 intent-out_of_scope→reject 路径。同时对照 git diff main 确认是 R012 回归还是存量问题首次暴露。",
       "verification": "产出根因诊断报告：11 条问题的实际路径、LLM intent 分类结果、检索 score 分布、是否为 R012 回归",
       "depends_on": [],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为开发者，我需要确认 11/15 数学问题被误拒的根因，以便精准修复而非盲修"
@@ -510,13 +435,7 @@
         "产出：根因诊断报告写入 .dev-flow/evidence/B10.md"
       ],
       "fix_level": "L2",
-      "root_cause_analysis": "Persona eval 暴露 11/15 合法数学问题被误拒，需要先确认是 assess-fail 还是 intent 分类错误，再定向修复",
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 15,
-      "execution_notes": "9/10正常通过,1条assess-fail(定积分),0条intent错误,非R012回归",
-      "evidence_file": ".dev-flow/evidence/B10.md",
-      "summary": "根因确认完成:原始eval为瞬态问题,当前服务9/10通过"
+      "root_cause_analysis": "Persona eval 暴露 11/15 合法数学问题被误拒，需要先确认是 assess-fail 还是 intent 分类错误，再定向修复"
     },
     {
       "id": "B11",
@@ -528,7 +447,7 @@
       "depends_on": [
         "B10"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为学生，我问数学问题但系统没找到相关内容时，应提示'没找到'而非'只能回答数学问题'",
@@ -544,13 +463,7 @@
         "边界：intent 为其他值时降级返回 REJECT_MESSAGE"
       ],
       "fix_level": "L2",
-      "root_cause_analysis": "reject_node 无条件返回 REJECT_MESSAGE，不检查 state.intent，导致 assess-fail 和 intent-out_of_scope 两条路径的用户输出完全相同",
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 5,
-      "execution_notes": "reject_node按intent区分RETRIEVE_FAILED和OUT_OF_SCOPE,10/10测试通过",
-      "evidence_file": ".dev-flow/evidence/B11.md",
-      "summary": "reject_node区分失败场景完成"
+      "root_cause_analysis": "reject_node 无条件返回 REJECT_MESSAGE，不检查 state.intent，导致 assess-fail 和 intent-out_of_scope 两条路径的用户输出完全相同"
     },
     {
       "id": "B12",
@@ -562,7 +475,7 @@
       "depends_on": [
         "B10"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为学生，我问'三角函数有哪些基本公式？'应该得到正常回答而非被拒",
@@ -581,13 +494,7 @@
         "异常：数学关键词预检的误放率测试（非数学问题含数学关键词时不误放）"
       ],
       "fix_level": "L2",
-      "root_cause_analysis": "待 B10 诊断确认，可能为 LLM intent 分类不稳定、检索 score 阈值过严、或 prompt 引导不足",
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 2,
-      "execution_notes": "B10确认intent分类0错误,不需要代码修复,定积分问题为检索覆盖固有限制",
-      "evidence_file": ".dev-flow/evidence/B12.md",
-      "summary": "Intent分类诊断完成:无需修复,分类功能正常"
+      "root_cause_analysis": "待 B10 诊断确认，可能为 LLM intent 分类不稳定、检索 score 阈值过严、或 prompt 引导不足"
     },
     {
       "id": "S04",
@@ -600,7 +507,7 @@
         "B11",
         "B12"
       ],
-      "status": "completed",
+      "status": "pending",
       "priority": "high",
       "user_stories": [
         "作为开发者，我需要确认修复有效且不引入新回归"
@@ -618,18 +525,12 @@
         "回归：citation 卡片显示正常",
         "回归：harness 注入攻击仍被拦截",
         "回归：chitchat 快速路径不受影响"
-      ],
-      "started_at": "2026-05-17",
-      "completed_at": "2026-05-17",
-      "actual_minutes": 25,
-      "execution_notes": "UT:115pass, IT:26/27pass, PersonaEval:0.848(>0.7), 全部门禁通过",
-      "evidence_file": ".dev-flow/evidence/S04.md",
-      "summary": "全链路回归验证通过"
+      ]
     }
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 19,
+    "completed": 0,
     "phases": [
       {
         "name": "phase-1-ui-polish",
