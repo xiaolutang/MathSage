@@ -404,9 +404,9 @@
       "id": "B09",
       "phase": "phase-3-on-demand-video",
       "module": "backend",
-      "name": "视频生成 SSE step 事件集成",
-      "description": "当 needs_video=true 时，generate 节点完成后触发视频渲染流程，SSE 推送 step 事件'🎬 正在制作教学视频...'。视频渲染完成后推送 video 事件（复用现有 video 事件格式）。渲染过程中不阻塞 token 输出（视频步骤在回答完成后触发）。",
-      "verification": "needs_video=true 时 SSE 流在 done 前收到 video step 和 video 事件",
+      "name": "视频选择与 SSE 事件集成",
+      "description": "在 harness 终端节点中实现视频选择策略（预制优先→按需兜底→静默跳过）：1) 优先通过 build_video_event 匹配预制视频；2) 预制未命中且 needs_video=true 时，推送 SSE step '正在制作教学视频...' 并调用 render_video_cached 按需渲染；3) 渲染失败时静默跳过，不阻塞 done 事件。两种来源复用同一 SSE video 事件格式。",
+      "verification": "① 预制命中时 SSE 收到 video 事件且不触发 render_video_cached；② 预制未命中+needs_video=true 时 SSE 先收到 video step 再收到 video 事件；③ 两者都失败时 done 事件正常发出，无 video 事件",
       "depends_on": [
         "B06",
         "B07",
@@ -422,10 +422,16 @@
       "risk_tags": [
         "network"
       ],
+      "test_tasks": [
+        "正常：预制视频命中（问'什么是导数'）→ SSE 收到 video 事件，不触发 video_render step",
+        "正常：预制未命中+needs_video=true → SSE 先收到 video_render step 再收到 video 事件",
+        "边界：render_video_cached 返回 None → SSE 无 video 事件，done 事件正常发出",
+        "边界：needs_video=false → 不触发任何视频流程"
+      ],
       "started_at": "2026-05-17",
       "completed_at": "2026-05-17",
       "actual_minutes": 2,
-      "summary": "视频生成SSE step事件集成完成"
+      "summary": "视频选择与SSE事件集成完成"
     },
     {
       "id": "F03",
