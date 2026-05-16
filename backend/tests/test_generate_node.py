@@ -574,6 +574,294 @@ class TestGenerateNodeChunkFormats:
 
 
 # ---------------------------------------------------------------------------
+# B06: _evaluate_video_need 视频需求评估测试
+# ---------------------------------------------------------------------------
+
+
+class TestEvaluateVideoNeedForceVideo:
+    """force_video=True 强制触发测试。"""
+
+    def test_force_video_true_returns_needs_video_true(self):
+        """force_video=True 时 needs_video 必定为 True，无论回答内容。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, video_description = _evaluate_video_need(
+            answer="这是一个简单的回答。",
+            query="做个导数视频",
+            force_video=True,
+        )
+
+        assert needs_video is True
+        assert video_description == "做个导数视频"
+
+    def test_force_video_true_ignores_simple_answer(self):
+        """force_video=True 时即使回答简单也触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, _ = _evaluate_video_need(
+            answer="导数是变化率。",
+            query="给我做个视频",
+            force_video=True,
+        )
+
+        assert needs_video is True
+
+    def test_force_video_description_equals_query(self):
+        """force_video=True 时 video_description 等于用户查询。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        query = "用动画演示洛必达法则"
+        _, video_description = _evaluate_video_need(
+            answer="任何回答",
+            query=query,
+            force_video=True,
+        )
+
+        assert video_description == query
+
+
+class TestEvaluateVideoNeedComplexAnswer:
+    """复杂回答自动触发测试。"""
+
+    def test_complex_answer_triggers_video(self):
+        """回答包含 >=3 个公式且有关键词时触发 needs_video=True。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "证明洛必达法则：\n"
+            "首先，由 $f(x) = \\lim_{x \\to a}$ 和 $g(x) = \\lim_{x \\to a}$\n"
+            "然后，我们可以得出 $\\frac{f'(x)}{g'(x)} = L$\n"
+            "综上，洛必达法则得证。"
+        )
+        needs_video, video_description = _evaluate_video_need(
+            answer=answer,
+            query="证明洛必达法则",
+            force_video=False,
+        )
+
+        assert needs_video is True
+        assert video_description == "证明洛必达法则"
+
+    def test_complex_answer_with_proof_keyword(self):
+        """包含'证明'关键词 + 公式密度够高时触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "证明如下：\n"
+            "$f(x) = x^2$\n"
+            "$g(x) = 2x + 1$\n"
+            "$h(x) = f(g(x))$"
+        )
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="证明复合函数",
+            force_video=False,
+        )
+
+        assert needs_video is True
+
+    def test_complex_answer_with_derivations(self):
+        """包含'推导'关键词 + 公式密度够高时触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "推导过程：\n"
+            "$\\sin(x) + \\cos(x) = 1$\n"
+            "$\\tan(x) = \\frac{\\sin(x)}{\\cos(x)}$\n"
+            "$\\sec(x) = \\frac{1}{\\cos(x)}$"
+        )
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="三角恒等式推导",
+            force_video=False,
+        )
+
+        assert needs_video is True
+
+    def test_complex_answer_with_steps(self):
+        """包含'步骤'关键词 + 公式密度够高时触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "解题步骤如下：\n"
+            "首先，设 $f(x) = x^3 - 2x$\n"
+            "然后，求导 $f'(x) = 3x^2 - 2$\n"
+            "综上，极值点为 $x = \\pm\\sqrt{2/3}$"
+        )
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="求函数极值",
+            force_video=False,
+        )
+
+        assert needs_video is True
+
+
+class TestEvaluateVideoNeedSimpleAnswer:
+    """简单回答不触发测试。"""
+
+    def test_simple_answer_no_video(self):
+        """简单回答（无公式无关键词）不触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, video_description = _evaluate_video_need(
+            answer="函数极限是函数在某一点附近的变化趋势。",
+            query="什么是函数极限",
+            force_video=False,
+        )
+
+        assert needs_video is False
+        assert video_description == ""
+
+    def test_simple_definition_no_video(self):
+        """简单定义回答不触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, _ = _evaluate_video_need(
+            answer="导数表示函数在某一点的瞬时变化率。",
+            query="导数是什么",
+            force_video=False,
+        )
+
+        assert needs_video is False
+
+    def test_simple_concept_no_video(self):
+        """概念解释不触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, _ = _evaluate_video_need(
+            answer="连续函数是指在其定义域内没有间断的函数。",
+            query="什么是连续函数",
+            force_video=False,
+        )
+
+        assert needs_video is False
+
+
+class TestEvaluateVideoNeedBoundaryConditions:
+    """边界条件测试。"""
+
+    def test_formulas_below_threshold_with_keyword(self):
+        """公式密度 < 3 但有关键词 → 不触发（双条件需同时满足）。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = "证明：由 $f(x) = x$ 可得结论。"
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="证明f(x)=x",
+            force_video=False,
+        )
+
+        assert needs_video is False
+
+    def test_formulas_above_threshold_with_latex_match(self):
+        """公式密度 >= 3 且含 LaTeX 公式标记($...$ 同时作为公式和关键词) -> 触发。
+
+        _COMPLEXITY_KEYWORDS 包含 $.*?$ 模式，LaTeX 公式本身即为复杂度标记。
+        因此公式密度 >= 3 的回答自然满足双条件。
+        """
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "常见公式：\n"
+            "$a^2 + b^2 = c^2$\n"
+            "$S = \\pi r^2$\n"
+            "$V = \\frac{4}{3}\\pi r^3$"
+        )
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="列举常见公式",
+            force_video=False,
+        )
+
+        # LaTeX 公式同时匹配公式密度和关键词条件
+        assert needs_video is True
+
+    def test_empty_answer_no_video(self):
+        """空回答不触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        needs_video, video_description = _evaluate_video_need(
+            answer="",
+            query="什么是导数",
+            force_video=False,
+        )
+
+        assert needs_video is False
+        assert video_description == ""
+
+    def test_exactly_three_formulas_with_keyword(self):
+        """恰好 3 个公式 + 关键词 → 触发。"""
+        from app.agent.nodes.generate import _evaluate_video_need
+
+        answer = (
+            "证明：\n"
+            "$f(x) = x^2$\n"
+            "$g(x) = 2x$\n"
+            "$h(x) = x + 1$"
+        )
+        needs_video, _ = _evaluate_video_need(
+            answer=answer,
+            query="证明",
+            force_video=False,
+        )
+
+        assert needs_video is True
+
+
+class TestEvaluateVideoNeedIntegrateWithNode:
+    """_evaluate_video_need 与 generate_node 集成测试。"""
+
+    @patch("app.agent.nodes.generate.call_llm_messages")
+    def test_generate_node_force_video_in_state(self, mock_llm):
+        """state 中 force_video=True 时 generate_node 返回 needs_video=True。"""
+        from app.agent.nodes.generate import generate_node
+
+        mock_llm.return_value = "导数是瞬时变化率。"
+
+        state = _make_state_with_chunks(query="做个导数视频")
+        state["force_video"] = True
+
+        result = generate_node(state)
+
+        assert result["needs_video"] is True
+        assert result["video_description"] == "做个导数视频"
+
+    @patch("app.agent.nodes.generate.call_llm_messages")
+    def test_generate_node_complex_answer_auto_trigger(self, mock_llm):
+        """复杂回答通过 generate_node 自动触发 needs_video。"""
+        from app.agent.nodes.generate import generate_node
+
+        mock_llm.return_value = (
+            "证明如下：\n"
+            "首先 $f(x) = \\lim_{x \\to a}$\n"
+            "然后 $g(x) = \\lim_{x \\to a}$\n"
+            "综上 $\\frac{f'}{g'} = L$"
+        )
+
+        state = _make_state_with_chunks(query="证明洛必达法则")
+
+        result = generate_node(state)
+
+        assert result["needs_video"] is True
+        assert result["video_description"] == "证明洛必达法则"
+
+    @patch("app.agent.nodes.generate.call_llm_messages")
+    def test_generate_node_simple_answer_no_trigger(self, mock_llm):
+        """简单回答通过 generate_node 不触发 needs_video。"""
+        from app.agent.nodes.generate import generate_node
+
+        mock_llm.return_value = "函数极限是函数在某点附近的变化趋势。"
+
+        state = _make_state_with_chunks(query="什么是函数极限")
+
+        result = generate_node(state)
+
+        assert result["needs_video"] is False
+        assert result["video_description"] == ""
+
+
+# ---------------------------------------------------------------------------
 # reject_node 测试
 # ---------------------------------------------------------------------------
 

@@ -322,7 +322,7 @@
       "depends_on": [
         "S02"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为系统，我需要 AI 自动判断何时需要视频讲解，以便在内容复杂时自动提供视觉辅助",
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 14,
+    "completed": 15,
     "phases": [
       {
         "name": "phase-1-ui-polish",
