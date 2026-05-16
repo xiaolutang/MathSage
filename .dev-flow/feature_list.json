@@ -340,7 +340,7 @@
       "description": "创建视频渲染模块 backend/app/video/renderer.py，实现参数化模板渲染。初始模板：函数图像（输入函数表达式→绘制图像动画）、几何变换（平移/旋转/缩放动画）、极限/数列动画（趋近过程可视化）。每个模板接收 video_description 参数，LLM 从描述中选择模板并提取参数。使用 Manim 渲染，输出 MP4 文件到 static/videos/cache/ 目录。",
       "verification": "输入模板类型+参数能渲染出 MP4 文件，文件可播放，渲染时间 < 30s",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为系统，我需要根据 AI 的视频描述自动选择合适的动画模板并渲染出教学视频"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 13,
+    "completed": 14,
     "phases": [
       {
         "name": "phase-1-ui-polish",
