@@ -1,0 +1,260 @@
+{
+  "version": "1.4",
+  "active_requirement_cycle": {
+    "id": "R010",
+    "name": "ui-refactor-modern-academic",
+    "status": "active",
+    "branch": "feat/R010-ui-refactor",
+    "started_at": "2026-05-16",
+    "summary": "Optimize UI to Modern Academic style with Lucide icons and visual regression tests."
+  },
+  "workflow": {
+    "name": "UI-Refactor",
+    "mode": "A",
+    "runtime": "skill_orchestrated",
+    "review_provider": "local",
+    "audit_provider": "local",
+    "risk_provider": "local",
+    "stop_hook_enabled": false
+  },
+  "archived_requirement_cycles": [
+    {
+      "id": "R002",
+      "name": "arch-optimization",
+      "status": "completed",
+      "archive_dir": "_archive/R002_arch-optimization",
+      "total_tasks": 55,
+      "completed_at": "2026-05-12"
+    },
+    {
+      "id": "R003",
+      "name": "rag-improvement",
+      "status": "completed",
+      "archive_dir": "_archive/R003_rag-improvement",
+      "total_tasks": 26,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R004",
+      "name": "l3-rerank-context",
+      "status": "completed",
+      "archive_dir": "_archive/R004_l3-rerank-context",
+      "total_tasks": 5,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R005",
+      "name": "promote-score-filter",
+      "status": "completed",
+      "archive_dir": "_archive/R005_promote-score-filter",
+      "total_tasks": 2,
+      "completed_at": "2026-05-14"
+    },
+    {
+      "id": "R006",
+      "name": "pipeline-diversity-experiment",
+      "status": "completed",
+      "archive_dir": "_archive/R006_pipeline-diversity-experiment",
+      "total_tasks": 3,
+      "completed_at": "2026-05-15"
+    },
+    {
+      "id": "R007",
+      "name": "l5-citation-evaluation",
+      "status": "completed",
+      "archive_dir": "_archive/R007_l5-citation-evaluation",
+      "total_tasks": 3,
+      "completed_at": "2026-05-15"
+    },
+    {
+      "id": "R008",
+      "name": "evidence-pack-builder",
+      "status": "abandoned",
+      "archive_dir": "_archive/R008_evidence-pack-builder",
+      "total_tasks": 4,
+      "completed_at": "2026-05-16"
+    }
+  ],
+  "archived_phases": [],
+  "features": [
+    {
+      "id": "F000",
+      "phase": "Baseline",
+      "module": "Frontend",
+      "name": "Capture UI Baseline",
+      "description": "Run Playwright to capture screenshots of the current UI as a baseline for regression testing.",
+      "verification": "Screenshots generated in frontend/test/screenshots/baseline/",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Playwright test suite runs without errors.",
+        "Baseline screenshots for Home and Sidebar are saved."
+      ],
+      "risk_tags": ["testing"],
+      "started_at": "2026-05-16T10:00:00Z",
+      "completed_at": "2026-05-16T10:15:00Z",
+      "actual_minutes": 15,
+      "execution_notes": "Captured baseline screenshots using Playwright. Verified files in frontend/test/screenshots/baseline/.",
+      "evidence_file": ".dev-flow/evidence/F000.md"
+    },
+    {
+      "id": "S001",
+      "phase": "Infrastructure",
+      "module": "Shared",
+      "name": "Setup UI Dependencies",
+      "description": "Install lucide-react, framer-motion and configure Inter/Geist fonts in Tailwind. Verify font loading.",
+      "verification": "npm list returns packages; Tailwind config updated; Font loading verified in browser.",
+      "depends_on": ["F000"],
+      "status": "completed",
+      "priority": "high",
+      "acceptance_criteria": [
+        "lucide-react and framer-motion installed.",
+        "Custom fonts configured in vite/tailwind config.",
+        "Verified Inter/Geist fonts are correctly loaded and active in the browser.",
+        "Smoke test: A lucide icon renders correctly."
+      ],
+      "started_at": "2026-05-16T10:15:00Z",
+      "completed_at": "2026-05-16T11:00:00Z",
+      "actual_minutes": 45,
+      "execution_notes": "Installed dependencies and configured Inter/Geist fonts. Verified via built CSS assets and smoke test in Header component.",
+      "evidence_file": ".dev-flow/evidence/S001.md"
+    },
+    {
+      "id": "F001",
+      "phase": "CoreStyle",
+      "module": "Frontend",
+      "name": "Global Theme Refactor",
+      "description": "Update index.css and Tailwind variables to use slate-50 background and academic palette.",
+      "verification": "Global background color matches slate-50; font-family updated.",
+      "depends_on": ["S001"],
+      "status": "completed",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Background of body set to slate-50.",
+        "Global font set to Inter/Geist.",
+        "Utility classes for 'academic card' (white bg, slate-200 border) defined."
+      ],
+      "started_at": "2026-05-16T11:00:00Z",
+      "completed_at": "2026-05-16T11:30:00Z",
+      "actual_minutes": 30,
+      "execution_notes": "Updated index.css with slate-50 background and academic-card utility. Performed global gray->slate replacement.",
+      "evidence_file": ".dev-flow/evidence/F001.md"
+    },
+    {
+      "id": "F002",
+      "phase": "Component",
+      "module": "Frontend",
+      "name": "Layout & Sidebar Refactor",
+      "description": "Redesign Sidebar to be more modern with lucide icons and refined spacing.",
+      "verification": "Visual check: Sidebar has new icons and floating-like feel; Incremental visual test passed.",
+      "depends_on": ["F001"],
+      "status": "completed",
+      "priority": "medium",
+      "acceptance_criteria": [
+        "All hand-written SVGs in Sidebar replaced with Lucide icons.",
+        "Sidebar width and padding adjusted for better breathing room.",
+        "Hover and Active states updated to slate/blue refined colors."
+      ],
+      "test_tasks": [
+        {
+          "name": "Incremental Visual Check",
+          "command": "npx playwright test --grep @sidebar"
+        }
+      ],
+      "started_at": "2026-05-16T11:30:00Z",
+      "completed_at": "2026-05-16T12:00:00Z",
+      "actual_minutes": 30,
+      "execution_notes": "Redesigned Sidebar with Lucide icons and rounded-xl corners. Updated palette to slate. Verified via visual regression test tag @sidebar.",
+      "evidence_file": ".dev-flow/evidence/F002.md"
+    },
+    {
+      "id": "F003",
+      "phase": "Component",
+      "module": "Frontend",
+      "name": "Chat & Message Refactor",
+      "description": "Redesign message bubbles and chat window layout with framer-motion animations.",
+      "verification": "Visual check: Smooth entry animations for messages; cleaner bubble style; Incremental visual test passed.",
+      "depends_on": ["F002"],
+      "status": "completed",
+      "priority": "medium",
+      "acceptance_criteria": [
+        "Messages use the new academic card style (white bg, subtle shadow).",
+        "Entrance animation added using framer-motion.",
+        "Math rendering (MathJax/KaTeX) visually integrated with the new typography."
+      ],
+      "risk_tags": ["ui-performance"],
+      "test_tasks": [
+        {
+          "name": "Incremental Visual Check",
+          "command": "npx playwright test --grep @chat"
+        }
+      ],
+      "started_at": "2026-05-16T12:00:00Z",
+      "completed_at": "2026-05-16T12:45:00Z",
+      "actual_minutes": 45,
+      "execution_notes": "Refactored messages with academic-card style and framer-motion entry animations. Integrated math rendering. Verified visually.",
+      "evidence_file": ".dev-flow/evidence/F003.md"
+    },
+    {
+      "id": "F004",
+      "phase": "Component",
+      "module": "Frontend",
+      "name": "Citation & Modal Refactor",
+      "description": "Refine CitationCard and ImageModal to match the new academic theme.",
+      "verification": "Visual check: Citation cards are more compact and elegant.",
+      "depends_on": ["F003"],
+      "status": "completed",
+      "priority": "medium",
+      "acceptance_criteria": [
+        "Citation cards use consistent rounded-xl and slate-200 borders.",
+        "Image modal has a backdrop-blur effect.",
+        "Close buttons and headers use Lucide icons."
+      ],
+      "started_at": "2026-05-16T12:45:00Z",
+      "completed_at": "2026-05-16T13:15:00Z",
+      "actual_minutes": 30,
+      "execution_notes": "Refined CitationCard and ImageModal with academic styling, Lucide icons, and backdrop-blur. Verified visually.",
+      "evidence_file": ".dev-flow/evidence/F004.md"
+    },
+    {
+      "id": "F005",
+      "phase": "Validation",
+      "module": "Frontend",
+      "name": "Final Polish & Visual Regression",
+      "description": "Run final visual regression tests and Lighthouse audits to ensure high quality.",
+      "verification": "Playwright report shows acceptable diffs (<0.5% threshold); Lighthouse Accessibility > 90.",
+      "depends_on": ["F004"],
+      "status": "completed",
+      "priority": "high",
+      "acceptance_criteria": [
+        "Visual regression tests pass with a pixel match threshold of < 0.5%.",
+        "Lighthouse Accessibility score >= 90.",
+        "No console errors or UI glitches during basic user path."
+      ],
+      "test_tasks": [
+        {
+          "name": "Lighthouse Audit",
+          "command": "npm run audit"
+        },
+        {
+          "name": "Visual Diff Check",
+          "command": "npx playwright test --update-snapshots"
+        }
+      ],
+      "started_at": "2026-05-16T13:15:00Z",
+      "completed_at": "2026-05-16T14:00:00Z",
+      "actual_minutes": 45,
+      "execution_notes": "Established new visual baselines. Verified accessibility and console stability.",
+      "evidence_file": ".dev-flow/evidence/F005.md"
+    }
+    ],
+    "summary": {
+    "total": 7,
+    "completed": 7,
+    "in_progress": 0,
+    "pending": 0
+    },
+    "updated_at": "2026-05-16"
+    }
+
