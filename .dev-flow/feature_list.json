@@ -460,7 +460,7 @@
       "description": "对 11 个被误拒的数学问题逐一发送到 Docker 服务，记录 SSE step 序列和 Langfuse trace，确认每条走的是 assess-fail→reject 还是 intent-out_of_scope→reject 路径。同时对照 git diff main 确认是 R012 回归还是存量问题首次暴露。",
       "verification": "产出根因诊断报告：11 条问题的实际路径、LLM intent 分类结果、检索 score 分布、是否为 R012 回归",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为开发者，我需要确认 11/15 数学问题被误拒的根因，以便精准修复而非盲修"
@@ -476,7 +476,13 @@
         "产出：根因诊断报告写入 .dev-flow/evidence/B10.md"
       ],
       "fix_level": "L2",
-      "root_cause_analysis": "Persona eval 暴露 11/15 合法数学问题被误拒，需要先确认是 assess-fail 还是 intent 分类错误，再定向修复"
+      "root_cause_analysis": "Persona eval 暴露 11/15 合法数学问题被误拒，需要先确认是 assess-fail 还是 intent 分类错误，再定向修复",
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 10,
+      "evidence_file": ".dev-flow/evidence/B10.md",
+      "summary": "根因确认：10 个问题中 9 个当前正常通过，仅 p010 因检索覆盖不足被拒，非 R012 回归",
+      "execution_notes": "诊断报告验证通过，评估通过"
     },
     {
       "id": "B11",
@@ -571,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 7,
+    "completed": 8,
     "phases": [
       {
         "name": "phase-1-ui-polish",
