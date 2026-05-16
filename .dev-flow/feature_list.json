@@ -443,7 +443,7 @@
         "B09",
         "F03"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望无论主动要求还是 AI 自动判断，视频生成都流畅可靠"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 18,
+    "completed": 19,
     "phases": [
       {
         "name": "phase-1-ui-polish",
