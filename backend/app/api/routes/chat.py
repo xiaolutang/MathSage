@@ -22,6 +22,9 @@ CONTRACT-001: Chat SSE 流式接口
     event: citation
     data: {"type": "citation", "citations": [...]}
 
+    event: video  (可选，仅匹配到预制视频时)
+    data: {"type": "video", "video_url": "/api/videos/limit.mp4", "title": "函数的极限", "duration": 90}
+
     event: done
     data: {"type": "done", "rewritten_query": "..."}
 
@@ -56,6 +59,7 @@ from app.api.db import (
     save_message_strict,
 )
 from app.config import settings
+from app.video import match_video
 
 logger = logging.getLogger(__name__)
 
@@ -493,6 +497,24 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
                                 "type": "citation",
                                 "citations": serialized_citations,
                             }), consumer_alive)
+
+                            # 视频匹配：citation 后、done 前
+                            try:
+                                chapters = list({
+                                    c.get("chapter", "")
+                                    for c in serialized_citations
+                                    if c.get("chapter")
+                                })
+                                video_meta = match_video(output["rewritten_query"] or message, chapters)
+                                if video_meta is not None:
+                                    await _safe_put_event(event_queue, ("video", {
+                                        "type": "video",
+                                        "video_url": f"/api/videos/{video_meta.file}",
+                                        "title": video_meta.title,
+                                        "duration": video_meta.duration,
+                                    }), consumer_alive)
+                            except Exception:
+                                logger.warning("Video matching failed, skipping video event", exc_info=True)
 
                             # done 事件（持久化已完成，携带完整 answer 防止 token 丢失时前端显示不完整）
                             await _safe_put_event(event_queue, ("done", {

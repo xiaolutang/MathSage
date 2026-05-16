@@ -135,8 +135,11 @@
       "description": "在 FastAPI main.py 中挂载 /api/videos/ 静态文件路由，指向 backend/static/videos/ 目录。创建目录结构，配置 Docker volume 挂载确保部署后视频可访问",
       "verification": "curl http://localhost:8000/api/videos/limit.mp4 返回 200 和视频内容（放置测试视频文件）",
       "depends_on": [],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-05-16T22:10:00",
+      "completed_at": "2026-05-16T22:15:00",
+      "commit": "6de9e8a",
+      "summary": "StaticFiles 挂载完成，Docker 配置就绪，评估 Grade A",
       "priority": "medium",
       "user_stories": [
         "作为前端，我需要通过 URL 直接访问视频文件"
@@ -160,7 +163,8 @@
       "description": "在 chat.py SSE 事件处理中，citation 事件发送后、done 事件发送前，调用 match_video(rewritten_query, chapters_from_chunks)。匹配成功则注入 video SSE 事件：{type:'video', video_url:'/api/videos/{file}', title, duration}。匹配失败不发送任何 video 事件，不影响主流程",
       "verification": "问极限问题时 SSE 流在 citation 后包含 video 事件；问无关问题时无 video 事件",
       "depends_on": ["B01", "B02"],
-      "status": "pending",
+      "status": "in_progress",
+      "started_at": "2026-05-16T22:16:00",
       "priority": "high",
       "user_stories": [
         "作为前端，我需要在 SSE 流中接收视频信息，在 citation 之后、done 之前"
@@ -340,7 +344,7 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 2,
+    "completed": 3,
     "in_progress": 0,
     "pending": 12
   },
