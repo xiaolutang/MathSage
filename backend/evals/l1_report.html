@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>L1 检索质量评估报告</title>
+<style>
+body { font-family: -apple-system, "PingFang SC", sans-serif; margin: 20px; background: #fafafa; }
+h1 { color: #333; } h2 { color: #555; margin-top: 30px; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+th { background: #f0f0f0; }
+.summary { display: flex; gap: 30px; margin: 15px 0; }
+.card { background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.card .value { font-size: 24px; font-weight: bold; color: #333; }
+.card .label { color: #888; font-size: 14px; }
+</style></head>
+<body>
+<h1>L1 检索质量评估报告</h1>
+<p>评估时间: 2026-05-14 07:52:14</p>
+<div class="summary">
+  <div class="card"><div class="value">105</div><div class="label">有效样本</div></div>
+  <div class="card"><div class="value">13</div><div class="label">跳过</div></div>
+  <div class="card"><div class="value">0</div><div class="label">降级</div></div>
+</div>
+
+<h2>总体指标</h2>
+<table><tr><th>指标</th><th>值</th><th>进度</th></tr><tr><td>HitRate@5</td><td>0.6190</td><td><div style="background:#ff9800;height:18px;width:61.9%;border-radius:3px;"></div></td></tr><tr><td>P@5</td><td>0.3486</td><td><div style="background:#f44336;height:18px;width:34.9%;border-radius:3px;"></div></td></tr><tr><td>R@5</td><td>0.6571</td><td><div style="background:#ff9800;height:18px;width:65.7%;border-radius:3px;"></div></td></tr><tr><td>MRR</td><td>0.5059</td><td><div style="background:#ff9800;height:18px;width:50.6%;border-radius:3px;"></div></td></tr><tr><td>NDCG@5</td><td>0.5290</td><td><div style="background:#ff9800;height:18px;width:52.9%;border-radius:3px;"></div></td></tr></table>
+
+<h2>按模式分组</h2>
+<table><tr><th>模式</th><th>值</th><th>进度</th></tr><tr><td colspan="3" style="font-weight:bold;background:#f5f5f5;">
+                ANY 模式 (92 题)</td></tr><tr><td>&nbsp;&nbsp;HitRate@5</td><td>0.6739</td><td><div style="background:#ff9800;height:18px;width:67.4%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;P@5</td><td>0.3435</td><td><div style="background:#f44336;height:18px;width:34.3%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;R@5</td><td>0.6739</td><td><div style="background:#ff9800;height:18px;width:67.4%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;MRR</td><td>0.4855</td><td><div style="background:#ff9800;height:18px;width:48.6%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;NDCG@5</td><td>0.5326</td><td><div style="background:#ff9800;height:18px;width:53.3%;border-radius:3px;"></div></td></tr><tr><td colspan="3" style="font-weight:bold;background:#f5f5f5;">
+                ALL 模式 (13 题)</td></tr><tr><td>&nbsp;&nbsp;HitRate@5</td><td>0.2308</td><td><div style="background:#f44336;height:18px;width:23.1%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;P@5</td><td>0.3846</td><td><div style="background:#f44336;height:18px;width:38.5%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;R@5</td><td>0.5385</td><td><div style="background:#ff9800;height:18px;width:53.8%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;MRR</td><td>0.6500</td><td><div style="background:#ff9800;height:18px;width:65.0%;border-radius:3px;"></div></td></tr><tr><td>&nbsp;&nbsp;NDCG@5</td><td>0.5040</td><td><div style="background:#ff9800;height:18px;width:50.4%;border-radius:3px;"></div></td></tr></table>
+
+<h2>未命中样本 (40 条)</h2>
+<table><tr><th>ID</th><th>问题</th><th>模式</th><th>缺失 source 下标</th></tr><tr><td>q011</td><td>甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q014</td><td>正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q016</td><td>如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q024</td><td>抛物线的标准方程和图像有什么特征？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q027</td><td>求解方程组：2x + 3y = 7，4x - y = 5</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q036</td><td>什么是坐标系？如何用坐标系表示点的位置？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q037</td><td>什么是向量的数量积（点积）？数量积的性质有哪些？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q041</td><td>什么是二面角？二面角的平面角如何定义？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q042</td><td>什么是棱柱？棱柱的性质有哪些？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q043</td><td>什么是棱锥？正棱锥的性质有哪些？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q045</td><td>什么是组合？组合数公式及性质有哪些？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q046</td><td>什么是排列？排列数公式是什么？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q055</td><td>什么是线性回归？一元线性回归方程如何求解？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q059</td><td>在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q063</td><td>已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q067</td><td>设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q068</td><td>求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q072</td><td>如何通过函数图像判断函数的单调性和极值？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q073</td><td>空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q076</td><td>函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？</td>
+            <td>ALL</td><td>[0, 3]</td></tr><tr><td>q078</td><td>三角函数与向量有什么联系？如何用向量证明余弦定理？</td>
+            <td>ALL</td><td>[0]</td></tr><tr><td>q083</td><td>如何用排列组合和概率结合的方法解决计数问题？举例说明</td>
+            <td>ALL</td><td>[1]</td></tr><tr><td>q084</td><td>如何用导数和不等式结合的方法求最值？举例说明</td>
+            <td>ALL</td><td>[0, 1]</td></tr><tr><td>q085</td><td>如何用函数的单调性和奇偶性解决方程的根的问题？举例说明</td>
+            <td>ALL</td><td>[0]</td></tr><tr><td>q109</td><td>等差数列和等比数列有什么区别和联系？各自的特点是什么？</td>
+            <td>ALL</td><td>[0]</td></tr><tr><td>q110</td><td>排列与组合有什么区别？分别在什么情况下使用？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q119</td><td>什么是复数？复数的代数形式是什么？复数相等的条件是什么？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q121</td><td>什么是独立性检验？卡方统计量有什么作用？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q123</td><td>如何用空间向量求两条异面直线所成的角？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q126</td><td>10个零件中有3个次品，随机抽取2个，恰好抽到1个次品的概率是多少？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q128</td><td>一座抛物线形拱桥，最高点距水面4米，水面宽16米，求拱桥所在抛物线的方程</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q130</td><td>把一根长为20cm的铁丝弯成一个矩形，怎样弯才能使矩形面积最大？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q134</td><td>指数函数 y=2^x 的图像有哪些特征？它过哪个定点？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q137</td><td>抛物线 y=x^2 的图像向右平移2个单位、向上平移1个单位后得到的函数表达式是什么？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q138</td><td>如何用导数研究函数的极值？极值点处函数图像有什么特征？</td>
+            <td>ALL</td><td>[0, 1]</td></tr><tr><td>q139</td><td>如何用向量方法证明正弦定理？</td>
+            <td>ALL</td><td>[0]</td></tr><tr><td>q141</td><td>圆锥曲线的焦点弦有什么性质？如何用坐标法研究？</td>
+            <td>ALL</td><td>[1]</td></tr><tr><td>q142</td><td>数列求和有哪些常用方法？错位相减法和裂项相消法分别适用于什么数列？</td>
+            <td>ALL</td><td>[1]</td></tr><tr><td>q145</td><td>如何用三角函数的图像变换理解 y=Asin(wx+p) 中各参数的意义？</td>
+            <td>ANY</td><td>[0]</td></tr><tr><td>q147</td><td>数据的波动程度用什么衡量？标准差越大说明数据越怎样？</td>
+            <td>ANY</td><td>[0]</td></tr></table>
+
+<h2>跳过/降级样本</h2><table><tr><th>ID</th><th>原因</th></tr><tr><td>q004</td><td>timeout</td></tr><tr><td>q009</td><td>timeout</td></tr><tr><td>q017</td><td>timeout</td></tr><tr><td>q018</td><td>timeout</td></tr><tr><td>q026</td><td>timeout</td></tr><tr><td>q052</td><td>timeout</td></tr><tr><td>q066</td><td>timeout</td></tr><tr><td>q113</td><td>timeout</td></tr><tr><td>q120</td><td>timeout</td></tr><tr><td>q129</td><td>timeout</td></tr><tr><td>q131</td><td>timeout</td></tr><tr><td>q143</td><td>timeout</td></tr><tr><td>q144</td><td>timeout</td></tr></table>
+
+</body></html>

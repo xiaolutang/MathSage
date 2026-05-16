@@ -84,7 +84,7 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
         className={`max-w-[80%] rounded-2xl px-4 py-3 ${
           isUser
             ? 'bg-blue-600 text-white'
-            : 'bg-white text-gray-800 border border-gray-200 shadow-sm'
+            : 'bg-white text-slate-800 border border-slate-200 shadow-sm'
         }`}
       >
         {/* Message content */}
@@ -105,14 +105,14 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
 
         {/* Feedback buttons (assistant messages only, after loaded from backend) */}
         {canFeedback && feedbackLoaded && (
-          <div className="flex items-center gap-1 mt-2 pt-2 border-t border-gray-100">
+          <div className="flex items-center gap-1 mt-2 pt-2 border-t border-slate-100">
             <button
               type="button"
               onClick={() => handleFeedback('positive')}
               className={`p-1 rounded transition-colors text-sm ${
                 feedback === 'positive'
                   ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
               }`}
               title="有帮助"
               aria-label="有帮助"
@@ -127,7 +127,7 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
               className={`p-1 rounded transition-colors text-sm ${
                 feedback === 'negative'
                   ? 'text-orange-500 bg-orange-50'
-                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
               }`}
               title="没帮助"
               aria-label="没帮助"

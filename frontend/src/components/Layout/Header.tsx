@@ -6,23 +6,23 @@ interface HeaderProps {
 
 export default function Header({ onToggleSidebar }: HeaderProps) {
   return (
-    <header className="bg-white border-b border-gray-200 px-3 sm:px-4 py-3 flex items-center justify-between shadow-sm flex-shrink-0 z-10">
+    <header className="bg-white border-b border-slate-200 px-3 sm:px-4 py-3 flex items-center justify-between shadow-sm flex-shrink-0 z-10">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
-          className="p-2 rounded-md hover:bg-gray-100 transition-colors flex-shrink-0"
+          className="p-2 rounded-md hover:bg-slate-100 transition-colors flex-shrink-0"
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
         >
-          <Menu className="w-5 h-5 text-gray-600" />
+          <Menu className="w-5 h-5 text-slate-600" />
         </button>
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-blue-600" />
-          <h1 className="text-lg sm:text-xl font-semibold text-gray-800 truncate">RAG Demo</h1>
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-800 truncate">RAG Demo</h1>
         </div>
       </div>
       <nav className="hidden sm:flex items-center gap-4 flex-shrink-0">
-        <span className="text-sm text-gray-500">
+        <span className="text-sm text-slate-500">
           智能问答助手
         </span>
       </nav>

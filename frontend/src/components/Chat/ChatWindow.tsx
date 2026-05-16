@@ -17,10 +17,10 @@ function EmptyState() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
         </svg>
       </div>
-      <h3 className="text-lg font-semibold text-gray-700 mb-2">
+      <h3 className="text-lg font-semibold text-slate-700 mb-2">
         开始对话
       </h3>
-      <p className="text-sm text-gray-500 max-w-md">
+      <p className="text-sm text-slate-500 max-w-md">
         向AI助手提问，它将从知识库中检索相关内容并给出带引用的回答。
       </p>
     </div>
@@ -83,7 +83,7 @@ function ChatInput({
   )
 
   return (
-    <div className="border-t border-gray-200 bg-white px-4 py-3">
+    <div className="border-t border-slate-200 bg-white px-4 py-3">
       <div className="max-w-3xl mx-auto">
         {/* Error banner */}
         {error && (
@@ -101,7 +101,7 @@ function ChatInput({
             <button
               type="button"
               onClick={onClear}
-              className="flex-shrink-0 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              className="flex-shrink-0 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
               title="清空对话"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,7 +119,7 @@ function ChatInput({
               onKeyDown={handleKeyDown}
               placeholder="输入您的问题..."
               rows={1}
-              className="w-full resize-none rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+              className="w-full resize-none rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
               disabled={isInputDisabled}
             />
           </div>
@@ -141,7 +141,7 @@ function ChatInput({
               type="button"
               onClick={handleSend}
               disabled={!input.trim() || isInputDisabled}
-              className="flex-shrink-0 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+              className="flex-shrink-0 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors"
               title="发送消息"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,7 +150,7 @@ function ChatInput({
             </button>
           )}
         </div>
-        <p className="text-xs text-gray-400 mt-1.5 text-center">
+        <p className="text-xs text-slate-400 mt-1.5 text-center">
           {helperText ?? '按 Enter 发送，Shift+Enter 换行'}
         </p>
       </div>

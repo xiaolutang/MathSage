@@ -28,12 +28,12 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
   const { source_book, chapter, section, page, chunk_type, preview } = citation
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white overflow-hidden transition-shadow hover:shadow-sm">
+    <div className="academic-card overflow-hidden transition-shadow hover:shadow-md">
       {/* Collapsed header — always visible */}
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left cursor-pointer hover:bg-gray-50 transition-colors"
+        className="w-full flex items-center gap-2 px-3 py-2.5 text-left cursor-pointer hover:bg-slate-50 transition-colors"
       >
         {/* Index badge */}
         <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 text-blue-700 text-xs font-semibold shrink-0">
@@ -41,7 +41,7 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
         </span>
 
         {/* One-line summary */}
-        <span className="text-sm text-gray-800 truncate flex-1">
+        <span className="text-sm text-slate-800 truncate flex-1">
           {source_book}
           {chapter ? ` - ${chapter}` : ''}
           {section ? `, ${section}` : ''}
@@ -49,14 +49,14 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
         </span>
 
         {chunk_type && (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600 shrink-0">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 shrink-0">
             {chunk_type}
           </span>
         )}
 
         {/* Expand/collapse chevron */}
         <svg
-          className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -67,9 +67,9 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
 
       {/* Expanded details */}
       {expanded && (
-        <div className="px-3 pb-3 pt-1 border-t border-gray-100">
+        <div className="px-3 pb-3 pt-1 border-t border-slate-100">
           {/* Source info with icons */}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-2">
             <span className="flex items-center gap-1">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
@@ -122,7 +122,7 @@ export function CitationCard({ citation, index, onViewImage }: CitationCardProps
 
           {/* Preview text */}
           {preview && (
-            <p className="mt-2 text-xs text-gray-500 leading-relaxed">{preview}</p>
+            <p className="mt-2 text-xs text-slate-500 leading-relaxed">{preview}</p>
           )}
 
           {/* View original image link — only shown when a handler is provided */}
@@ -168,8 +168,8 @@ export function CitationList({ citations, onViewImage }: CitationListProps) {
   if (!citations || citations.length === 0) return null
 
   return (
-    <div className="mt-2 pt-2 border-t border-gray-200">
-      <p className="text-xs font-medium text-gray-500 mb-1.5">References:</p>
+    <div className="mt-2 pt-2 border-t border-slate-200">
+      <p className="text-xs font-medium text-slate-500 mb-1.5">References:</p>
       <div className="flex flex-col gap-1.5">
         {citations.map((citation, index) => (
           <CitationCard
