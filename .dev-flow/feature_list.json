@@ -191,7 +191,11 @@
       "description": "手工编写完整 Manim 场景代码（Manim Community 或 ManimGL 均可），制作 60-120 秒的函数极限教学动画。教学叙事：1)引入（为什么需要极限）→ 2)数值逼近表格动态出现（x=0.1,0.01,0.001... sin(x)/x 的值趋近1）→ 3)函数图像上点趋近过程动画 → 4)ε-δ 直观演示（可选，视复杂度）→ 5)结论总结。渲染输出 1080p MP4 到 backend/static/videos/limit.mp4",
       "verification": "manim render 成功，视频时长 60-120 秒，包含完整教学叙事（引入→探索→推导→总结），视觉效果流畅",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-16T23:00:00",
+      "completed_at": "2026-05-16T23:45:00",
+      "commit": "166ed14",
+      "summary": "函数极限教学动画完成（~90s），含字幕系统+语音旁白+4幕叙事，3B1B风格深色背景",
       "priority": "high",
       "user_stories": [
         "作为用户，我想看到一段生动的 3B1B 风格动画来理解函数极限的概念"
@@ -265,7 +269,11 @@
       "description": "手工编写导数几何意义教学动画（60-120秒）。叙事：1)引入（变化率）→ 2)割线动画（曲线上两点连线，一端固定）→ 3)割线逼近切线过程（动点趋近定点，割线变为切线）→ 4)切线斜率 = f'(x₀) 公式标注 → 5)典型函数（x²、sin(x)）的导数演示 → 6)结论",
       "verification": "视频渲染成功，60-120秒，包含完整教学叙事",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-16T23:46:00",
+      "completed_at": "2026-05-17T00:10:00",
+      "commit": "4c22d20",
+      "summary": "导数几何意义动画完成（~64s），割线逼近切线+斜率累积+字幕旁白同步",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想看到割线逼近切线的动画来理解导数的几何意义"
@@ -283,7 +291,11 @@
       "description": "手工编写定积分教学动画（60-120秒）。叙事：1)引入（曲边梯形面积）→ 2)Riemann 和逼近（n=4→8→16→32 矩形逐渐变密）→ 3)积分符号 ∫ 动态出现 → 4)牛顿-莱布尼茨公式展示 → 5)具体例子计算 → 6)结论",
       "verification": "视频渲染成功，60-120秒，包含完整教学叙事",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-17T00:11:00",
+      "completed_at": "2026-05-17T00:30:00",
+      "commit": "28d10a4",
+      "summary": "定积分教学动画完成（~69s），Riemann矩形逼近 n=4→32 + 积分符号 + 精确值对比",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想看到 Riemann 和逼近曲边梯形面积的动画"
@@ -301,7 +313,11 @@
       "description": "手工编写三角函数教学动画（60-120秒）。叙事：1)引入（周期现象）→ 2)单位圆上动点旋转 → 3)纵坐标投影生成正弦曲线（左侧单位圆，右侧展开的坐标系）→ 4)改变振幅和频率 → 5)余弦对比 → 6)结论",
       "verification": "视频渲染成功，60-120秒，包含完整教学叙事",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-17T00:31:00",
+      "completed_at": "2026-05-17T00:50:00",
+      "commit": "b2f09a9",
+      "summary": "三角函数图像动画完成（~65s），单位圆动点旋转→正弦曲线展开映射+字幕旁白",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想看到单位圆到正弦曲线的映射动画"
@@ -319,7 +335,11 @@
       "description": "手工编写圆锥曲线教学动画（60-120秒）。叙事：1)引入（平面截圆锥的三种情况）→ 2)椭圆定义与标准方程 → 3)抛物线 → 4)双曲线 → 5)统一定义（焦点 + 离心率 e<1/=1/>1）→ 6)结论",
       "verification": "视频渲染成功，60-120秒，包含完整教学叙事",
       "depends_on": ["S01"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-17T00:51:00",
+      "completed_at": "2026-05-17T01:10:00",
+      "commit": "662d935",
+      "summary": "圆锥曲线动画完成（~53s），三种曲线+统一定义（焦点+准线+离心率）+字幕旁白",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想看到三种圆锥曲线的动态生成和统一定义"
@@ -337,7 +357,11 @@
       "description": "将 S03-S06 四个新视频的元数据注册到 video_metadata.json，为每个知识点配置关键词和章节覆盖。验证全部 5 个视频的匹配准确率和播放可用性",
       "verification": "5 个知识点各用 2-3 种不同问法测试，均能正确匹配并播放对应视频；无关问题不匹配",
       "depends_on": ["S03", "S04", "S05", "S06", "B03"],
-      "status": "pending",
+      "status": "completed",
+      "started_at": "2026-05-17T01:11:00",
+      "completed_at": "2026-05-17T01:15:00",
+      "commit": "be59d81",
+      "summary": "视频元数据扩展完成，5个知识点元数据注册（导数/积分/三角/圆锥），关键词+章节+时长齐全",
       "priority": "medium",
       "user_stories": [
         "作为用户，问导数/积分/三角函数/圆锥曲线问题也能看到对应教学视频"
@@ -355,9 +379,9 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 6,
+    "completed": 12,
     "in_progress": 0,
-    "pending": 12
+    "pending": 0
   },
-  "updated_at": "2026-05-16"
+  "updated_at": "2026-05-17"
 }

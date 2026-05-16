@@ -77,8 +77,14 @@ def _load_video_metadata() -> List[VideoMeta]:
         return _metadata_cache
     except Exception:
         logger.warning("视频元数据加载失败，将跳过视频匹配", exc_info=True)
-        _metadata_cache = []
-        return _metadata_cache
+        return []
+
+
+# ---------------------------------------------------------------------------
+# URL 前缀常量（与 main.py 中 StaticFiles mount 路径对齐）
+# ---------------------------------------------------------------------------
+
+VIDEO_URL_PREFIX = "/api/videos/"
 
 
 # ---------------------------------------------------------------------------
@@ -135,4 +141,45 @@ def match_video(query: str, chapters: list[str]) -> Optional[VideoMeta]:
 
     except Exception:
         logger.warning("match_video 执行异常，返回 None", exc_info=True)
+        return None
+
+
+# ---------------------------------------------------------------------------
+# 高层接口：匹配 + 构建 SSE video 事件字典
+# ---------------------------------------------------------------------------
+
+
+def build_video_event(
+    query: str,
+    citations: list[dict],
+) -> Optional[dict]:
+    """根据查询和 citation 列表匹配视频并构建 SSE video 事件字典。
+
+    封装 chapter 提取、关键词匹配、URL 生成三步逻辑，
+    供 chat.py SSE 流直接调用。匹配失败或异常时返回 None。
+
+    Args:
+        query: 用户查询文本。
+        citations: 序列化后的 citation 列表，每项含可选 "chapter" 字段。
+
+    Returns:
+        SSE video 事件字典，或 None。
+    """
+    try:
+        chapters = list({
+            c.get("chapter", "")
+            for c in citations
+            if c.get("chapter")
+        })
+        video_meta = match_video(query, chapters)
+        if video_meta is None:
+            return None
+        return {
+            "type": "video",
+            "video_url": f"{VIDEO_URL_PREFIX}{video_meta.file}",
+            "title": video_meta.title,
+            "duration": video_meta.duration,
+        }
+    except Exception:
+        logger.warning("build_video_event 执行异常", exc_info=True)
         return None
