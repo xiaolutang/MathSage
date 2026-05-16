@@ -231,8 +231,11 @@
       "description": "1) 扩展 useChat hook：处理 SSE video 事件，将 video_url/title/duration 存入 message 对象。2) 扩展 Message 类型：增加可选的 video_url、video_title、video_duration 字段。3) 扩展 SSE 事件类型定义。4) 在 MessageItem 中：当 message.video_url 存在时，在引用卡片下方渲染 VideoPlayer 组件，默认折叠",
       "verification": "问极限问题时文字答案下方出现可折叠的视频播放器，展开可播放；问无关问题不出现视频区域",
       "depends_on": ["F01", "B03"],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-05-16T22:36:00",
+      "completed_at": "2026-05-16T22:45:00",
+      "commit": "5364b72",
+      "summary": "对话流视频集成完成，Message 类型扩展 + useChat video 事件 + MessageItem VideoPlayer 渲染",
       "priority": "high",
       "user_stories": [
         "作为用户，问极限问题时能在答案下方看到教学视频并播放",
@@ -352,7 +355,7 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 5,
+    "completed": 6,
     "in_progress": 0,
     "pending": 12
   },
