@@ -249,14 +249,20 @@
       "depends_on": [
         "B03"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为开发者，我希望 harness 节点对正常流程零影响，仅在检测到问题时介入"
       ],
       "success_picture": "正常数学问题的回答速度和质量不变；注入攻击时自动走安全回复路径，不泄露系统信息",
       "dependencies": [],
-      "risk_tags": []
+      "risk_tags": [],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 8,
+      "evidence_file": ".dev-flow/evidence/B04.md",
+      "summary": "LangGraph 图集成 harness 节点完成，50/50 evaluate 通过",
+      "execution_notes": "代码已在前一轮实现，本轮回归验证通过"
     },
     {
       "id": "B05",
@@ -554,7 +560,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 4,
+    "completed": 5,
     "phases": [
       {
         "name": "phase-1-ui-polish",
