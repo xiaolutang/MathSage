@@ -246,7 +246,7 @@ class TestBuildMessagesSystemContent:
         messages, _ = _build_messages(state)
 
         system_text = messages[0]["content"]
-        assert "高中数学教材 AI 助教" in system_text
+        assert "高中数学学习伙伴" in system_text
 
     def test_system_message_contains_citation_rules(self):
         """system message 应包含引用规范。"""

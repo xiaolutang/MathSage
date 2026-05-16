@@ -37,7 +37,7 @@ class TestSystemPrompt:
         assert len(result) > 0
 
     def test_system_prompt_contains_role_definition(self):
-        """System Prompt 应包含角色定义（高中数学教材 AI 助教）。"""
+        """System Prompt 应包含角色定义（高中数学学习伙伴）。"""
         from app.agent.prompts.system import system_prompt
 
         result = system_prompt(
@@ -46,7 +46,7 @@ class TestSystemPrompt:
             chunks="测试片段",
         )
         assert "高中数学" in result
-        assert "助教" in result
+        assert "学习伙伴" in result
 
     def test_system_prompt_contains_output_format(self):
         """System Prompt 应包含输出格式说明（Markdown + LaTeX）。"""

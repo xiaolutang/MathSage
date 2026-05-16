@@ -82,7 +82,7 @@ class TestGenerateNodePromptAssembly:
         messages = call_args[0][0]
         system_msg = messages[0]
         assert system_msg["role"] == "system"
-        assert "高中数学教材 AI 助教" in system_msg["content"]
+        assert "高中数学" in system_msg["content"]
 
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_messages_contain_retrieved_context(self, mock_llm):
@@ -240,15 +240,14 @@ class TestGenerateNodeLLMFailure:
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_llm_exception_returns_friendly_error(self, mock_llm):
         """LLM 调用异常时应返回友好的错误消息。"""
-        from app.agent.nodes.generate import generate_node
+        from app.agent.nodes.generate import generate_node, _ERROR_FALLBACK_ANSWER
 
         mock_llm.side_effect = Exception("LLM service unavailable")
 
         state = _make_state_with_chunks()
         result = generate_node(state)
 
-        assert "answer" in result
-        assert "抱歉" in result["answer"] or "错误" in result["answer"] or "无法" in result["answer"]
+        assert result["answer"] == _ERROR_FALLBACK_ANSWER
 
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_llm_timeout_returns_friendly_error(self, mock_llm):
@@ -266,15 +265,14 @@ class TestGenerateNodeLLMFailure:
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_llm_connection_error_returns_friendly_error(self, mock_llm):
         """LLM 连接错误时应返回友好的错误消息。"""
-        from app.agent.nodes.generate import generate_node
+        from app.agent.nodes.generate import generate_node, _ERROR_FALLBACK_ANSWER
 
         mock_llm.side_effect = ConnectionError("Connection refused")
 
         state = _make_state_with_chunks()
         result = generate_node(state)
 
-        assert "answer" in result
-        assert "抱歉" in result["answer"] or "无法" in result["answer"]
+        assert result["answer"] == _ERROR_FALLBACK_ANSWER
 
 
 class TestGenerateNodeEmptyContext:
@@ -323,7 +321,7 @@ class TestGenerateNodeOutputFormat:
 
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_output_has_required_fields(self, mock_llm):
-        """输出应包含 messages、answer、citations 字段。"""
+        """输出应包含 messages、answer、citations、needs_video、video_description 字段。"""
         from app.agent.nodes.generate import generate_node
 
         mock_llm.return_value = "导数是瞬时变化率 [1]。"
@@ -334,6 +332,8 @@ class TestGenerateNodeOutputFormat:
         assert "messages" in result
         assert "answer" in result
         assert "citations" in result
+        assert "needs_video" in result
+        assert "video_description" in result
 
     @patch("app.agent.nodes.generate.call_llm_messages")
     def test_messages_contains_ai_reply(self, mock_llm):
@@ -584,14 +584,14 @@ class TestRejectNode:
     def test_reject_returns_fixed_message(self):
         """reject_node 应返回固定的拒绝消息。"""
         from app.agent.nodes.generate import reject_node
+        from app.agent.state import REJECT_MESSAGE
 
         state = default_agent_state(query="今天天气怎么样？")
         state["intent"] = IntentEnum.OUT_OF_SCOPE
 
         result = reject_node(state)
 
-        assert "answer" in result
-        assert "抱歉" in result["answer"] or "无法" in result["answer"]
+        assert result["answer"] == REJECT_MESSAGE
 
     def test_reject_updates_messages(self):
         """reject_node 应在 messages 中追加 AI 回复。"""
@@ -649,3 +649,53 @@ class TestRejectNode:
         result = reject_node(state)
 
         assert isinstance(result, dict)
+
+    # -- B11: reject_node 区分失败场景 --
+
+    def test_reject_retrieve_failed_returns_fail_message(self):
+        """intent=RETRIEVE_FAILED 时应返回检索失败提示。"""
+        from app.agent.nodes.generate import reject_node
+
+        state = default_agent_state(query="定积分的几何意义是什么？")
+        state["intent"] = IntentEnum.RETRIEVE_FAILED
+
+        result = reject_node(state)
+
+        assert "没能找到" in result["answer"]
+        assert "换" in result["answer"]  # 包含建议性内容
+
+    def test_reject_out_of_scope_returns_reject_message(self):
+        """intent=OUT_OF_SCOPE 时应返回超纲拒答提示。"""
+        from app.agent.nodes.generate import reject_node
+
+        state = default_agent_state(query="今天天气怎么样？")
+        state["intent"] = IntentEnum.OUT_OF_SCOPE
+
+        result = reject_node(state)
+
+        assert "只能回答高中数学" in result["answer"]
+
+    def test_reject_no_intent_fallback_to_reject_message(self):
+        """state 无 intent 字段时应降级返回超纲拒答提示。"""
+        from app.agent.nodes.generate import reject_node
+
+        state = default_agent_state(query="随便问个问题")
+
+        result = reject_node(state)
+
+        assert "只能回答高中数学" in result["answer"]
+
+    def test_reject_different_messages_for_different_intents(self):
+        """不同 intent 应返回不同消息。"""
+        from app.agent.nodes.generate import reject_node
+
+        state_fail = default_agent_state(query="定积分")
+        state_fail["intent"] = IntentEnum.RETRIEVE_FAILED
+
+        state_oos = default_agent_state(query="天气")
+        state_oos["intent"] = IntentEnum.OUT_OF_SCOPE
+
+        result_fail = reject_node(state_fail)
+        result_oos = reject_node(state_oos)
+
+        assert result_fail["answer"] != result_oos["answer"]

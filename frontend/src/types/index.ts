@@ -71,4 +71,10 @@ export interface SSEErrorEvent {
   code: string
 }
 
-export type SSEEvent = SSETokenEvent | SSECitationEvent | SSEVideoEvent | SSEDoneEvent | SSEErrorEvent
+export interface SSEStepEvent {
+  type: 'step'
+  step_name: string
+  step_label: string
+}
+
+export type SSEEvent = SSETokenEvent | SSECitationEvent | SSEVideoEvent | SSEDoneEvent | SSEErrorEvent | SSEStepEvent

@@ -112,27 +112,40 @@ interface CitationListProps {
 }
 
 /**
- * CitationList renders multiple citations with numbered badges.
+ * CitationList renders multiple citations with an outer collapsible container.
+ * Default collapsed, click to expand. Each card retains its own expand/collapse.
  */
 export function CitationList({ citations, onViewImage }: CitationListProps) {
+  const [open, setOpen] = useState(false)
   if (!citations || citations.length === 0) return null
 
   return (
     <div className="mt-3 pt-3 border-t border-slate-100">
-      <div className="flex items-center gap-1.5 mb-2">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="w-full flex items-center gap-1.5 cursor-pointer group"
+      >
         <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">References</p>
-      </div>
-      <div className="flex flex-col gap-2">
-        {citations.map((citation, index) => (
-          <CitationCard
-            key={index}
-            citation={citation}
-            index={index + 1}
-            onViewImage={onViewImage}
-          />
-        ))}
-      </div>
+        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider group-hover:text-slate-700 transition-colors">
+          参考资料 ({citations.length})
+        </span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-slate-400 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && (
+        <div className="flex flex-col gap-2 mt-2">
+          {citations.map((citation, index) => (
+            <CitationCard
+              key={index}
+              citation={citation}
+              index={index + 1}
+              onViewImage={onViewImage}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

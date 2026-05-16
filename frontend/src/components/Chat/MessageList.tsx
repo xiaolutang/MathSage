@@ -1,20 +1,22 @@
 import { useRef, useEffect } from 'react'
 import type { Citation, Message } from '../../types'
 import { MessageItem } from './MessageItem'
-import { TypingIndicator } from './TypingIndicator'
+import { StepIndicator } from './TypingIndicator'
 
 /**
  * MessageList renders the scrollable list of chat messages with auto-scroll
- * and a typing indicator when the AI is generating a response.
+ * and a step indicator when the AI is generating a response.
  */
 export function MessageList({
   messages,
   isLoading,
+  currentStep,
   onViewImage,
   conversationId,
 }: {
   messages: Message[]
   isLoading: boolean
+  currentStep?: string | null
   onViewImage?: (citation: Citation) => void
   conversationId: string | null
 }) {
@@ -47,7 +49,7 @@ export function MessageList({
           conversationId={conversationId}
         />
       ))}
-      {showTyping && <TypingIndicator />}
+      {showTyping && <StepIndicator step={currentStep} />}
       <div ref={messagesEndRef} className="h-4" />
     </div>
   )

@@ -191,6 +191,7 @@ class TestExtractAgentOutput:
         required_keys = {
             "answer", "citations", "rewritten_query",
             "is_retrieve_failed", "retrieved_contexts", "intent",
+            "needs_video", "video_description",
         }
         assert required_keys == set(output.keys())
 

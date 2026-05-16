@@ -168,6 +168,7 @@ export default function ChatWindow() {
     isLoading,
     error,
     conversationId,
+    currentStep,
     sendMessage,
     stopGeneration,
     clearMessages,
@@ -247,6 +248,7 @@ export default function ChatWindow() {
           <MessageList
             messages={messages}
             isLoading={isLoading || isRestoringReply}
+            currentStep={currentStep}
             onViewImage={handleViewImage}
             conversationId={conversationId}
           />

@@ -27,13 +27,14 @@ reject_node:
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any
 
 from langchain_core.messages import AIMessage
 
 from app.agent.llm import call_llm_messages
 from app.agent.prompts.system import SYSTEM_INSTRUCTION
-from app.agent.state import Citation, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE, extract_history
+from app.agent.state import Citation, extract_chunk_text, extract_query, format_chunks, REJECT_MESSAGE, RETRIEVE_FAILED_MESSAGE, extract_history, IntentEnum
 from app.config import settings
 from langfuse import observe
 
@@ -44,6 +45,53 @@ _ERROR_FALLBACK_ANSWER = "抱歉，生成回答时遇到了问题，请稍后再
 
 # LLM 返回空内容时的提示
 _EMPTY_RESPONSE_ANSWER = "抱歉，未能生成有效回答，请尝试换个方式提问。"
+
+
+# ---------------------------------------------------------------------------
+# 视频需求评估
+# ---------------------------------------------------------------------------
+
+# 复杂度标记：出现这些关键词说明内容较复杂
+_COMPLEXITY_KEYWORDS = re.compile(
+    r"证明|推导|步骤|因此|综上|由此可得|我们可以|分步|首先.*?然后|"
+    r"单调性|极值|最值|不等式|恒成立|"
+    r"sin|cos|tan|log|ln|lim|∫|∑|∏|"
+    r"\$.*?\$",
+)
+
+# 公式密度阈值：回答中 LaTeX 公式数量
+_FORMULA_DENSITY_THRESHOLD = 3
+
+_LATEX_FORMULA = re.compile(r"\$[^$]+\$")
+
+
+def _evaluate_video_need(
+    answer: str,
+    query: str,
+    force_video: bool,
+) -> tuple[bool, str]:
+    """评估是否需要生成视频。
+
+    Args:
+        answer: AI 生成的回答。
+        query: 用户原始问题。
+        force_video: 是否由用户主动要求。
+
+    Returns:
+        (needs_video, video_description) 元组。
+    """
+    if force_video:
+        return True, query
+
+    # 基于规则的复杂度评估
+    formula_count = len(_LATEX_FORMULA.findall(answer))
+    has_complex_keywords = bool(_COMPLEXITY_KEYWORDS.search(answer))
+
+    if formula_count >= _FORMULA_DENSITY_THRESHOLD and has_complex_keywords:
+        # 从问题中提取视频描述
+        return True, query
+
+    return False, ""
 
 
 
@@ -244,10 +292,17 @@ def generate_node(state: dict[str, Any]) -> dict[str, Any]:
     # 构建输出
     ai_message = AIMessage(content=answer)
 
+    # 视频需求评估
+    needs_video, video_description = _evaluate_video_need(
+        answer, extract_query(state), state.get("force_video", False),
+    )
+
     return {
         "messages": [ai_message],
         "answer": answer,
         "citations": citations,
+        "needs_video": needs_video,
+        "video_description": video_description,
     }
 
 
@@ -303,10 +358,17 @@ async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
     # 构建输出
     ai_message = AIMessage(content=answer)
 
+    # 视频需求评估
+    needs_video, video_description = _evaluate_video_need(
+        answer, extract_query(state), state.get("force_video", False),
+    )
+
     return {
         "messages": [ai_message],
         "answer": answer,
         "citations": citations,
+        "needs_video": needs_video,
+        "video_description": video_description,
     }
 
 
@@ -314,7 +376,9 @@ async def generate_node_stream(state: dict[str, Any]) -> dict[str, Any]:
 def reject_node(state: dict[str, Any]) -> dict[str, Any]:
     """拒绝回答节点。
 
-    处理 out_of_scope 意图，返回固定的拒绝消息，不调用 LLM。
+    根据 intent 区分两种拒绝场景：
+    - RETRIEVE_FAILED: 检索失败（score 不足、重试耗尽），返回检索失败提示
+    - OUT_OF_SCOPE 或其他: 超纲/非数学问题，返回超纲拒答提示
 
     Args:
         state: AgentState 字典，包含 intent 字段。
@@ -322,12 +386,18 @@ def reject_node(state: dict[str, Any]) -> dict[str, Any]:
     Returns:
         更新后的状态字典，包含 messages（追加拒绝消息）、answer、citations 字段。
     """
-    logger.info("拒绝回答: intent=%s", state.get("intent"))
+    intent = state.get("intent")
+    logger.info("拒绝回答: intent=%s", intent)
 
-    ai_message = AIMessage(content=REJECT_MESSAGE)
+    if intent == IntentEnum.RETRIEVE_FAILED:
+        message = RETRIEVE_FAILED_MESSAGE
+    else:
+        message = REJECT_MESSAGE
+
+    ai_message = AIMessage(content=message)
 
     return {
         "messages": [ai_message],
-        "answer": REJECT_MESSAGE,
+        "answer": message,
         "citations": [],
     }

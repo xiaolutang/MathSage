@@ -13,6 +13,10 @@ CONTRACT-001: Chat SSE 流式接口
 
 流式响应（SSE）：
     Content-Type: text/event-stream
+
+    event: step
+    data: {"type": "step", "step_name": "retrieve", "step_label": "正在检索教材..."}
+
     event: token
     data: {"type": "token", "content": "根据"}
 
@@ -60,6 +64,7 @@ from app.api.db import (
 )
 from app.config import settings
 from app.video import build_video_event
+from app.video.renderer import render_video_cached
 
 logger = logging.getLogger(__name__)
 
@@ -240,8 +245,21 @@ def _build_sse_event(event_type: str, data: dict) -> dict:
     }
 
 
+# 步骤名称 → 用户可见文案
+_STEP_LABELS: dict[str, str] = {
+    "rewrite": "正在理解你的问题...",
+    "retrieve": "正在检索教材...",
+    "assess": "检索完成，正在评估质量...",
+    "intent": "正在分析问题类型...",
+    "generate": "正在组织回答...",
+    "chitchat": "正在思考...",
+    "reject": "未找到相关内容",
+    "video_render": "正在制作教学视频...",
+}
+
 # 终端节点名称集合（这些节点执行后图到达 END）
-_TERMINAL_NODES = {"generate", "chitchat", "reject"}
+# generate 不再是终端节点（generate → harness → END）
+_TERMINAL_NODES = {"harness", "chitchat", "reject"}
 
 
 def _cleanup_pending_placeholder(
@@ -422,10 +440,26 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
             final_output: dict = {}
             has_sent_tokens = False
             persisted = False
+            sent_steps: set[str] = set()
 
             try:
                 async for event in graph.astream_events(state, config, version="v2"):
                     event_name = event.get("event", "")
+
+                    # ---- on_chain_start: 步骤进度事件 ----
+                    if event_name == "on_chain_start":
+                        node_name = event.get("name", "")
+                        if node_name in _STEP_LABELS and node_name not in sent_steps:
+                            sent_steps.add(node_name)
+                            if consumer_alive:
+                                try:
+                                    event_queue.put_nowait(("step", {
+                                        "type": "step",
+                                        "step_name": node_name,
+                                        "step_label": _STEP_LABELS[node_name],
+                                    }))
+                                except asyncio.QueueFull:
+                                    pass
 
                     # ---- on_chat_model_stream: LLM token 事件 ----
                     if event_name == "on_chat_model_stream":
@@ -493,8 +527,9 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
                             }), consumer_alive)
                             return
 
-                        if node_name == "generate":
-                            # generate 节点: token 可能已通过 on_chat_model_stream 发送
+                        if node_name == "harness":
+                            # harness 终端节点 (generate → harness → END)
+                            # token 可能已通过 on_chat_model_stream 发送
                             if not has_sent_tokens and output["answer"]:
                                 await _safe_put_event(event_queue, ("token", {
                                     "type": "token",
@@ -507,9 +542,30 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
                                 "citations": serialized_citations,
                             }), consumer_alive)
 
-                            # 视频事件已在持久化前计算，此处直接复用
-                            if video_event is not None:
-                                await _safe_put_event(event_queue, ("video", video_event), consumer_alive)
+                            # 视频事件：优先使用预制视频，无匹配时按需渲染
+                            on_demand_video = None
+                            if video_event is None and output.get("needs_video"):
+                                video_description = output.get("video_description", "")
+                                if video_description:
+                                    await _safe_put_event(event_queue, ("step", {
+                                        "type": "step",
+                                        "step_name": "video_render",
+                                        "step_label": _STEP_LABELS["video_render"],
+                                    }), consumer_alive)
+                                    video_url = await asyncio.to_thread(
+                                        render_video_cached, video_description,
+                                    )
+                                    if video_url:
+                                        on_demand_video = {
+                                            "type": "video",
+                                            "video_url": video_url,
+                                            "title": video_description[:30],
+                                            "duration": 0,
+                                        }
+
+                            final_video = video_event or on_demand_video
+                            if final_video is not None:
+                                await _safe_put_event(event_queue, ("video", final_video), consumer_alive)
 
                             # done 事件（持久化已完成，携带完整 answer 防止 token 丢失时前端显示不完整）
                             await _safe_put_event(event_queue, ("done", {

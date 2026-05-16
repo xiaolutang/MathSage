@@ -119,10 +119,10 @@ def _make_generate_events(
             "run_id": "mock-run-id",
         })
 
-    # 终端节点 on_chain_end 事件（generate 节点完成）
+    # 终端节点 on_chain_end 事件（harness 节点完成：generate → harness → END）
     events.append({
         "event": "on_chain_end",
-        "name": "generate",
+        "name": "harness",
         "data": {"output": {
             "messages": [],
             "answer": answer,
@@ -1570,6 +1570,7 @@ class TestStrictDbOperations:
                 role TEXT NOT NULL,
                 content TEXT NOT NULL DEFAULT '',
                 citations TEXT,
+                video TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id)
             )
@@ -1613,6 +1614,7 @@ class TestStrictDbOperations:
                 role TEXT NOT NULL,
                 content TEXT NOT NULL DEFAULT '',
                 citations TEXT,
+                video TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id)
             )

@@ -114,9 +114,7 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
 
         {/* Citations */}
         {!isUser && message.citations && message.citations.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            <CitationList citations={message.citations} onViewImage={onViewImage} />
-          </div>
+          <CitationList citations={message.citations} onViewImage={onViewImage} />
         )}
 
         {/* Video player */}

@@ -50,6 +50,7 @@ def mock_all_nodes():
         mock.patch("app.agent.graph.generate_node_stream") as generate_stream,
         mock.patch("app.agent.graph.chitchat_node") as chitchat,
         mock.patch("app.agent.graph.reject_node") as reject,
+        mock.patch("app.agent.graph.harness_node") as harness,
     ):
         # 默认行为：各节点返回合理的状态更新
         rewrite.return_value = {"rewritten_query": "mock rewritten query", "is_follow_up": False}
@@ -66,7 +67,10 @@ def mock_all_nodes():
             "messages": [],
             "answer": "mock answer",
             "citations": [],
+            "needs_video": False,
+            "video_description": "",
         }
+        harness.return_value = {}
         chitchat.return_value = {
             "messages": [],
             "answer": "mock chitchat",
@@ -84,6 +88,7 @@ def mock_all_nodes():
             "assess": assess,
             "intent": intent,
             "generate": generate,
+            "harness": harness,
             "chitchat": chitchat,
             "reject": reject,
         }
@@ -116,7 +121,7 @@ class TestGraphStructure:
         assert "CompiledStateGraph" in type_name, f"Expected CompiledStateGraph, got {type_name}"
 
     def test_graph_has_all_required_nodes(self):
-        """图应包含所有 6 个业务节点。"""
+        """图应包含所有 7 个业务节点（含 harness）。"""
         graph = build_graph()
         # 获取图的节点名称
         node_names = set(graph.get_graph().nodes.keys())
@@ -129,6 +134,7 @@ class TestGraphStructure:
             "assess",
             "intent",
             "generate",
+            "harness",
             "chitchat",
             "reject",
         }
