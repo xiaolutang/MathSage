@@ -154,14 +154,19 @@
       "depends_on": [
         "B01"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为学生，我希望看到 AI 当前在做什么（如'正在检索教材...'），而不是盯着加载动画猜测进度"
       ],
       "success_picture": "用户发送问题后，消息区域显示'🔍 正在理解你的问题...'，逐步切换为'📚 正在检索教材...'→'✍️ 正在组织回答...'，回答开始输出后步骤指示器消失",
       "dependencies": [],
-      "risk_tags": []
+      "risk_tags": [],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 15,
+      "evidence_file": ".dev-flow/evidence/F02.md",
+      "summary": "StepIndicator 升级完成，支持 6 步图标文案映射，Framer Motion 动画丝滑，evaluate grade A"
     },
     {
       "id": "S01",
@@ -560,7 +565,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 5,
+    "completed": 6,
     "phases": [
       {
         "name": "phase-1-ui-polish",
