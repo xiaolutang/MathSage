@@ -48,165 +48,23 @@
       "archive_dir": "_archive/R007_l5-citation-evaluation",
       "total_tasks": 3,
       "completed_at": "2026-05-15"
+    },
+    {
+      "id": "R008",
+      "name": "evidence-pack-builder",
+      "status": "abandoned",
+      "archive_dir": "_archive/R008_evidence-pack-builder",
+      "total_tasks": 4,
+      "completed_at": "2026-05-16"
     }
   ],
   "archived_phases": [],
-  "active_requirement_cycle": {
-    "id": "R008",
-    "name": "evidence-pack-builder",
-    "status": "active",
-    "branch": "feat/R008-evidence-pack-builder",
-    "created_at": "2026-05-15"
-  },
-  "workflow": {
-    "mode": "B",
-    "runtime": "skill_orchestrated",
-    "review_provider": "codex_plugin",
-    "audit_provider": "codex_plugin",
-    "risk_provider": "codex_plugin",
-    "stop_hook_enabled": false
-  },
-  "features": [
-    {
-      "id": "B01",
-      "phase": 1,
-      "module": "rag",
-      "name": "evidence_pack.py 模块 + config.py 配置项",
-      "description": "新增证据包构建模块 evidence_pack.py，按 book|chapter 分组、覆盖优先选择、组内截断。\n\n**核心逻辑**：\n1. 按 source_key=book|chapter 分组（粒度稳定性考虑，不用 section）\n2. 每组内按 score 降序排列\n3. 轮询选择：先取每组第 1 个，再补第 2 个\n4. 同 group 最多 MAX_PER_GROUP 个\n5. 总数控制在 EVIDENCE_PACK_TOP_K 内\n6. 不足时从剩余池按 score 降序补充\n7. fallback 结果（metadata._fallback=True）始终保留，不参与分组限制\n8. 缺 metadata 时 source_key 退化为 \"未知|未知\"\n\n**返回类型**：List[RerankResult]，不引入新 DTO，保持与下游（generate._extract_citations、/api/retrieve、L3/L5 eval）的兼容性。\n\n**配置项**（config.py + .env）：\n- EVIDENCE_PACK_ENABLED: bool = True\n- EVIDENCE_PACK_TOP_K: int = 10\n- EVIDENCE_MAX_PER_GROUP: int = 2\n\n**替代关系**：集成后替代 ensure_source_diversity，不叠加。",
-      "verification": "cd /Users/tangxiaolu/project/ragDemo/backend && python3 -m pytest tests/test_evidence_pack.py -q --tb=short",
-      "depends_on": [],
-      "status": "pending",
-      "priority": 1,
-      "acceptance_criteria": [
-        "evidence_pack.py 含 build_evidence_pack() 函数，输入 List[RerankResult]，输出 List[RerankResult]",
-        "config.py 新增 EVIDENCE_PACK_ENABLED / EVIDENCE_PACK_TOP_K / EVIDENCE_MAX_PER_GROUP 配置项，含验证器",
-        "source_key 使用 book|chapter，缺失时退化为 '未知|未知'",
-        "fallback 结果（_fallback=True）始终保留",
-        "test_evidence_pack.py 覆盖全部 6 个必测场景"
-      ],
-      "test_tasks": [
-        "test_multi_group_round_robin: 3 个 group，每组 2 个 chunk，轮询选 3 个 = 每组各 1 个",
-        "test_max_per_group_truncation: 单 group 有 4 个 chunk，MAX_PER_GROUP=2 时只保留前 2 个",
-        "test_underfill_from_pool: 只有 2 个 group 共 3 个 chunk，TOP_K=5 时从剩余池补充",
-        "test_fallback_preserved: 带 _fallback=True 的 chunk 始终保留，不受分组限制",
-        "test_missing_metadata_degradation: metadata 缺 book/chapter 时 source_key 退化为 '未知|未知'，不崩溃",
-        "test_output_is_rerank_result_list: 返回类型验证，每个元素是 RerankResult",
-        "test_empty_input: 空列表返回空列表",
-        "test_single_group: 只有 1 个 group 时正常截断"
-      ],
-      "files": [
-        "backend/app/rag/retrievers/evidence_pack.py",
-        "backend/app/config.py",
-        "backend/tests/test_evidence_pack.py"
-      ],
-      "risk_tags": ["config"],
-      "planning_notes": "source_key 用 book|chapter 而非 book|chapter|section 的理由：粒度稳定性。section 字段可能为空或跨段落，book|chapter 与教材自然章节一致。"
-    },
-    {
-      "id": "B02",
-      "phase": 1,
-      "module": "rag",
-      "name": "pipeline.py 集成 evidence_pack 替代 ensure_source_diversity",
-      "description": "将 build_evidence_pack 集成到 run_retrieval_pipeline()，替代 ensure_source_diversity。\n\n**改动点**：\n1. pipeline.py: import build_evidence_pack\n2. run_retrieval_pipeline() 中：promote 后调用 build_evidence_pack，移除 ensure_source_diversity 调用\n3. EVIDENCE_PACK_ENABLED=False 时跳过（等同原 SOURCE_KEY_MAX_PER=0 的行为）\n4. 保留 reranker_degraded 时跳过的逻辑（降级时不过滤）\n\n**移除范围**：\n- ensure_source_diversity 函数可保留（不删除，避免大改），但不再被调用\n- SOURCE_KEY_MAX_PER 配置项保留（向后兼容），但 pipeline 中不再使用\n\n**验证**：\n- 现有 pipeline 测试全部通过\n- 新增集成测试：verify evidence_pack 被 pipeline 正确调用",
-      "verification": "cd /Users/tangxiaolu/project/ragDemo/backend && python3 -m pytest tests/test_pipeline.py tests/test_evidence_pack.py -q --tb=short",
-      "depends_on": ["B01"],
-      "status": "pending",
-      "priority": 1,
-      "acceptance_criteria": [
-        "run_retrieval_pipeline() 在 promote 后调用 build_evidence_pack",
-        "ensure_source_diversity 不再被调用（SOURCE_KEY_MAX_PER 配置保留但不使用）",
-        "EVIDENCE_PACK_ENABLED=False 时跳过，等同原始行为",
-        "reranker_degraded 时跳过 evidence_pack",
-        "现有 test_pipeline.py 全部通过"
-      ],
-      "test_tasks": [
-        "test_pipeline_evidence_pack_integration: mock evidence_pack，验证被正确调用",
-        "test_pipeline_disabled_skips: EVIDENCE_PACK_ENABLED=False 时 evidence_pack 不被调用",
-        "test_pipeline_degraded_skips: reranker_degraded=True 时 evidence_pack 不被调用",
-        "test_existing_pipeline_tests_pass: 现有 test_pipeline.py 全部通过",
-        "test_no_duplicate_diversity: EVIDENCE_PACK_ENABLED=True 正常路径下 ensure_source_diversity call_count=0"
-      ],
-      "files": [
-        "backend/app/rag/retrievers/pipeline.py",
-        "backend/tests/test_pipeline.py",
-        "backend/tests/test_evidence_pack.py"
-      ],
-      "risk_tags": ["config"]
-    },
-    {
-      "id": "B03",
-      "phase": 1,
-      "module": "agent",
-      "name": "format_chunks 元数据输出 + generate/intent 回归",
-      "description": "修复 format_chunks() 引用断裂 bug：当前只输出 [i] {text}，不携带 book/chapter/page 元数据，而 system prompt 要求 LLM 输出引用来源。\n\n**改动点**：\n1. state.py: format_chunks() 新增 include_metadata: bool = True 参数\n   - True: 输出 \"[i] 来源：{book}，{chapter}，第{page}页\\n{text}\"（含元数据）\n   - False: 输出 \"[i] {text}\"（原格式）\n2. generate.py: _build_messages() 调用 format_chunks(chunks, ..., include_metadata=True)\n3. intent.py: 确认 intent 调用 format_chunks 时使用 False（简洁格式，避免 prompt 膨胀）\n4. _extract_citations() 兼容性：不受 format_chunks 改动影响（直接读 chunk metadata）\n\n**约束**：\n- 缺 book/chapter/page 时显示 '未知来源'/'未知章节'/页码省略\n- 元数据行与正文之间空行分隔，便于 LLM 区分",
-      "verification": "cd /Users/tangxiaolu/project/ragDemo/backend && python3 -m pytest tests/test_state.py tests/test_generate.py -q --tb=short",
-      "depends_on": [],
-      "status": "pending",
-      "priority": 1,
-      "acceptance_criteria": [
-        "format_chunks(include_metadata=True) 输出含来源元数据行",
-        "format_chunks(include_metadata=False) 保持原 [i] {text} 格式",
-        "generate._build_messages() 使用 include_metadata=True",
-        "intent 节点使用 include_metadata=False（或确认 intent 测试能接受新格式）",
-        "_extract_citations 兼容性不受影响",
-        "缺元数据时优雅退化，不崩溃"
-      ],
-      "test_tasks": [
-        "test_format_chunks_with_metadata: include_metadata=True 输出含 '来源：' 行",
-        "test_format_chunks_without_metadata: include_metadata=False 输出原格式 [i] {text}",
-        "test_format_chunks_missing_metadata: book/chapter/page 缺失时显示 '未知来源' 等",
-        "test_generate_uses_metadata: mock format_chunks，验证 generate 传 include_metadata=True",
-        "test_extract_citations_unaffected: _extract_citations 仍能从 chunk metadata 提取 Citation",
-        "test_intent_format_check: 确认 intent 节点调用 format_chunks 的参数"
-      ],
-      "files": [
-        "backend/app/agent/state.py",
-        "backend/app/agent/nodes/generate.py",
-        "backend/tests/test_state.py",
-        "backend/tests/test_generate.py"
-      ],
-      "risk_tags": [],
-      "planning_notes": "这是 R008 最关键的修复。format_chunks 的引用断裂是 L5 CTA=0.48 的结构性根因之一。"
-    },
-    {
-      "id": "B04",
-      "phase": 1,
-      "module": "evals",
-      "name": "部署 + L3/L4/L5 对比报告",
-      "description": "部署 Evidence Pack Builder + format_chunks 元数据输出，运行 L3/L4/L5 评估并生成对比报告。\n\n**步骤**：\n1. bash deploy/deploy.sh 部署\n2. 运行 L3: python3 scripts/eval_l3.py --dataset evals/golden_dataset_retrieval_v1.json --output evals/l3_r008_evidence_pack.json --verbose\n3. 运行 L4: python3 scripts/eval_l4.py --dataset evals/golden_dataset_retrieval_v1.json --output evals/l4_r008.json --verbose\n4. 运行 L5: python3 scripts/eval_l5.py --dataset evals/golden_dataset_retrieval_v1.json --output evals/l5_r008.json --html evals/l5_r008_report.html --verbose\n5. 对比 R006 基线与 R008 结果\n\n**验收红线**（全部满足才通过）：\n- answer_correctness >= 0.88\n- answer_relevancy >= 0.89\n- context_recall >= 0.84\n- context_noise_ratio 下降 >= 0.05（当前 0.691）\n- citation_truth_alignment >= 0.55（当前 0.4804）\n\n**失败处理**：\n- noise 降但 recall 也降 → 放宽 EVIDENCE_MAX_PER_GROUP 或 EVIDENCE_PACK_TOP_K\n- CTA 无改善 → 确认 format_chunks 元数据是否正确输出到 LLM\n- answer_correctness 退步 → 回退 EVIDENCE_PACK_ENABLED=False",
-      "verification": "evals/l3_r008_evidence_pack.json 和 evals/l5_r008.json 存在且包含对比数据",
-      "depends_on": ["B01", "B02", "B03"],
-      "status": "pending",
-      "priority": 1,
-      "acceptance_criteria": [
-        "L3/L4/L5 评估成功运行并生成结果文件",
-        "answer_correctness >= 0.88（不退步）",
-        "context_noise_ratio 下降 >= 0.05",
-        "citation_truth_alignment >= 0.55",
-        "对比报告含 R006 基线 vs R008 各指标的差值"
-      ],
-      "test_tasks": [
-        "smoke: 部署后 curl /api/chat 成功",
-        "smoke: L3 评估完成且 JSON schema 合法",
-        "smoke: L5 评估完成且 CTA 指标非空",
-        "smoke: answer 正文中引用格式正确（含来源元数据）"
-      ],
-      "files": [
-        "backend/evals/l3_r008_evidence_pack.json",
-        "backend/evals/l4_r008.json",
-        "backend/evals/l5_r008.json",
-        "backend/evals/l5_r008_report.html",
-        "backend/evals/evaluation_framework.md"
-      ],
-      "risk_tags": ["network"],
-      "planning_notes": "依赖部署环境可用。如果 L3 指标不达标需调参重跑。"
-    }
-  ],
+  "features": [],
   "summary": {
-    "total": 4,
+    "total": 0,
     "completed": 0,
     "in_progress": 0,
-    "pending": 4
+    "pending": 0
   },
-  "updated_at": "2026-05-15"
+  "updated_at": "2026-05-16"
 }
