@@ -391,7 +391,7 @@
         "B07",
         "B08"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为学生，我希望看到'正在制作教学视频...'的进度提示，以便知道视频即将出现"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 16,
+    "completed": 17,
     "phases": [
       {
         "name": "phase-1-ui-polish",
