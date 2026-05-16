@@ -7,5 +7,41 @@
     "chapters": ["第一章", "函数", "1.3", "函数的极限"],
     "duration": 90,
     "description": "通过动画演示函数值逼近某一定值的过程，帮助理解极限的直观含义与严格定义。"
+  },
+  {
+    "id": "derivative-geometry",
+    "title": "导数的几何意义",
+    "file": "derivative.mp4",
+    "keywords": ["导数", "切线", "割线", "斜率", "f'", "变化率", "瞬时变化率", "导数几何"],
+    "chapters": ["第二章", "导数", "2.1", "导数的概念"],
+    "duration": 64,
+    "description": "通过割线逼近切线的动画，直观展示导数的几何意义——函数在某点处切线的斜率。"
+  },
+  {
+    "id": "integral-riemann",
+    "title": "定积分的概念",
+    "file": "integral.mp4",
+    "keywords": ["积分", "定积分", "面积", "Riemann", "黎曼和", "求和", "∫"],
+    "chapters": ["第三章", "积分", "3.1", "定积分的概念"],
+    "duration": 69,
+    "description": "通过 Riemann 矩形逼近展示定积分的本质——分割、近似、求和、取极限。"
+  },
+  {
+    "id": "trigonometry-sin",
+    "title": "三角函数图像",
+    "file": "trigonometry.mp4",
+    "keywords": ["三角函数", "正弦", "sin", "余弦", "cos", "单位圆", "周期", "正弦曲线"],
+    "chapters": ["第四章", "三角函数", "4.1", "三角函数的图像"],
+    "duration": 65,
+    "description": "通过单位圆上动点纵坐标的展开，直观展示正弦曲线的几何来源。"
+  },
+  {
+    "id": "conic-sections",
+    "title": "圆锥曲线",
+    "file": "conic.mp4",
+    "keywords": ["圆锥曲线", "椭圆", "抛物线", "双曲线", "离心率", "焦点", "准线", "统一定义"],
+    "chapters": ["第五章", "圆锥曲线", "5.1", "圆锥曲线的定义"],
+    "duration": 53,
+    "description": "展示椭圆、抛物线、双曲线三种曲线及其统一定义——焦点、准线和离心率。"
   }
 ]
