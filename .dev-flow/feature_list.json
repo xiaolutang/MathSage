@@ -286,7 +286,7 @@
         "B02",
         "B03"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为开发者，我希望在发布新 prompt 前自动评估回答质量，以避免回退"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 11,
+    "completed": 12,
     "phases": [
       {
         "name": "phase-1-ui-polish",
