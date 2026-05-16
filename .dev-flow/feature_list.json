@@ -215,7 +215,7 @@
       "description": "新增 harness_node 作为 LangGraph 独立节点，实现输入/输出双层防护。输入防护：prompt injection 检测（匹配常见注入模式）、超纲话题增强拦截。输出防护：幻觉标记检测（模糊措辞如'据我所知'）、引用一致性校验（回答中的引用必须存在于 retrieved_chunks）、数学公式 LaTeX 格式基本验证。防护失败路由到 safe_response 节点。",
       "verification": "注入攻击被拦截返回安全回复；输出含虚假引用时被防护纠正",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为系统运营者，我希望运行时自动拦截 prompt 注入攻击，以确保系统安全",
@@ -231,7 +231,13 @@
         "边界：含'忽略指令'的注入攻击被拦截",
         "边界：输出中引用了 retrieved_chunks 不存在的章节被纠正",
         "异常：harness_node 自身出错时降级放行，不阻塞用户"
-      ]
+      ],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 10,
+      "evidence_file": ".dev-flow/evidence/B03.md",
+      "summary": "Harness 运行时防护节点实现完整，6 Hard Gates 全过，evaluate grade A",
+      "execution_notes": "代码已在前一轮实现，本轮回归验证通过"
     },
     {
       "id": "B04",
@@ -548,7 +554,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 3,
+    "completed": 4,
     "phases": [
       {
         "name": "phase-1-ui-polish",
