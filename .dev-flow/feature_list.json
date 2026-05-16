@@ -116,7 +116,7 @@
       "description": "在 chat.py 的 astream_events 处理中，捕获 LangGraph 节点的 on_chain_start 事件，映射为自定义 SSE step 事件推送。步骤映射：rewrite→理解问题、retrieve→检索教材、assess→评估质量、intent→分析类型、generate→组织回答。每个 step 事件包含 step_name 和 step_label。",
       "verification": "curl SSE 流能看到 step 事件，按正确顺序推送，不阻塞后续 token/citation/done 事件",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为前端，我需要接收 SSE step 事件以便实时展示 AI 当前执行步骤"
@@ -130,7 +130,13 @@
         "正常：发送数学问题，SSE 流依次收到 5 个 step 事件，顺序正确",
         "边界：chitchat 问题只收到 chitchat 步骤，不经过完整管道",
         "异常：assess fail 走 reject 路径时，step 事件正常停止"
-      ]
+      ],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 5,
+      "evidence_file": ".dev-flow/evidence/B01.md",
+      "summary": "SSE step 事件后端实现已完整，8 节点映射覆盖所有路径，123 单元测试通过，evaluate grade B",
+      "execution_notes": "代码已在前一轮实现，本轮回归验证通过"
     },
     {
       "id": "F02",
@@ -530,7 +536,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 0,
+    "completed": 1,
     "phases": [
       {
         "name": "phase-1-ui-polish",

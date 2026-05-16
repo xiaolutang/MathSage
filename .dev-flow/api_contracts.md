@@ -4,7 +4,7 @@
 
 | CONTRACT-ID | 行号 | 相关任务 |
 |-------------|------|---------|
-| CONTRACT-001 | L16-L68 | B025, F002, F005, B037, B040 |
+| CONTRACT-001 | L16-L88 | B025, F002, F005, B037, B040, B01, F02 |
 | CONTRACT-002 | L70-L140 | B026, F006 |
 | CONTRACT-003 | L142-L165 | B027 |
 | CONTRACT-004 | L167-L190 | B032, F007 |
@@ -26,7 +26,7 @@
 | Method | POST |
 | Path | /api/chat |
 | Auth | None |
-| Related Tasks | B025, F002, F005, B037, B040 |
+| Related Tasks | B025, F002, F005, B037, B040, B01, F02 |
 
 #### Request
 
@@ -42,6 +42,21 @@
 #### Response 200 (SSE stream)
 
 ```
+event: step
+data: {"type": "step", "step_name": "rewrite", "step_label": "正在理解你的问题..."}
+
+event: step
+data: {"type": "step", "step_name": "retrieve", "step_label": "正在检索教材..."}
+
+event: step
+data: {"type": "step", "step_name": "assess", "step_label": "检索完成，正在评估质量..."}
+
+event: step
+data: {"type": "step", "step_name": "intent", "step_label": "正在分析问题类型..."}
+
+event: step
+data: {"type": "step", "step_name": "generate", "step_label": "正在组织回答..."}
+
 event: token
 data: {"type": "token", "content": "椭圆"}
 
