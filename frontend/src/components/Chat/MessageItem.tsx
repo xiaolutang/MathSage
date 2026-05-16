@@ -119,13 +119,18 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
 
         {/* Video player */}
         {!isUser && message.video_url && (
-          <div className="mt-4">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.1 }}
+            className="mt-4"
+          >
             <VideoPlayer
               videoUrl={BASE_URL + message.video_url}
               title={message.video_title}
               duration={message.video_duration}
             />
-          </div>
+          </motion.div>
         )}
 
         {/* Feedback buttons (assistant messages only, after loaded from backend) */}
