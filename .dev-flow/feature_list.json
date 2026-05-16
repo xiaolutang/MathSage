@@ -179,14 +179,20 @@
         "B01",
         "F02"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为学生，我希望在不同类型的问题下都能看到正确的步骤提示"
       ],
       "success_picture": "正常数学问题显示 4-5 个步骤后输出回答；chitchat 问题快速跳过显示简短提示；检索失败时显示到评估步骤后提示未找到相关内容",
       "dependencies": [],
-      "risk_tags": []
+      "risk_tags": [],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 15,
+      "evidence_file": ".dev-flow/evidence/S01.md",
+      "summary": "步骤展示全链路联调验证通过，5 Hard Gates 全过，evaluate grade A (9.2/10)",
+      "execution_notes": "代码已在 B01/F02 完整实现，本轮为集成验证任务"
     },
     {
       "id": "B02",
@@ -565,7 +571,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 6,
+    "completed": 7,
     "phases": [
       {
         "name": "phase-1-ui-polish",
