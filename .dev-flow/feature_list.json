@@ -554,7 +554,7 @@
         "B11",
         "B12"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为开发者，我需要确认修复有效且不引入新回归"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 10,
+    "completed": 11,
     "phases": [
       {
         "name": "phase-1-ui-polish",
