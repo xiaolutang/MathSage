@@ -4,6 +4,7 @@ import type { Citation, Message } from '../../types'
 import { submitFeedback, getFeedback } from '../../services/api'
 import { CitationList } from './CitationCard'
 import MathRenderer from '../Math/MathRenderer'
+import { VideoPlayer } from '../Video'
 
 /**
  * Props for the MessageItem component.
@@ -113,6 +114,17 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
         {!isUser && message.citations && message.citations.length > 0 && (
           <div className="mt-4 pt-4 border-t border-slate-100">
             <CitationList citations={message.citations} onViewImage={onViewImage} />
+          </div>
+        )}
+
+        {/* Video player */}
+        {!isUser && message.video_url && (
+          <div className="mt-4">
+            <VideoPlayer
+              videoUrl={message.video_url}
+              title={message.video_title}
+              duration={message.video_duration}
+            />
           </div>
         )}
 

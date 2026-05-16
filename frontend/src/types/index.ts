@@ -6,6 +6,12 @@ export interface Message {
   role: 'user' | 'assistant'
   content: string
   citations?: Citation[]
+  /** Video URL from backend video SSE event. */
+  video_url?: string
+  /** Video title from backend video SSE event. */
+  video_title?: string
+  /** Video duration in seconds from backend video SSE event. */
+  video_duration?: number
   createdAt: Date
 }
 
@@ -52,10 +58,17 @@ export interface SSEDoneEvent {
   answer?: string
 }
 
+export interface SSEVideoEvent {
+  type: 'video'
+  video_url: string
+  title: string
+  duration: number
+}
+
 export interface SSEErrorEvent {
   type: 'error'
   message: string
   code: string
 }
 
-export type SSEEvent = SSETokenEvent | SSECitationEvent | SSEDoneEvent | SSEErrorEvent
+export type SSEEvent = SSETokenEvent | SSECitationEvent | SSEVideoEvent | SSEDoneEvent | SSEErrorEvent

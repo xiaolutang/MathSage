@@ -93,6 +93,19 @@ export function useChat() {
               : msg,
           ),
         )
+      } else if (event.type === 'video') {
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === assistantId
+              ? {
+                  ...msg,
+                  video_url: event.video_url,
+                  video_title: event.title,
+                  video_duration: event.duration,
+                }
+              : msg,
+          ),
+        )
       } else if (event.type === 'done') {
         hasCompleted = true
         // Extract rewritten_query from done event

@@ -209,8 +209,11 @@
       "description": "开发 React VideoPlayer 组件，使用 HTML5 <video> 标签。功能：播放/暂停、进度条、音量控制、全屏按钮。视觉风格：圆角卡片、深色播放区域、modern academic 配色（与现有 UI 一致）。支持可选的折叠/展开交互",
       "verification": "VideoPlayer 组件在 Storybook 或测试页面中独立渲染，播放测试视频正常，控制栏功能完整",
       "depends_on": [],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-05-16T22:26:00",
+      "completed_at": "2026-05-16T22:35:00",
+      "commit": "70b806a",
+      "summary": "VideoPlayer 组件完成，HTML5 video + 折叠动画 + 加载/错误状态，评估 Grade A",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想在对话中直接播放教学视频，操作简单直观"
@@ -228,7 +231,8 @@
       "description": "1) 扩展 useChat hook：处理 SSE video 事件，将 video_url/title/duration 存入 message 对象。2) 扩展 Message 类型：增加可选的 video_url、video_title、video_duration 字段。3) 扩展 SSE 事件类型定义。4) 在 MessageItem 中：当 message.video_url 存在时，在引用卡片下方渲染 VideoPlayer 组件，默认折叠",
       "verification": "问极限问题时文字答案下方出现可折叠的视频播放器，展开可播放；问无关问题不出现视频区域",
       "depends_on": ["F01", "B03"],
-      "status": "pending",
+      "status": "in_progress",
+      "started_at": "2026-05-16T22:36:00",
       "priority": "high",
       "user_stories": [
         "作为用户，问极限问题时能在答案下方看到教学视频并播放",
@@ -348,7 +352,7 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 4,
+    "completed": 5,
     "in_progress": 0,
     "pending": 12
   },
