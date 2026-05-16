@@ -522,7 +522,7 @@
       "depends_on": [
         "B10"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为学生，我问'三角函数有哪些基本公式？'应该得到正常回答而非被拒",
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 9,
+    "completed": 10,
     "phases": [
       {
         "name": "phase-1-ui-polish",
