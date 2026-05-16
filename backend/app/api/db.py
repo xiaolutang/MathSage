@@ -73,27 +73,23 @@ def _get_or_create_conn() -> sqlite3.Connection:
     db_path = get_db_path()
 
     if conn is not None and cached_path == db_path:
-        try:
-            conn.execute("SELECT 1").fetchone()
-            return conn
-        except sqlite3.Error:
-            # 连接已损坏，关闭并重建
-            try:
-                conn.close()
-            except Exception:
-                pass
-            conn = None
+        return conn
 
     if conn is not None:
-        # db_path 变化或连接损坏，关闭旧连接
+        # db_path 变化，关闭旧连接
         try:
             conn.close()
         except Exception:
             pass
 
-    # check_same_thread=False: 允许 atexit 线程安全关闭所有连接
-    conn = sqlite3.connect(db_path, check_same_thread=False)
+    # timeout: 使用配置的超时时间以应对并发写竞争
+    conn = sqlite3.connect(
+        db_path,
+        check_same_thread=False,
+        timeout=settings.SQLITE_TIMEOUT
+    )
     conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA synchronous=NORMAL")
     _local.conn = conn
     _local.conn_db_path = db_path
     with _all_conns_lock:
@@ -129,7 +125,7 @@ def ensure_conversations_db() -> None:
     db_path = get_db_path()
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
 
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_path, timeout=settings.SQLITE_TIMEOUT)
     try:
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("""

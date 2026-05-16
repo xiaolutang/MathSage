@@ -6,8 +6,10 @@ FROM node:22-slim AS frontend-builder
 
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 COPY frontend/ .
+
+
 RUN npm run build
 
 # Stage 2: Install Python dependencies
