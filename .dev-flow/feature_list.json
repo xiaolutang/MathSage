@@ -494,7 +494,7 @@
       "depends_on": [
         "B10"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为学生，我问数学问题但系统没找到相关内容时，应提示'没找到'而非'只能回答数学问题'",
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 8,
+    "completed": 9,
     "phases": [
       {
         "name": "phase-1-ui-polish",
