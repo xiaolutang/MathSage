@@ -370,7 +370,7 @@
       "depends_on": [
         "B07"
       ],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "user_stories": [
         "作为系统，我希望相同概念的视频只渲染一次，以便后续用户秒级获取"
@@ -577,7 +577,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 15,
+    "completed": 16,
     "phases": [
       {
         "name": "phase-1-ui-polish",

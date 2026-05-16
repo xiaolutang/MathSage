@@ -352,29 +352,65 @@ def _save_cache_meta(meta: dict) -> None:
         logger.warning("Failed to save cache meta: %s", e)
 
 
+def _is_expired(entry: dict) -> bool:
+    """检查缓存条目是否已过期（超过 _CACHE_EXPIRE_DAYS 天）。"""
+    from datetime import datetime, timedelta
+    created_at_str = entry.get("created_at", "")
+    if not created_at_str:
+        return True  # 无时间戳视为过期
+    try:
+        created_at = datetime.fromisoformat(created_at_str)
+        return datetime.now() - created_at > timedelta(days=_CACHE_EXPIRE_DAYS)
+    except (ValueError, TypeError):
+        return True  # 解析失败视为过期
+
+
 def get_cached_video(description: str) -> str | None:
     """查找缓存中的视频。
+
+    同时检查缓存是否过期，过期条目会被清除。
 
     Args:
         description: 视频描述。
 
     Returns:
-        缓存命中时返回 URL 路径，否则 None。
+        缓存命中且未过期时返回 URL 路径，否则 None。
     """
+    if not description:
+        return None
     key = _cache_key(description)
     meta = _load_cache_meta()
 
     if key in meta:
         entry = meta[key]
+
+        # 检查过期
+        if _is_expired(entry):
+            logger.info("Cache expired: key=%s", key)
+            _remove_entry(meta, key)
+            return None
+
         file_path = _CACHE_DIR / entry.get("filename", "")
         if file_path.exists() and file_path.stat().st_size > 0:
             logger.info("Cache hit: key=%s file=%s", key, entry["filename"])
             return f"/api/videos/cache/{entry['filename']}"
         # 文件不存在，清除无效缓存条目
-        del meta[key]
-        _save_cache_meta(meta)
+        _remove_entry(meta, key)
 
     return None
+
+
+def _remove_entry(meta: dict, key: str) -> None:
+    """从元数据中移除条目并删除对应文件。"""
+    entry = meta.pop(key, None)
+    if entry:
+        file_path = _CACHE_DIR / entry.get("filename", "")
+        if file_path.exists():
+            try:
+                file_path.unlink()
+            except OSError:
+                pass
+    _save_cache_meta(meta)
 
 
 def save_to_cache(description: str, url_path: str) -> None:
@@ -384,6 +420,8 @@ def save_to_cache(description: str, url_path: str) -> None:
         description: 视频描述。
         url_path: 渲染后的 URL 路径（如 /api/videos/cache/xxx.mp4）。
     """
+    if not description or not url_path:
+        return
     key = _cache_key(description)
     filename = url_path.split("/")[-1]
     meta = _load_cache_meta()
@@ -415,3 +453,29 @@ def render_video_cached(description: str) -> str | None:
     if url:
         save_to_cache(description, url)
     return url
+
+
+def cleanup_expired_cache() -> int:
+    """清理所有过期缓存条目及其文件。
+
+    Returns:
+        清理的条目数量。
+    """
+    meta = _load_cache_meta()
+    expired_keys = [k for k, v in meta.items() if _is_expired(v)]
+
+    for key in expired_keys:
+        entry = meta.pop(key, None)
+        if entry:
+            file_path = _CACHE_DIR / entry.get("filename", "")
+            if file_path.exists():
+                try:
+                    file_path.unlink()
+                    logger.info("Cleaned expired cache: %s", entry.get("filename"))
+                except OSError:
+                    pass
+
+    if expired_keys:
+        _save_cache_meta(meta)
+
+    return len(expired_keys)

@@ -19,14 +19,17 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from app.video.renderer import (
     _cache_key,
+    _is_expired,
     _select_template,
     get_cached_video,
     render_video,
     render_video_cached,
     save_to_cache,
+    cleanup_expired_cache,
     _load_cache_meta,
     _CACHE_DIR,
     _CACHE_META_FILE,
+    _CACHE_EXPIRE_DAYS,
 )
 
 
@@ -324,3 +327,159 @@ class TestTemplateScriptGeneration:
         assert "x**2" in script
         # 编译检查
         compile(script, "<test>", "exec")
+
+
+# ---------------------------------------------------------------------------
+# B08: 缓存过期清理
+# ---------------------------------------------------------------------------
+
+class TestCacheExpiration:
+    """B08 - 缓存过期清理测试。"""
+
+    def test_is_expired_old_entry(self):
+        """超过 7 天的条目标记为过期。"""
+        from datetime import datetime, timedelta
+        old_time = (datetime.now() - timedelta(days=_CACHE_EXPIRE_DAYS + 1)).isoformat()
+        entry = {"created_at": old_time, "filename": "old.mp4", "description": "old"}
+        assert _is_expired(entry) is True
+
+    def test_is_expired_recent_entry(self):
+        """7 天内的条目不过期。"""
+        from datetime import datetime
+        recent_time = datetime.now().isoformat()
+        entry = {"created_at": recent_time, "filename": "new.mp4", "description": "new"}
+        assert _is_expired(entry) is False
+
+    def test_is_expired_no_timestamp(self):
+        """无时间戳的条目视为过期。"""
+        entry = {"filename": "no_time.mp4", "description": "no time"}
+        assert _is_expired(entry) is True
+
+    def test_is_expired_invalid_timestamp(self):
+        """无效时间戳视为过期。"""
+        entry = {"created_at": "not-a-date", "filename": "bad.mp4", "description": "bad"}
+        assert _is_expired(entry) is True
+
+    def test_cleanup_removes_expired_entries(self):
+        """cleanup_expired_cache 删除过期条目和文件。"""
+        from datetime import datetime, timedelta
+
+        # 创建一个过期缓存文件
+        expired_filename = "expired_b08_test.mp4"
+        expired_path = _CACHE_DIR / expired_filename
+        expired_path.write_bytes(b"expired content")
+
+        # 创建一个有效缓存文件
+        valid_filename = "valid_b08_test.mp4"
+        valid_path = _CACHE_DIR / valid_filename
+        valid_path.write_bytes(b"valid content")
+
+        old_time = (datetime.now() - timedelta(days=_CACHE_EXPIRE_DAYS + 1)).isoformat()
+        recent_time = datetime.now().isoformat()
+
+        try:
+            # 写入元数据：一个过期，一个有效
+            meta = {
+                "expired_key_b08": {
+                    "description": "过期测试",
+                    "filename": expired_filename,
+                    "created_at": old_time,
+                },
+                "valid_key_b08": {
+                    "description": "有效测试",
+                    "filename": valid_filename,
+                    "created_at": recent_time,
+                },
+            }
+            _CACHE_META_FILE.write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+            )
+
+            removed = cleanup_expired_cache()
+
+            assert removed == 1
+            assert not expired_path.exists()  # 过期文件被删除
+            assert valid_path.exists()  # 有效文件保留
+
+            # 元数据中只保留有效条目
+            remaining = _load_cache_meta()
+            assert "valid_key_b08" in remaining
+            assert "expired_key_b08" not in remaining
+        finally:
+            for p in [expired_path, valid_path]:
+                if p.exists():
+                    p.unlink()
+
+    def test_cleanup_all_expired(self):
+        """所有条目都过期时，全部清除。"""
+        from datetime import datetime, timedelta
+
+        filenames = ["all_exp_1_b08.mp4", "all_exp_2_b08.mp4"]
+        old_time = (datetime.now() - timedelta(days=10)).isoformat()
+
+        try:
+            for fn in filenames:
+                (_CACHE_DIR / fn).write_bytes(b"old")
+
+            meta = {
+                f"key_{i}_b08": {
+                    "description": f"old_{i}",
+                    "filename": fn,
+                    "created_at": old_time,
+                }
+                for i, fn in enumerate(filenames)
+            }
+            _CACHE_META_FILE.write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+            )
+
+            removed = cleanup_expired_cache()
+            assert removed == 2
+            assert _load_cache_meta() == {}
+
+            for fn in filenames:
+                assert not (_CACHE_DIR / fn).exists()
+        finally:
+            for fn in filenames:
+                p = _CACHE_DIR / fn
+                if p.exists():
+                    p.unlink()
+
+    def test_cleanup_empty_meta_safe(self):
+        """空元数据时 cleanup 安全执行。"""
+        _CACHE_META_FILE.write_text("{}", encoding="utf-8")
+        removed = cleanup_expired_cache()
+        assert removed == 0
+
+    def test_get_cached_video_skips_expired(self):
+        """get_cached_video 跳过过期条目。"""
+        from datetime import datetime, timedelta
+
+        desc = "过期缓存查询测试_b08"
+        old_time = (datetime.now() - timedelta(days=10)).isoformat()
+        key = _cache_key(desc)
+
+        fake_file = _CACHE_DIR / "expired_get_b08.mp4"
+        fake_file.write_bytes(b"old")
+
+        try:
+            meta = {
+                key: {
+                    "description": desc,
+                    "filename": "expired_get_b08.mp4",
+                    "created_at": old_time,
+                }
+            }
+            _CACHE_META_FILE.write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8",
+            )
+
+            result = get_cached_video(desc)
+            assert result is None
+            # 过期条目被清理
+            assert key not in _load_cache_meta()
+            # 过期文件被删除
+            assert not fake_file.exists()
+        finally:
+            if fake_file.exists():
+                fake_file.unlink()
