@@ -163,8 +163,11 @@
       "description": "在 chat.py SSE 事件处理中，citation 事件发送后、done 事件发送前，调用 match_video(rewritten_query, chapters_from_chunks)。匹配成功则注入 video SSE 事件：{type:'video', video_url:'/api/videos/{file}', title, duration}。匹配失败不发送任何 video 事件，不影响主流程",
       "verification": "问极限问题时 SSE 流在 citation 后包含 video 事件；问无关问题时无 video 事件",
       "depends_on": ["B01", "B02"],
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-05-16T22:16:00",
+      "completed_at": "2026-05-16T22:25:00",
+      "commit": "70998a1",
+      "summary": "SSE video 事件注入完成，citation→video→done 顺序正确，评估 Grade A 95分",
       "priority": "high",
       "user_stories": [
         "作为前端，我需要在 SSE 流中接收视频信息，在 citation 之后、done 之前"
@@ -206,7 +209,8 @@
       "description": "开发 React VideoPlayer 组件，使用 HTML5 <video> 标签。功能：播放/暂停、进度条、音量控制、全屏按钮。视觉风格：圆角卡片、深色播放区域、modern academic 配色（与现有 UI 一致）。支持可选的折叠/展开交互",
       "verification": "VideoPlayer 组件在 Storybook 或测试页面中独立渲染，播放测试视频正常，控制栏功能完整",
       "depends_on": [],
-      "status": "pending",
+      "status": "in_progress",
+      "started_at": "2026-05-16T22:26:00",
       "priority": "medium",
       "user_stories": [
         "作为用户，我想在对话中直接播放教学视频，操作简单直观"
@@ -344,7 +348,7 @@
   ],
   "summary": {
     "total": 12,
-    "completed": 3,
+    "completed": 4,
     "in_progress": 0,
     "pending": 12
   },
