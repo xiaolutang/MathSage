@@ -10,6 +10,7 @@
 | CONTRACT-004 | L167-L190 | B032, F007 |
 | CONTRACT-005 | L209-L270 | B06, F01 |
 | CONTRACT-006 | L292-L337 | B12 |
+| CONTRACT-007 | L342-L390 | S01, B01, B03, F02 |
 
 > **R002 架构优化说明**：B037（DTO 解耦）、B038（lifespan 注入）、B040（SSE 真流式）均为内部重构，不改变外部 API 契约。CONTRACT-001 的 SSE 协议格式（token/citation/done/error 事件）不变，仅后端推送方式从伪流式改为真流式。
 
@@ -337,3 +338,49 @@ PNG image binary
 | 422 | `{"detail": "query is required"}` | 空 query |
 | 500 | `{"error": "retriever_not_initialized"}` | retriever 未初始化 |
 | 503 | `{"error": "retrieval_service_unavailable"}` | vector store 不可用 |
+
+---
+
+## Videos
+
+### 视频事件（SSE 扩展）
+
+| 字段 | 值 |
+|------|-----|
+| ID | CONTRACT-007 |
+| 触发 | citation 事件之后、done 事件之前 |
+| 条件 | match_video(rewritten_query, chapters) 匹配成功 |
+| Related Tasks | S01, B01, B03, F02 |
+
+#### Video Event
+
+```
+event: video
+data: {
+  "type": "video",
+  "video_url": "/api/videos/limit.mp4",
+  "title": "函数的极限",
+  "duration": 90
+}
+```
+
+> video 事件为可选事件，仅在匹配到预制视频时发送。未匹配时不发送任何 video 事件，不影响主流程。
+
+#### SSE 流顺序（含视频）
+
+```
+token → token → ... → citation → [video] → done
+```
+
+#### 视频文件访问
+
+| Method | GET |
+| Path | /api/videos/{filename} |
+| Auth | None |
+| Content-Type | video/mp4 |
+
+#### Errors
+
+| Code | Meaning |
+|------|---------|
+| 404 | 视频文件不存在 |

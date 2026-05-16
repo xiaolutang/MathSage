@@ -15,10 +15,13 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
+from pathlib import Path
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -143,6 +146,11 @@ def create_app() -> FastAPI:
     application.include_router(images.router, prefix="/api")
     application.include_router(feedback.router, prefix="/api")
     application.include_router(retrieve.router, prefix="/api")
+
+    # ---- 视频静态文件服务 ----
+    _videos_dir = Path(__file__).resolve().parent.parent / "static" / "videos"
+    _videos_dir.mkdir(parents=True, exist_ok=True)
+    application.mount("/api/videos", StaticFiles(directory=str(_videos_dir)), name="videos")
 
     # ---- 全局异常处理器 ----
 

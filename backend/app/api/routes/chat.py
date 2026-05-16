@@ -22,6 +22,9 @@ CONTRACT-001: Chat SSE 流式接口
     event: citation
     data: {"type": "citation", "citations": [...]}
 
+    event: video  (可选，仅匹配到预制视频时)
+    data: {"type": "video", "video_url": "/api/videos/limit.mp4", "title": "函数的极限", "duration": 90}
+
     event: done
     data: {"type": "done", "rewritten_query": "..."}
 
@@ -56,6 +59,7 @@ from app.api.db import (
     save_message_strict,
 )
 from app.config import settings
+from app.video import build_video_event
 
 logger = logging.getLogger(__name__)
 
@@ -301,6 +305,7 @@ async def _persist_assistant_message(
     assistant_message_id: Optional[int],
     answer: str,
     serialized_citations: list[dict],
+    video_event: Optional[dict] = None,
 ) -> None:
     """异步持久化 assistant 消息（严格模式）。
 
@@ -314,6 +319,7 @@ async def _persist_assistant_message(
             assistant_message_id,
             answer,
             citations=serialized_citations,
+            video=video_event,
         )
     else:
         await asyncio.to_thread(
@@ -322,6 +328,7 @@ async def _persist_assistant_message(
             "assistant",
             answer,
             citations=serialized_citations,
+            video=video_event,
         )
 
 
@@ -460,10 +467,16 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
 
                         # 持久化 assistant 消息（在 done 之前，确保 done = 已持久化）
                         serialized_citations = _serialize_citations(output["citations"])
+                        # 视频匹配提前：持久化需要 video_event
+                        video_event = build_video_event(
+                            output["rewritten_query"] or message,
+                            serialized_citations,
+                        )
                         try:
                             await _persist_assistant_message(
                                 conversation_id, assistant_message_id,
                                 output["answer"], serialized_citations,
+                                video_event=video_event,
                             )
                             persisted = True
                         except Exception as persist_err:
@@ -493,6 +506,10 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
                                 "type": "citation",
                                 "citations": serialized_citations,
                             }), consumer_alive)
+
+                            # 视频事件已在持久化前计算，此处直接复用
+                            if video_event is not None:
+                                await _safe_put_event(event_queue, ("video", video_event), consumer_alive)
 
                             # done 事件（持久化已完成，携带完整 answer 防止 token 丢失时前端显示不完整）
                             await _safe_put_event(event_queue, ("done", {

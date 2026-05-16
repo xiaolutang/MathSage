@@ -144,6 +144,7 @@ def ensure_conversations_db() -> None:
                 role TEXT NOT NULL,
                 content TEXT NOT NULL DEFAULT '',
                 citations TEXT,
+                video TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (conversation_id) REFERENCES conversations(id)
             )
@@ -160,6 +161,11 @@ def ensure_conversations_db() -> None:
                 UNIQUE(conversation_id, message_id)
             )
         """)
+        # 兼容迁移：为已有数据库添加 video 列
+        try:
+            conn.execute("ALTER TABLE messages ADD COLUMN video TEXT")
+        except Exception:
+            pass  # 列已存在，忽略
         conn.commit()
     finally:
         conn.close()
@@ -225,6 +231,7 @@ def _insert_message_and_touch_conversation(
     role: str,
     content: str,
     citations_json: Optional[str] = None,
+    video_json: Optional[str] = None,
     bump_count: bool = True,
 ) -> Optional[int]:
     """插入一条消息并更新会话时间戳。
@@ -235,8 +242,8 @@ def _insert_message_and_touch_conversation(
         bump_count: True 时递增 message_count（首次插入消息），False 时不递增（回填场景）。
     """
     cursor = conn.execute(
-        "INSERT INTO messages (conversation_id, role, content, citations) VALUES (?, ?, ?, ?)",
-        (conversation_id, role, content, citations_json),
+        "INSERT INTO messages (conversation_id, role, content, citations, video) VALUES (?, ?, ?, ?, ?)",
+        (conversation_id, role, content, citations_json, video_json),
     )
     if bump_count:
         conn.execute(
@@ -257,15 +264,17 @@ def save_message(
     role: str,
     content: str,
     citations: Optional[list] = None,
+    video: Optional[dict] = None,
 ) -> None:
     """将一条消息写入 messages 表，并更新会话的 updated_at 和 message_count。"""
     conn = None
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
+            video_json = json.dumps(video) if video else None
             with _write_lock:
                 _insert_message_and_touch_conversation(
-                    conn, conversation_id, role, content, citations_json, bump_count=True,
+                    conn, conversation_id, role, content, citations_json, video_json, bump_count=True,
                 )
     except Exception as e:
         logger.warning("Failed to save message: %s", e)
@@ -304,6 +313,7 @@ def finalize_assistant_message(
     message_id: int,
     content: str,
     citations: Optional[list] = None,
+    video: Optional[dict] = None,
 ) -> None:
     """回填 assistant 占位消息内容（宽松模式，失败时仅日志警告）。
 
@@ -314,10 +324,11 @@ def finalize_assistant_message(
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
+            video_json = json.dumps(video) if video else None
             with _write_lock:
                 conn.execute(
-                    "UPDATE messages SET content = ?, citations = ? WHERE id = ? AND conversation_id = ?",
-                    (content, citations_json, message_id, conversation_id),
+                    "UPDATE messages SET content = ?, citations = ?, video = ? WHERE id = ? AND conversation_id = ?",
+                    (content, citations_json, video_json, message_id, conversation_id),
                 )
                 conn.commit()
     except Exception as e:
@@ -339,6 +350,7 @@ def save_message_strict(
     role: str,
     content: str,
     citations: Optional[list] = None,
+    video: Optional[dict] = None,
 ) -> None:
     """写入消息（严格模式，失败时抛出异常）。
 
@@ -349,9 +361,10 @@ def save_message_strict(
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
+            video_json = json.dumps(video) if video else None
             with _write_lock:
                 _insert_message_and_touch_conversation(
-                    conn, conversation_id, role, content, citations_json, bump_count=True,
+                    conn, conversation_id, role, content, citations_json, video_json, bump_count=True,
                 )
     except Exception:
         if conn is not None:
@@ -367,6 +380,7 @@ def finalize_assistant_message_strict(
     message_id: int,
     content: str,
     citations: Optional[list] = None,
+    video: Optional[dict] = None,
 ) -> None:
     """回填 assistant 占位消息（严格模式，失败时抛出异常）。
 
@@ -377,10 +391,11 @@ def finalize_assistant_message_strict(
     try:
         with get_connection() as conn:
             citations_json = json.dumps(citations) if citations else None
+            video_json = json.dumps(video) if video else None
             with _write_lock:
                 cursor = conn.execute(
-                    "UPDATE messages SET content = ?, citations = ? WHERE id = ? AND conversation_id = ?",
-                    (content, citations_json, message_id, conversation_id),
+                    "UPDATE messages SET content = ?, citations = ?, video = ? WHERE id = ? AND conversation_id = ?",
+                    (content, citations_json, video_json, message_id, conversation_id),
                 )
                 if cursor.rowcount == 0:
                     raise RuntimeError(
@@ -431,7 +446,7 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
     with get_connection() as conn:
         # 单次查询：LEFT JOIN 检查会话存在性并获取消息
         cursor = conn.execute(
-            "SELECT c.id, m.id, m.role, m.content, m.citations, m.created_at "
+            "SELECT c.id, m.id, m.role, m.content, m.citations, m.video, m.created_at "
             "FROM conversations c "
             "LEFT JOIN messages m ON m.conversation_id = c.id "
             "WHERE c.id = ? "
@@ -446,16 +461,21 @@ def get_conversation_messages(conversation_id: str) -> list[dict] | None:
 
     messages = []
     for row in rows:
-        # row: (conversation_id, msg_id, role, content, citations, created_at)
+        # row: (conversation_id, msg_id, role, content, citations, video, created_at)
         # LEFT JOIN: 无消息时 msg_id 为 NULL
         if row[1] is None:
             continue
-        msg = {"id": row[1], "role": row[2], "content": row[3], "created_at": row[5]}
+        msg = {"id": row[1], "role": row[2], "content": row[3], "created_at": row[6]}
         if row[4] is not None:
             try:
                 msg["citations"] = json.loads(row[4])
             except json.JSONDecodeError:
                 msg["citations"] = []
+        if row[5] is not None:
+            try:
+                msg["video"] = json.loads(row[5])
+            except json.JSONDecodeError:
+                pass
         messages.append(msg)
     return messages
 

@@ -22,6 +22,7 @@ export function toMessage(msg: {
   content: string
   created_at: string
   citations?: Array<Record<string, unknown>>
+  video?: { video_url?: string; title?: string; duration?: number }
 }): Message {
   return {
     id: generateId(),
@@ -30,6 +31,11 @@ export function toMessage(msg: {
     content: msg.content,
     citations: sanitizeCitations(msg.citations),
     createdAt: new Date(msg.created_at),
+    ...(msg.video?.video_url ? {
+      video_url: msg.video.video_url,
+      video_title: msg.video.title,
+      video_duration: msg.video.duration,
+    } : {}),
   }
 }
 
@@ -52,8 +58,9 @@ function toConversation(conv: {
 
 export function useConversations(urlConversationId?: string | null) {
   const [conversations, setConversations] = useState<Conversation[]>([])
-  const [activeId, setActiveId] = useState<string | null>(urlConversationId ?? null)
   const [loading, setLoading] = useState(false)
+  // 同步派生：URL 变了高亮立刻更新，不需要 useEffect 中转
+  const activeId = urlConversationId ?? null
 
   /** Fetch and sort conversations from backend. Shared by refresh and mount effect. */
   const fetchAndSetConversations = useCallback(async (): Promise<Conversation[]> => {
@@ -88,35 +95,26 @@ export function useConversations(urlConversationId?: string | null) {
   }, [])
 
   /** Switch to an existing conversation. */
-  const switchConversation = useCallback(async (id: string) => {
-    setActiveId(id)
+  const switchConversation = useCallback(async (_id: string) => {
+    // activeId 由 URL 派生，切换由父组件 navigate 驱动
   }, [])
 
   /** Create a new conversation (client-side only until first message is sent). */
   const createNew = useCallback(() => {
-    setActiveId(null)
+    // activeId 由 URL 派生，新建由父组件 navigate('/') 驱动
   }, [])
-
-  /** Sync activeId when URL params change. */
-  useEffect(() => {
-    setActiveId(urlConversationId ?? null)
-  }, [urlConversationId])
 
   /** Delete a conversation. Returns true on success, false on failure. */
   const remove = useCallback(async (id: string): Promise<boolean> => {
     try {
       await apiDeleteConversation(id)
       setConversations((prev) => prev.filter((c) => c.id !== id))
-      // If the deleted conversation was active, reset to empty
-      if (activeId === id) {
-        setActiveId(null)
-      }
       return true
     } catch (err) {
       console.error('Failed to delete conversation:', err)
       return false
     }
-  }, [activeId])
+  }, [])
 
   // Load conversations on mount
   useEffect(() => {
@@ -124,15 +122,7 @@ export function useConversations(urlConversationId?: string | null) {
     const load = async () => {
       setLoading(true)
       try {
-        const list = await fetchAndSetConversations()
-        if (cancelled) return
-        // Validate URL conversation ID against loaded list
-        if (urlConversationId) {
-          const exists = list.some(c => c.id === urlConversationId)
-          if (!exists) {
-            setActiveId(null)
-          }
-        }
+        await fetchAndSetConversations()
       } catch (err) {
         if (!cancelled) console.error('Failed to load conversations:', err)
       } finally {
