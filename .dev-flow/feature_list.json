@@ -176,7 +176,7 @@
       "description": "Redesign message bubbles and chat window layout with framer-motion animations.",
       "verification": "Visual check: Smooth entry animations for messages; cleaner bubble style; Incremental visual test passed.",
       "depends_on": ["F002"],
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "acceptance_criteria": [
         "Messages use the new academic card style (white bg, subtle shadow).",
@@ -189,7 +189,12 @@
           "name": "Incremental Visual Check",
           "command": "npx playwright test --grep @chat"
         }
-      ]
+      ],
+      "started_at": "2026-05-16T12:00:00Z",
+      "completed_at": "2026-05-16T12:45:00Z",
+      "actual_minutes": 45,
+      "execution_notes": "Refactored messages with academic-card style and framer-motion entry animations. Integrated math rendering. Verified visually.",
+      "evidence_file": ".dev-flow/evidence/F003.md"
     },
     {
       "id": "F004",
