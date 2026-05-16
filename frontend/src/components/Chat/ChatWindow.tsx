@@ -17,10 +17,10 @@ function EmptyState() {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
         </svg>
       </div>
-      <h3 className="text-lg font-semibold text-gray-700 mb-2">
+      <h3 className="text-lg font-semibold text-slate-700 mb-2">
         开始对话
       </h3>
-      <p className="text-sm text-gray-500 max-w-md">
+      <p className="text-sm text-slate-500 max-w-md">
         向AI助手提问，它将从知识库中检索相关内容并给出带引用的回答。
       </p>
     </div>
@@ -83,11 +83,11 @@ function ChatInput({
   )
 
   return (
-    <div className="border-t border-gray-200 bg-white px-4 py-3">
+    <div className="border-t border-slate-200 bg-white/80 backdrop-blur-md px-4 py-4 sticky bottom-0 z-10">
       <div className="max-w-3xl mx-auto">
         {/* Error banner */}
         {error && (
-          <div className="mb-2 px-3 py-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700 flex items-center gap-2">
+          <div className="mb-3 px-4 py-2 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
             <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -95,13 +95,13 @@ function ChatInput({
           </div>
         )}
 
-        <div className="flex items-end gap-2">
+        <div className="flex items-end gap-3">
           {/* Clear button */}
           {hasMessages && (
             <button
               type="button"
               onClick={onClear}
-              className="flex-shrink-0 p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              className="flex-shrink-0 p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
               title="清空对话"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -117,9 +117,9 @@ function ChatInput({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="输入您的问题..."
+              placeholder="有问题尽管问..."
               rows={1}
-              className="w-full resize-none rounded-xl border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+              className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/50 transition-all shadow-sm"
               disabled={isInputDisabled}
             />
           </div>
@@ -129,7 +129,7 @@ function ChatInput({
             <button
               type="button"
               onClick={onStop}
-              className="flex-shrink-0 p-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors"
+              className="flex-shrink-0 p-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all shadow-sm active:scale-95"
               title="停止生成"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -141,7 +141,7 @@ function ChatInput({
               type="button"
               onClick={handleSend}
               disabled={!input.trim() || isInputDisabled}
-              className="flex-shrink-0 p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+              className="flex-shrink-0 p-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all shadow-sm active:scale-95 disabled:active:scale-100"
               title="发送消息"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -150,8 +150,8 @@ function ChatInput({
             </button>
           )}
         </div>
-        <p className="text-xs text-gray-400 mt-1.5 text-center">
-          {helperText ?? '按 Enter 发送，Shift+Enter 换行'}
+        <p className="text-[10px] text-slate-400 mt-2 text-center uppercase tracking-widest font-medium">
+          {helperText ?? 'SHIFT+ENTER 换行 · ENTER 发送'}
         </p>
       </div>
     </div>

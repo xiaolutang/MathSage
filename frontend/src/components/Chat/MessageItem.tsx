@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { motion } from 'framer-motion'
 import type { Citation, Message } from '../../types'
 import { submitFeedback, getFeedback } from '../../services/api'
 import { CitationList } from './CitationCard'
@@ -20,9 +21,9 @@ interface MessageItemProps {
 /**
  * MessageItem renders a single chat message with appropriate styling.
  *
- * User messages appear right-aligned with blue background.
- * Assistant messages appear left-aligned with white background, supporting
- * Markdown rendering and LaTeX math via KaTeX (remark-math + rehype-katex).
+ * User messages appear right-aligned.
+ * Assistant messages appear left-aligned.
+ * Both use the academic-card utility for a consistent, professional look.
  *
  * Assistant messages include thumbs-up/down feedback buttons that persist
  * via the backend feedback API (CONTRACT-005).
@@ -79,40 +80,52 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
   )
 
   return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-4`}>
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: 'easeOut' }}
+      className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-6`}
+    >
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+        className={`max-w-[85%] academic-card px-5 py-4 ${
           isUser
-            ? 'bg-blue-600 text-white'
-            : 'bg-white text-gray-800 border border-gray-200 shadow-sm'
+            ? 'bg-blue-50/40 border-blue-100'
+            : 'bg-white'
         }`}
       >
+        {/* Message Role Label (Optional, for better academic structure) */}
+        <div className={`text-[10px] uppercase tracking-wider font-semibold mb-2 ${isUser ? 'text-blue-600 text-right' : 'text-slate-500'}`}>
+          {isUser ? '你的问题' : 'AI 助手'}
+        </div>
+
         {/* Message content */}
         {isUser ? (
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
             {message.content}
           </p>
         ) : (
-          <div className="prose prose-sm max-w-none prose-headings:mt-3 prose-headings:mb-1.5 prose-p:my-1.5 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-pre:my-0">
+          <div className="prose prose-sm max-w-none prose-slate prose-headings:text-slate-900 prose-p:leading-relaxed prose-p:text-slate-800 prose-headings:mt-4 prose-headings:mb-2 prose-p:my-2 prose-ul:my-2 prose-ol:my-2 prose-li:my-1 prose-pre:my-1">
             <MathRenderer raw={message.content} />
           </div>
         )}
 
         {/* Citations */}
         {!isUser && message.citations && message.citations.length > 0 && (
-          <CitationList citations={message.citations} onViewImage={onViewImage} />
+          <div className="mt-4 pt-4 border-t border-slate-100">
+            <CitationList citations={message.citations} onViewImage={onViewImage} />
+          </div>
         )}
 
         {/* Feedback buttons (assistant messages only, after loaded from backend) */}
         {canFeedback && feedbackLoaded && (
-          <div className="flex items-center gap-1 mt-2 pt-2 border-t border-gray-100">
+          <div className="flex items-center gap-1 mt-4 pt-3 border-t border-slate-50">
             <button
               type="button"
               onClick={() => handleFeedback('positive')}
-              className={`p-1 rounded transition-colors text-sm ${
+              className={`p-1.5 rounded-lg transition-colors text-sm ${
                 feedback === 'positive'
                   ? 'text-blue-600 bg-blue-50'
-                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
               }`}
               title="有帮助"
               aria-label="有帮助"
@@ -124,10 +137,10 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
             <button
               type="button"
               onClick={() => handleFeedback('negative')}
-              className={`p-1 rounded transition-colors text-sm ${
+              className={`p-1.5 rounded-lg transition-colors text-sm ${
                 feedback === 'negative'
                   ? 'text-orange-500 bg-orange-50'
-                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'
               }`}
               title="没帮助"
               aria-label="没帮助"
@@ -137,11 +150,11 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
               </svg>
             </button>
             {toastError && (
-              <span className="ml-2 text-xs text-red-500">{toastError}</span>
+              <span className="ml-2 text-xs text-red-500 font-medium">{toastError}</span>
             )}
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   )
 }

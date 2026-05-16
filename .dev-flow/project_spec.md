@@ -20,6 +20,7 @@
 - 原文图片展示（引用卡片中可查看 PDF 原页截图）
 - Ragas 评估（3 层：组件 + 端到端 + Agent 行为）
 - Docker Compose 部署
+- **UI 优化 (Modern Academic)**：视觉重构、动效增强、视觉回归测试
 
 ### 不包含
 

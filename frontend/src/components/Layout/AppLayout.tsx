@@ -56,7 +56,7 @@ export default function AppLayout() {
   }, [sidebarOpen])
 
   return (
-    <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
+    <div className="h-screen bg-slate-50 flex flex-col overflow-hidden">
       <Header onToggleSidebar={() => setSidebarOpen((prev) => !prev)} />
       <div className="flex flex-1 overflow-hidden relative">
         {/* Mobile backdrop overlay */}

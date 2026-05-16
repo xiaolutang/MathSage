@@ -1,0 +1,191 @@
+{
+  "task_id": "B08",
+  "task": "修正 golden_dataset.json 中 citation_accuracy_rule 的页码",
+  "total_questions": 108,
+  "questions_with_citation_rule": 85,
+  "total_corrections": 82,
+  "corrections_breakdown": {
+    "wrong_book_reference": {
+      "count": 58,
+      "ids": [
+        "q001",
+        "q003",
+        "q004",
+        "q005",
+        "q007",
+        "q008",
+        "q009",
+        "q010",
+        "q011",
+        "q012",
+        "q013",
+        "q014",
+        "q015",
+        "q016",
+        "q017",
+        "q018",
+        "q019",
+        "q020",
+        "q021",
+        "q022",
+        "q023",
+        "q024",
+        "q025",
+        "q026",
+        "q027",
+        "q028",
+        "q029",
+        "q030",
+        "q031",
+        "q035",
+        "q036",
+        "q037",
+        "q038",
+        "q039",
+        "q040",
+        "q042",
+        "q043",
+        "q045",
+        "q046",
+        "q047",
+        "q049",
+        "q050",
+        "q054",
+        "q055",
+        "q056",
+        "q059",
+        "q060",
+        "q063",
+        "q064",
+        "q065",
+        "q066",
+        "q070",
+        "q071",
+        "q072",
+        "q073",
+        "q075",
+        "q076",
+        "q081"
+      ],
+      "description": "引用了错误的教材（如等差数列引用必修第一册→应为选择性必修第二册）"
+    },
+    "wrong_page_range": {
+      "count": 7,
+      "ids": [
+        "q077",
+        "q078",
+        "q080",
+        "q082",
+        "q083",
+        "q084",
+        "q085"
+      ],
+      "description": "教材正确但页码范围指向了错误的章节"
+    },
+    "page_out_of_range": {
+      "count": 8,
+      "ids": [
+        "q006",
+        "q041",
+        "q044",
+        "q048",
+        "q051",
+        "q052",
+        "q053",
+        "q067"
+      ],
+      "description": "页码超出教材最大页码"
+    },
+    "not_in_textbook": {
+      "count": 8,
+      "ids": [
+        "q032",
+        "q033",
+        "q034",
+        "q058",
+        "q061",
+        "q062",
+        "q069",
+        "q079"
+      ],
+      "description": "内容不在高中人教A版(2019)五本教材中（定积分、不定积分、数列极限、重要极限、洛必达法则）"
+    },
+    "page_range_narrow_or_shifted": {
+      "count": 1,
+      "ids": [
+        "q057"
+      ],
+      "description": "页码范围偏窄或偏移，需调整为更精确的范围"
+    }
+  },
+  "pdf_page_offsets": {
+    "必修第一册": {
+      "offset": 7,
+      "max_printed_page": 258,
+      "total_physical_pages": 270
+    },
+    "必修第二册": {
+      "offset": 7,
+      "max_printed_page": 269,
+      "total_physical_pages": 282
+    },
+    "选择性必修第一册": {
+      "offset": 5,
+      "max_printed_page": 149,
+      "total_physical_pages": 154
+    },
+    "选择性必修第二册": {
+      "offset": 5,
+      "max_printed_page": 109,
+      "total_physical_pages": 114
+    },
+    "选择性必修第三册": {
+      "offset": 5,
+      "max_printed_page": 149,
+      "total_physical_pages": 154
+    }
+  },
+  "unavailable_topics": [
+    {
+      "topic": "定积分",
+      "questions": [
+        "q032",
+        "q058"
+      ],
+      "note": "属于大学数学"
+    },
+    {
+      "topic": "不定积分",
+      "questions": [
+        "q033",
+        "q062"
+      ],
+      "note": "属于大学数学"
+    },
+    {
+      "topic": "数列极限",
+      "questions": [
+        "q034"
+      ],
+      "note": "属于大学数学"
+    },
+    {
+      "topic": "重要极限",
+      "questions": [
+        "q061"
+      ],
+      "note": "属于大学数学"
+    },
+    {
+      "topic": "洛必达法则",
+      "questions": [
+        "q069"
+      ],
+      "note": "属于大学数学"
+    }
+  ],
+  "files_modified": [
+    "evals/golden_dataset.json (82条 citation_accuracy_rule 修正, 24条 expected_sources 修正)",
+    "evals/page_correction_report.json (修正报告, 新增文件)"
+  ]
+}

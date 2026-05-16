@@ -1,0 +1,72 @@
+{
+  "dataset": "evals/golden_dataset_retrieval_v1.json",
+  "total_records": 153,
+  "valid_records": 114,
+  "not_in_textbook_records": 39,
+  "metrics": {
+    "structure_validity": {
+      "score": 1.0,
+      "is_proxy": false,
+      "pass_count": 153,
+      "total_count": 153,
+      "details": {
+        "schema_errors": 0,
+        "business_errors": 0,
+        "rule_breakdown": {}
+      },
+      "fail_list": []
+    },
+    "evidence_coverage": {
+      "score": 1.0,
+      "is_proxy": true,
+      "sources_with_evidence": 128,
+      "total_sources": 128,
+      "distribution": {
+        "confidence": {
+          "high": 133
+        },
+        "source_type": {
+          "retrieval_verified": 16,
+          "chroma_verified": 75,
+          "manual": 41,
+          "pdf_verified": 1
+        },
+        "evidence_count_per_source": {
+          "1": 123,
+          "2": 5,
+          "3+": 0,
+          "0": 0
+        }
+      },
+      "fail_list": []
+    },
+    "truth_completeness": {
+      "score": 1.0,
+      "is_proxy": true,
+      "must_include_facts_nonempty_rate": 1.0,
+      "evidence_binary_coverage": 1.0,
+      "sources_with_evidence": 128,
+      "total_sources": 128,
+      "facts_nonempty_count": 114,
+      "valid_records": 114,
+      "fail_list": []
+    },
+    "any_all_correctness": {
+      "score": 1.0,
+      "is_proxy": false,
+      "violation_count": 0,
+      "pass_count": 114,
+      "total_count": 114,
+      "violations": []
+    },
+    "not_in_textbook_correctness": {
+      "score": 1.0,
+      "is_proxy": false,
+      "hard_fail_count": 0,
+      "warning_count": 0,
+      "not_in_textbook_total": 39,
+      "hard_fails": [],
+      "warnings": []
+    }
+  }
+}

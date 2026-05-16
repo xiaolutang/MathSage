@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     DATA_IMAGES_DIR: str = str(_BACKEND_DIR / "data" / "images")
     CONVERSATIONS_DB: str = str(_BACKEND_DIR / "data" / "conversations.db")
     CHECKPOINT_DB: str = str(_BACKEND_DIR / "data" / "checkpoints.db")
+    SQLITE_TIMEOUT: float = 30.0
 
     # ---- Agent 配置 ----
     MAX_HISTORY_TURNS: int = 10

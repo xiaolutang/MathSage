@@ -56,6 +56,14 @@
       "archive_dir": "_archive/R008_evidence-pack-builder",
       "total_tasks": 4,
       "completed_at": "2026-05-16"
+    },
+    {
+      "id": "R010",
+      "name": "ui-refactor-modern-academic",
+      "status": "completed",
+      "archive_dir": "_archive/R010_ui-refactor",
+      "total_tasks": 7,
+      "completed_at": "2026-05-16"
     }
   ],
   "archived_phases": [],

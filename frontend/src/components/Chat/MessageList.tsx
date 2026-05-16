@@ -38,7 +38,7 @@ export function MessageList({
         messages[messages.length - 1].content === ''))
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl mx-auto pb-10">
       {messages.map((message) => (
         <MessageItem
           key={message.id}
@@ -48,7 +48,7 @@ export function MessageList({
         />
       ))}
       {showTyping && <TypingIndicator />}
-      <div ref={messagesEndRef} />
+      <div ref={messagesEndRef} className="h-4" />
     </div>
   )
 }

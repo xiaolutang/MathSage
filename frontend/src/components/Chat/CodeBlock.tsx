@@ -18,9 +18,9 @@ export function CodeBlock({ language, children }: { language?: string; children:
 
   return (
     <div className="relative group my-2">
-      <div className="bg-gray-900 rounded-lg overflow-hidden">
+      <div className="bg-slate-900 rounded-lg overflow-hidden">
         {language && (
-          <div className="flex items-center justify-between px-4 py-1.5 bg-gray-800 text-gray-400 text-xs">
+          <div className="flex items-center justify-between px-4 py-1.5 bg-slate-800 text-slate-400 text-xs">
             <span>{language}</span>
           </div>
         )}

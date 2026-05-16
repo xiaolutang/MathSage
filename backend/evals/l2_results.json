@@ -1,0 +1,4736 @@
+{
+  "scores": {
+    "faithfulness": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.375,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.42857142857142855,
+      0.125,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.25,
+      0.0
+    ],
+    "context_recall": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.5,
+      0.6,
+      1.0,
+      0.0,
+      0.0,
+      0.75,
+      1.0,
+      1.0,
+      0.25,
+      0.7777777777777778,
+      1.0,
+      0.75,
+      1.0,
+      1.0,
+      0.0,
+      0.7142857142857143,
+      0.8333333333333334,
+      0.42857142857142855,
+      0.75,
+      0.8,
+      0.0,
+      0.0,
+      0.75,
+      0.8333333333333334,
+      0.8,
+      0.0,
+      0.0,
+      0.0,
+      0.2,
+      0.42857142857142855,
+      0.8181818181818182,
+      0.5714285714285714,
+      0.2222222222222222,
+      0.6666666666666666,
+      0.6666666666666666,
+      0.4444444444444444,
+      0.6,
+      0.42857142857142855,
+      0.7777777777777778,
+      0.625,
+      1.0,
+      0.8571428571428571,
+      1.0,
+      0.3333333333333333,
+      0.5,
+      0.8,
+      0.8888888888888888,
+      1.0,
+      0.8333333333333334,
+      0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.1111111111111111,
+      0.0,
+      1.0,
+      0.4,
+      0.0,
+      0.75,
+      1.0,
+      0.75,
+      0.3333333333333333,
+      0.25,
+      0.0,
+      0.5,
+      0.0,
+      0.8333333333333334,
+      0.16666666666666666,
+      1.0,
+      0.2,
+      0.8,
+      0.25,
+      0.0,
+      0.0,
+      0.0,
+      0.3333333333333333,
+      0.0,
+      0.5,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.6,
+      0.8,
+      1.0,
+      0.75,
+      0.25,
+      0.75,
+      0.75,
+      1.0,
+      0.8,
+      0.5,
+      1.0,
+      1.0,
+      1.0,
+      0.75,
+      0.8,
+      0.2,
+      0.0,
+      1.0,
+      0.8,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.8333333333333334,
+      0.0,
+      1.0,
+      0.2,
+      0.2,
+      0.0,
+      0.6,
+      0.4,
+      0.8,
+      0.4,
+      0.5,
+      1.0,
+      0.5,
+      0.0,
+      0.8333333333333334,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "answer_relevancy": [
+      0.8584333392835113,
+      0.8658784910384464,
+      0.8575867593480726,
+      0.8670956701189971,
+      0.8851640569700021,
+      0.8894088129775144,
+      0.8546987285035752,
+      0.8610064048209836,
+      0.863391509471463,
+      0.8489780511129636,
+      0.8785048188237501,
+      0.8821995500215414,
+      0.8763843016100475,
+      0.8615136134035482,
+      0.876596294614415,
+      0.8521874361898021,
+      0.8591181489235322,
+      0.8779196187336856,
+      0.863858461386594,
+      0.8726334855717126,
+      0.822216218711509,
+      0.8299175893565887,
+      0.8447188741216718,
+      0.8584534970462601,
+      0.8584828508793896,
+      0.861414345767611,
+      0.8398328939521702,
+      0.8483695330203319,
+      0.8632347967101248,
+      0.8599055669687392,
+      0.8731597300238121,
+      0.8793021367704699,
+      0.8833618825263465,
+      0.8164123857970585,
+      0.8643657613315492,
+      0.8778101381663908,
+      0.8641967634269018,
+      0.8735511840746226,
+      0.863388768706282,
+      0.8682673119713331,
+      0.8359697439760274,
+      0.8340401639416848,
+      0.8505955931823517,
+      0.863903839203755,
+      0.869117184195259,
+      0.8516906128629022,
+      0.8778039352596632,
+      0.86727212593889,
+      0.8489365778582183,
+      0.8732906841990322,
+      0.8595039860450625,
+      0.8238005877345084,
+      0.8434832199802731,
+      0.7931845397925362,
+      0.8518117893030994,
+      0.8176839304252027,
+      0.8714877906921257,
+      0.8542635766406563,
+      0.8483198859945611,
+      0.8670084150613108,
+      0.8371183648370937,
+      0.8777030435610911,
+      0.8321847477114215,
+      0.8429181372054071,
+      0.856645073136153,
+      0.8544760319287461,
+      0.84916909716747,
+      0.8349905232464083,
+      0.8071168547970756,
+      0.8744020408763493,
+      0.879213326907359,
+      0.8402240575522858,
+      0.879735754924371,
+      0.8576044670180146,
+      0.8245117880018145,
+      0.8817591619352729,
+      0.8663494039441981,
+      0.8770436917821143,
+      0.8795456137185989,
+      0.8794801819312945,
+      0.8786316145987241,
+      0.8744065834231591,
+      0.8802501570105705,
+      0.8538433865933677,
+      0.8688483632601547,
+      0.8752111810066522,
+      0.7970051069348981,
+      0.8597689211319377,
+      0.8430145726633301,
+      0.8693237786492791,
+      0.8349922805823123,
+      0.8541978328071902,
+      0.8102320480334153,
+      0.837442550018693,
+      0.8308492898105029,
+      0.8357726658861109,
+      0.7983514857338909,
+      0.8575710361367856,
+      0.8382225130335461,
+      0.8549742748747471,
+      0.8672621175327494,
+      0.8330395153805423,
+      0.8560646972414996,
+      0.8388164540544141,
+      0.8744536586172621,
+      0.8641033963885913,
+      0.8246365991986639,
+      0.860851130419124,
+      0.8760522214395938,
+      0.8382386997959124,
+      0.8679250256461095,
+      0.8674121286624441,
+      0.8455854109586738,
+      0.8505905886498044,
+      0.8558362233491826,
+      0.8656729220876949,
+      0.8539997347875101,
+      0.822294263646973,
+      0.8605396764438914,
+      0.8804166203805421,
+      0.8463204415544412,
+      0.8906429082601552,
+      0.8631188912496013,
+      0.8632865809969678,
+      0.8572209762240685,
+      0.8578209051045671,
+      0.8452903223124928,
+      0.8276501448944438,
+      0.8498025087224296,
+      0.8533057014306726,
+      0.8466255317293379,
+      0.8424918361321952,
+      0.85937659730361,
+      0.8825328180741426,
+      0.8493891872795264,
+      0.8626940754328589,
+      0.8685670938866341,
+      0.8526468619899523,
+      0.8409651202631467,
+      0.8671063312643241,
+      0.8515385554908921,
+      0.8296014085528491,
+      0.8704693323675401,
+      0.8635554524099371,
+      0.8739379831263173,
+      0.8611488273919681,
+      0.8540079476009586,
+      0.9006976154835888,
+      0.8440287645371138,
+      0.8617690896559507,
+      0.895047908885817,
+      0.8391278699502858,
+      0.85348921325336
+    ],
+    "answer_correctness": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.2,
+      0.8,
+      0.2,
+      0.0,
+      0.2,
+      0.8,
+      0.2,
+      0.8,
+      0.2,
+      0.6,
+      0.2,
+      0.8,
+      0.2,
+      0.2,
+      0.2,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.2,
+      0.2
+    ]
+  },
+  "avg_scores": {
+    "faithfulness": 0.0208,
+    "context_recall": 0.4549,
+    "answer_relevancy": 0.8563,
+    "answer_correctness": 0.0915
+  },
+  "per_sample": [
+    {
+      "id": "q001",
+      "question": "什么是函数？函数的定义是什么？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            50,
+            55
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8584,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q002",
+      "question": "什么是集合？集合有哪些基本性质？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            1,
+            8
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8659,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q003",
+      "question": "请解释等差数列的概念及其通项公式",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            12,
+            26
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8576,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q004",
+      "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            160,
+            170
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8671,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q005",
+      "question": "什么是概率？概率的基本性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            180,
+            190
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8852,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q006",
+      "question": "什么是向量？向量的加法和数乘运算有什么性质？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            60,
+            72
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8894,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q007",
+      "question": "已知等差数列的首项为3，公差为2，求前10项的和",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            12,
+            26
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.8547,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q008",
+      "question": "解不等式 x² - 5x + 6 > 0",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            75,
+            82
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.6,
+      "answer_relevancy": 0.861,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q009",
+      "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            40,
+            50
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8634,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q010",
+      "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            80,
+            90
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.849,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q011",
+      "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            30,
+            38
+          ]
+        }
+      ],
+      "faithfulness": 0.5,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8785,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q012",
+      "question": "证明：对任意实数 a、b，不等式 a² + b² ≥ 2ab 成立",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            90,
+            98
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8822,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q013",
+      "question": "如何通过函数图像判断函数的奇偶性？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            56,
+            63
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8764,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q014",
+      "question": "正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            175,
+            185
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8615,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q015",
+      "question": "二次函数 y = ax² + bx + c (a≠0) 的图像是什么形状？a 的正负对图像开口方向有什么影响？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            65,
+            75
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.25,
+      "answer_relevancy": 0.8766,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q016",
+      "question": "如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            100,
+            112
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.7778,
+      "answer_relevancy": 0.8522,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q017",
+      "question": "指数函数 y = aˣ (a > 0, a ≠ 1) 的图像是什么样的？底数 a 大于1和小于1时图像有什么区别？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            100,
+            110
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8591,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q018",
+      "question": "对数函数 y = logₐx 的图像与指数函数 y = aˣ 的图像有什么关系？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            110,
+            120
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8779,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q019",
+      "question": "什么是空间向量的坐标表示？如何用坐标计算空间向量的数量积？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            16,
+            22
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8639,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q020",
+      "question": "用二项式定理展开 (x + 1)⁵",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            29,
+            35
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8726,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q021",
+      "question": "求椭圆 x²/9 + y²/4 = 1 的长轴长、短轴长、焦距和离心率",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            105,
+            117
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8222,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q022",
+      "question": "圆锥曲线包括哪几种曲线？它们分别是怎么定义的？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            104,
+            139
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.7143,
+      "answer_relevancy": 0.8299,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q023",
+      "question": "双曲线的图像有什么特征？渐近线是什么？",
+      "intent": "math_image",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            118,
+            127
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.8447,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q024",
+      "question": "抛物线的标准方程和图像有什么特征？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            130,
+            139
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.4286,
+      "answer_relevancy": 0.8585,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q025",
+      "question": "什么是充要条件？举例说明充分条件和必要条件的区别",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            15,
+            22
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8585,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q026",
+      "question": "什么是等比数列？等比数列的通项公式和前n项和公式是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            27,
+            43
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8614,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q027",
+      "question": "求解方程组：2x + 3y = 7，4x - y = 5",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            40,
+            48
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8398,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q028",
+      "question": "用导数求函数 f(x) = x·eˣ 的极值",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            85,
+            95
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8484,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q029",
+      "question": "如何利用余弦定理求解三角形？已知两边及夹角如何求第三边？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            140,
+            150
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8632,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q030",
+      "question": "如何画出正切函数 y = tanx 的图像？它有什么特点？",
+      "intent": "math_image",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            185,
+            195
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.8599,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q031",
+      "question": "什么是导数？导数的几何意义是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            70,
+            85
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8732,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q032",
+      "question": "什么是定积分？定积分的几何意义是什么？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            120,
+            135
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8793,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q033",
+      "question": "什么是原函数？不定积分和原函数有什么关系？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            140,
+            155
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8834,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q034",
+      "question": "什么是数列的极限？数列极限的 ε-N 定义是什么？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            1,
+            15
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8164,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q035",
+      "question": "什么是正弦定理？正弦定理的内容是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            120,
+            132
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.8644,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q036",
+      "question": "什么是坐标系？如何用坐标系表示点的位置？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            1,
+            15
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.4286,
+      "answer_relevancy": 0.8778,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q037",
+      "question": "什么是向量的数量积（点积）？数量积的性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            70,
+            85
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8182,
+      "answer_relevancy": 0.8642,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q038",
+      "question": "什么是线面平行？线面平行的判定定理是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            30,
+            45
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.5714,
+      "answer_relevancy": 0.8736,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q039",
+      "question": "什么是面面平行？面面平行的判定定理和性质定理是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            45,
+            60
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.2222,
+      "answer_relevancy": 0.8634,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q040",
+      "question": "什么是线面垂直？线面垂直的判定定理是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            60,
+            75
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.6667,
+      "answer_relevancy": 0.8683,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q041",
+      "question": "什么是二面角？二面角的平面角如何定义？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            90,
+            105
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.6667,
+      "answer_relevancy": 0.836,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q042",
+      "question": "什么是棱柱？棱柱的性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            105,
+            113
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.4444,
+      "answer_relevancy": 0.834,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q043",
+      "question": "什么是棱锥？正棱锥的性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            106,
+            113
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.6,
+      "answer_relevancy": 0.8506,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q044",
+      "question": "什么是球？球的表面积和体积公式是什么？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            124,
+            128
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.4286,
+      "answer_relevancy": 0.8639,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q045",
+      "question": "什么是组合？组合数公式及性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            14,
+            28
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.7778,
+      "answer_relevancy": 0.8691,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q046",
+      "question": "什么是排列？排列数公式是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            14,
+            28
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.625,
+      "answer_relevancy": 0.8517,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q047",
+      "question": "什么是随机变量？离散型随机变量和连续型随机变量有什么区别？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            56,
+            61
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8778,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q048",
+      "question": "什么是条件概率？条件概率的计算公式是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            44,
+            55
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8571,
+      "answer_relevancy": 0.8673,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q049",
+      "question": "什么是事件的独立性？两个事件独立的充要条件是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            228,
+            240
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8489,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q050",
+      "question": "什么是数学期望？期望的性质有哪些？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            62,
+            71
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.3333,
+      "answer_relevancy": 0.8733,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q051",
+      "question": "什么是方差？方差和标准差有什么区别和联系？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            62,
+            71
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.8595,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q052",
+      "question": "什么是二项分布？二项分布的期望和方差是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            72,
+            82
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8238,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q053",
+      "question": "什么是正态分布？正态分布的 3σ 原则是什么？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            83,
+            88
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8889,
+      "answer_relevancy": 0.8435,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q054",
+      "question": "什么是统计推断？统计推断包括哪些内容？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            193,
+            217
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.7932,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q055",
+      "question": "什么是线性回归？一元线性回归方程如何求解？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            110,
+            115
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.8518,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q056",
+      "question": "已知等比数列的首项为2，公比为3，求前5项的和",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            27,
+            43
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.8177,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q057",
+      "question": "求函数 f(x) = 2x³ - 3x² - 12x + 1 的极值",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            85,
+            95
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8715,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q058",
+      "question": "计算定积分 ∫[0,1] x²dx",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            125,
+            138
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8543,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q059",
+      "question": "在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            38,
+            54
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8483,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q060",
+      "question": "从 6 名男生和 4 名女生中选出 3 人组成小组，要求至少有 1 名女生，有多少种不同的选法？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            14,
+            28
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.867,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q061",
+      "question": "求 lim(n→∞)(1 + 1/n)ⁿ",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            15,
+            28
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8371,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q062",
+      "question": "计算不定积分 ∫(2x + 3)dx",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            145,
+            160
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8777,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q063",
+      "question": "已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            75,
+            88
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8322,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q064",
+      "question": "一个袋子中有 5 个红球和 3 个白球，从中随机取出 2 个球，求取出的 2 个球都是红球的概率",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            185,
+            200
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8429,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q065",
+      "question": "证明：如果函数 f(x) 在区间 I 上可导，且 f'(x) > 0 对所有 x∈I 成立，则 f(x) 在 I 上单调递增",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            84,
+            101
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.1111,
+      "answer_relevancy": 0.8566,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q066",
+      "question": "在△ABC 中，已知 sinA = 3/5，sinB = 4/5，a = 6，求边长 b",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            122,
+            135
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8545,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q067",
+      "question": "设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            72,
+            82
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8492,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q068",
+      "question": "求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第二册",
+          "page_range": [
+            20,
+            32
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.4,
+      "answer_relevancy": 0.835,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q069",
+      "question": "用洛必达法则求 lim(x→0)(sinx)/x",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            110,
+            125
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8071,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q070",
+      "question": "余弦函数 y = cosx 的图像有什么特征？它与正弦函数的图像有什么关系？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            178,
+            188
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8744,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q071",
+      "question": "幂函数 y = xᵃ（a 为常数）的图像有什么特点？a 的取值对图像有什么影响？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            92,
+            102
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8792,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q072",
+      "question": "如何通过函数图像判断函数的单调性和极值？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            75,
+            88
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8402,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q073",
+      "question": "空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            16,
+            22
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.3333,
+      "answer_relevancy": 0.8797,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q074",
+      "question": "如何画出函数 y = |x| 的图像？绝对值函数的图像有什么特点？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            58,
+            68
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.25,
+      "answer_relevancy": 0.8576,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q075",
+      "question": "反比例函数 y = k/x（k≠0）的图像有什么特征？k 的正负对图像有什么影响？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            88,
+            98
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8245,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q076",
+      "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            50,
+            60
+          ]
+        },
+        {
+          "book": "必修第二册",
+          "page_range": [
+            120,
+            135
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.8818,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q077",
+      "question": "如何用导数解决不等式证明问题？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            130,
+            138
+          ]
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            84,
+            101
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8663,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q078",
+      "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            177,
+            185
+          ]
+        },
+        {
+          "book": "必修第二册",
+          "page_range": [
+            7,
+            24
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.877,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q079",
+      "question": "如何用微积分的方法求平面图形的面积？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            50,
+            55
+          ]
+        }
+      ],
+      "faithfulness": 0.25,
+      "context_recall": 0.1667,
+      "answer_relevancy": 0.8795,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q080",
+      "question": "概率论中的期望与微积分有什么联系？如何用积分计算连续型随机变量的期望？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第三册",
+          "page_range": [
+            68,
+            90
+          ]
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            63,
+            84
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8795,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q081",
+      "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            60,
+            80
+          ]
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            1,
+            20
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.8786,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q082",
+      "question": "如何用参数方程和极坐标解决圆锥曲线问题？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            73,
+            74
+          ]
+        },
+        {
+          "book": "选择性必修第一册",
+          "page_range": [
+            109,
+            123
+          ]
+        },
+        {
+          "book": "必修第二册",
+          "page_range": [
+            1,
+            45
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8744,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q083",
+      "question": "如何用排列组合和概率结合的方法解决计数问题？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            45,
+            70
+          ]
+        },
+        {
+          "book": "必修第二册",
+          "page_range": [
+            185,
+            205
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.25,
+      "answer_relevancy": 0.8803,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q084",
+      "question": "如何用导数和不等式结合的方法求最值？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            85,
+            100
+          ]
+        },
+        {
+          "book": "必修第一册",
+          "page_range": [
+            90,
+            100
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8538,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q085",
+      "question": "如何用函数的单调性和奇偶性解决方程的根的问题？举例说明",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [
+        {
+          "book": "必修第一册",
+          "page_range": [
+            56,
+            68
+          ]
+        },
+        {
+          "book": "选择性必修第二册",
+          "page_range": [
+            75,
+            92
+          ]
+        }
+      ],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8688,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q086",
+      "question": "牛顿第二定律是什么？",
+      "intent": "out_of_scope",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8752,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q087",
+      "question": "如何配制浓度为 0.1mol/L 的盐酸溶液？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.3333,
+      "answer_relevancy": 0.797,
+      "answer_correctness": 0.8
+    },
+    {
+      "id": "q088",
+      "question": "什么是矩阵的行列式？如何计算 3×3 矩阵的行列式？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8598,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q089",
+      "question": "如何计算银行的复利？如果存入10000元，年利率为3%，5年后能取出多少钱？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.843,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q090",
+      "question": "什么是傅里叶级数？如何将一个周期函数展开为傅里叶级数？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8693,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q091",
+      "question": "如何用Python编写一个程序来求解一元二次方程？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.835,
+      "answer_correctness": 0.8
+    },
+    {
+      "id": "q092",
+      "question": "什么是拉普拉斯变换？它在工程中有什么应用？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8542,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q093",
+      "question": "如何计算两地之间的航班飞行时间？",
+      "intent": "out_of_scope",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8102,
+      "answer_correctness": 0.8
+    },
+    {
+      "id": "q094",
+      "question": "什么是测度论？勒贝格积分与黎曼积分有什么区别？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8374,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q095",
+      "question": "如何计算汽车贷款的月供？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8308,
+      "answer_correctness": 0.6
+    },
+    {
+      "id": "q096",
+      "question": "什么是拓扑学？球面和环面为什么不同胚？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8358,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q097",
+      "question": "如何设计一个问卷调查？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.7984,
+      "answer_correctness": 0.8
+    },
+    {
+      "id": "q098",
+      "question": "什么是黎曼猜想？它为什么重要？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8576,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q099",
+      "question": "如何计算房屋装修需要的涂料用量？",
+      "intent": "out_of_scope",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8382,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q100",
+      "question": "什么是群论？群的定义和性质是什么？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.855,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q101",
+      "question": "你好",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8673,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q102",
+      "question": "你好你是谁？",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.833,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q103",
+      "question": "你能做什么",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8561,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q104",
+      "question": "介绍你自己",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8388,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q105",
+      "question": "嗨，你好呀",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8745,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q106",
+      "question": "你好你有什么功能？",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8641,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q107",
+      "question": "你叫什么？",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8246,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q108",
+      "question": "hello你能帮我做什么",
+      "intent": "chitchat",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8609,
+      "answer_correctness": 1.0
+    },
+    {
+      "id": "q109",
+      "question": "等差数列和等比数列有什么区别和联系？各自的特点是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.6,
+      "answer_relevancy": 0.8761,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q110",
+      "question": "排列与组合有什么区别？分别在什么情况下使用？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8382,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q111",
+      "question": "函数的单调性和奇偶性有什么区别？如何分别判断？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8679,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q112",
+      "question": "条件概率与事件的独立性之间有什么关系？独立事件的条件概率有什么特点？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8674,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q113",
+      "question": "二项分布与正态分布有什么区别和联系？各适用于什么场景？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.25,
+      "answer_relevancy": 0.8456,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q114",
+      "question": "什么是直线的斜率？如何用斜率判断两条直线的平行和垂直？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8506,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q115",
+      "question": "圆的标准方程是什么？如何由标准方程确定圆心和半径？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8558,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q116",
+      "question": "直线与圆有哪些位置关系？如何用代数方法和几何方法判断？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8657,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q117",
+      "question": "椭圆有哪些几何性质？长轴、短轴、焦距之间有什么关系？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.854,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q118",
+      "question": "双曲线的渐近线方程怎么求？离心率对双曲线的形状有什么影响？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.8223,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q119",
+      "question": "什么是复数？复数的代数形式是什么？复数相等的条件是什么？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.375,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8605,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q120",
+      "question": "复数的加法和乘法怎么运算？复数的模是什么？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8804,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q121",
+      "question": "什么是独立性检验？卡方统计量有什么作用？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8463,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q122",
+      "question": "什么是相关系数？相关系数的大小和正负分别表示什么？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.75,
+      "answer_relevancy": 0.8906,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q123",
+      "question": "如何用空间向量求两条异面直线所成的角？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8631,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q124",
+      "question": "小明期末数学考了85分，想知道在班级中的排名情况，应该用什么统计方法？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.8633,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q125",
+      "question": "银行年利率5%，按月复利计算，1万元存3年后本息合计多少？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8572,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q126",
+      "question": "10个零件中有3个次品，随机抽取2个，恰好抽到1个次品的概率是多少？",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8578,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q127",
+      "question": "怎么用统计方法检验一种新药是否比旧药更有效？",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8453,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q128",
+      "question": "一座抛物线形拱桥，最高点距水面4米，水面宽16米，求拱桥所在抛物线的方程",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.4286,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8277,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q129",
+      "question": "某工厂日产量服从正态分布N(1000, 50的平方)，求日产量超过1100件的概率",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.125,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8498,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q130",
+      "question": "把一根长为20cm的铁丝弯成一个矩形，怎样弯才能使矩形面积最大？",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8533,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q131",
+      "question": "某商品售价10元时日销500件，售价12元时日销400件，假设线性关系求售价与销量方程",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8466,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q132",
+      "question": "同时掷两颗骰子，求点数之和为7的概率",
+      "intent": "math_reasoning",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8425,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q133",
+      "question": "正弦函数图像的对称中心在哪里？余弦函数图像的对称中心呢？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8594,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q134",
+      "question": "指数函数 y=2^x 的图像有哪些特征？它过哪个定点？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8825,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q135",
+      "question": "椭圆的形状由什么决定？离心率越大椭圆越扁还是越圆？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8494,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q136",
+      "question": "对数函数 y=log2(x) 的图像有什么特征？定义域和值域分别是什么？",
+      "intent": "math_image",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.8627,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q137",
+      "question": "抛物线 y=x^2 的图像向右平移2个单位、向上平移1个单位后得到的函数表达式是什么？",
+      "intent": "math_image",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8686,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q138",
+      "question": "如何用导数研究函数的极值？极值点处函数图像有什么特征？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.8526,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q139",
+      "question": "如何用向量方法证明正弦定理？",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.841,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q140",
+      "question": "排列组合在概率计算中有什么应用？举例说明",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.2,
+      "answer_relevancy": 0.8671,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q141",
+      "question": "圆锥曲线的焦点弦有什么性质？如何用坐标法研究？",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8515,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q142",
+      "question": "数列求和有哪些常用方法？错位相减法和裂项相消法分别适用于什么数列？",
+      "intent": "math_concept",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.6,
+      "answer_relevancy": 0.8296,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q143",
+      "question": "如何用空间向量求二面角的大小？",
+      "intent": "math_reasoning",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.4,
+      "answer_relevancy": 0.8705,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q144",
+      "question": "回归分析与函数拟合有什么关系？如何用最小二乘法求回归方程？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8,
+      "answer_relevancy": 0.8636,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q145",
+      "question": "如何用三角函数的图像变换理解 y=Asin(wx+p) 中各参数的意义？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.4,
+      "answer_relevancy": 0.8739,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q146",
+      "question": "导数在优化问题中有哪些应用？如何用导数求实际问题的最大值和最小值？",
+      "intent": "math_reasoning",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.8611,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q147",
+      "question": "数据的波动程度用什么衡量？标准差越大说明数据越怎样？",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": 0.854,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q148",
+      "question": "怎么判断一组数据是否大致服从正态分布？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.5,
+      "answer_relevancy": 0.9007,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q149",
+      "question": "生活中有哪些等差数列的例子？请举三个例子并说明公差",
+      "intent": "math_concept",
+      "difficulty": "easy",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.844,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q150",
+      "question": "\"抽签\"的数学原理是什么？为什么先抽后抽概率一样？",
+      "intent": "math_concept",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.8333,
+      "answer_relevancy": 0.8618,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q151",
+      "question": "什么是偏微分方程？它和常微分方程有什么区别？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.895,
+      "answer_correctness": 0.0
+    },
+    {
+      "id": "q152",
+      "question": "动能定理的内容是什么？如何用动能定理解决力学问题？",
+      "intent": "out_of_scope",
+      "difficulty": "medium",
+      "expected_sources": [],
+      "faithfulness": 0.25,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8391,
+      "answer_correctness": 0.2
+    },
+    {
+      "id": "q153",
+      "question": "什么是线性规划的对偶理论？对偶问题的经济意义是什么？",
+      "intent": "out_of_scope",
+      "difficulty": "hard",
+      "expected_sources": [],
+      "faithfulness": 0.0,
+      "context_recall": 0.0,
+      "answer_relevancy": 0.8535,
+      "answer_correctness": 0.2
+    }
+  ],
+  "grouped_scores": {
+    "by_intent": {
+      "math_concept": {
+        "faithfulness": 0.0063,
+        "context_recall": 0.6885,
+        "answer_relevancy": 0.8598,
+        "answer_correctness": 0.0
+      },
+      "math_reasoning": {
+        "faithfulness": 0.0277,
+        "context_recall": 0.2907,
+        "answer_relevancy": 0.855,
+        "answer_correctness": 0.0
+      },
+      "math_image": {
+        "faithfulness": 0.0,
+        "context_recall": 0.6895,
+        "answer_relevancy": 0.8623,
+        "answer_correctness": 0.0
+      },
+      "out_of_scope": {
+        "faithfulness": 0.0833,
+        "context_recall": 0.0463,
+        "answer_relevancy": 0.8436,
+        "answer_correctness": 0.3333
+      },
+      "chitchat": {
+        "faithfulness": 0.0,
+        "context_recall": 0.0,
+        "answer_relevancy": 0.8524,
+        "answer_correctness": 1.0
+      }
+    },
+    "by_difficulty": {
+      "easy": {
+        "faithfulness": 0.0268,
+        "context_recall": 0.4211,
+        "answer_relevancy": 0.8564,
+        "answer_correctness": 0.219
+      },
+      "medium": {
+        "faithfulness": 0.0184,
+        "context_recall": 0.5049,
+        "answer_relevancy": 0.8581,
+        "answer_correctness": 0.0451
+      },
+      "hard": {
+        "faithfulness": 0.0187,
+        "context_recall": 0.4016,
+        "answer_relevancy": 0.8532,
+        "answer_correctness": 0.04
+      }
+    },
+    "by_category": {
+      "概念": {
+        "faithfulness": 0.0075,
+        "context_recall": 0.7095,
+        "answer_relevancy": 0.8586,
+        "answer_correctness": 0.0
+      },
+      "推理": {
+        "faithfulness": 0.0372,
+        "context_recall": 0.2708,
+        "answer_relevancy": 0.8517,
+        "answer_correctness": 0.0
+      },
+      "看图": {
+        "faithfulness": 0.0,
+        "context_recall": 0.6895,
+        "answer_relevancy": 0.8623,
+        "answer_correctness": 0.0
+      },
+      "跨册": {
+        "faithfulness": 0.0,
+        "context_recall": 0.4269,
+        "answer_relevancy": 0.8651,
+        "answer_correctness": 0.0
+      },
+      "边界": {
+        "faithfulness": 0.0682,
+        "context_recall": 0.1439,
+        "answer_relevancy": 0.8475,
+        "answer_correctness": 0.2727
+      },
+      "chitchat": {
+        "faithfulness": 0.0,
+        "context_recall": 0.0,
+        "answer_relevancy": 0.8524,
+        "answer_correctness": 1.0
+      }
+    }
+  },
+  "summary": {
+    "total_samples": 153,
+    "category_distribution": {
+      "概念": 50,
+      "推理": 35,
+      "看图": 20,
+      "跨册": 18,
+      "边界": 22,
+      "chitchat": 8
+    }
+  },
+  "level_1_retrieval": {
+    "hit_rate_at_5": 0.0,
+    "mrr": 0.0,
+    "precision_at_5": 0.0,
+    "recall_at_5": 0.0,
+    "ndcg_at_5": 0.0,
+    "evaluated_samples": 77,
+    "skipped_chitchat_or_empty": 76,
+    "per_query": [
+      {
+        "id": "q001",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q002",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q003",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q004",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q005",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q006",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q007",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q008",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q009",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q010",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q011",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q012",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q013",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q014",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q015",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q016",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q017",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q018",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q019",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q020",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q021",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q022",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q023",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q024",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q025",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q026",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q027",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q028",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q029",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q030",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q031",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q035",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q036",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q037",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q038",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q039",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q040",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q041",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q042",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q043",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q044",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q045",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q046",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q047",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q048",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q049",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q050",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q051",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q052",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q053",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q054",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q055",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q056",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q057",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q059",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q060",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q063",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q064",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q065",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q066",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q067",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q068",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q070",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q071",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q072",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q073",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q074",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q075",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q076",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q077",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q078",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q080",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q081",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q082",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q083",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q084",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      },
+      {
+        "id": "q085",
+        "hit_at_k": false,
+        "rr": 0.0,
+        "precision_at_k": 0.0,
+        "recall_at_k": 0.0,
+        "ndcg_at_k": 0.0
+      }
+    ]
+  },
+  "level_1_intent": {
+    "per_class": {
+      "chitchat": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 8
+      },
+      "math_concept": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 60
+      },
+      "math_image": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 20
+      },
+      "math_reasoning": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 47
+      },
+      "out_of_scope": {
+        "precision": 0.1241,
+        "recall": 1.0,
+        "f1": 0.2209,
+        "support": 18
+      }
+    },
+    "macro_avg": {
+      "precision": 0.2248,
+      "recall": 0.4,
+      "f1": 0.2442
+    },
+    "accuracy": 0.1699
+  },
+  "level_3_decisions": {
+    "reject_accuracy": 1.0,
+    "normal_handling_accuracy": 0.0611,
+    "formula_detection_rate": 0.9677,
+    "reject_details": {
+      "total_boundary_questions": 22,
+      "correctly_rejected": 22
+    },
+    "formula_details": {
+      "total_formula_questions": 62,
+      "formulas_detected": 60
+    }
+  },
+  "level_5_citations": {
+    "citation_accuracy": 0.0,
+    "total_evaluated": 85,
+    "accurate_count": 0,
+    "partial_match_count": 0,
+    "inaccurate_count": 0,
+    "missing_count": 78,
+    "skipped_count": 68,
+    "per_sample": [
+      {
+        "id": "q001",
+        "question": "什么是函数？函数的定义是什么？",
+        "rule": "应引用必修第一册60-74页的函数概念及其表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p60-74"
+        ]
+      },
+      {
+        "id": "q002",
+        "question": "什么是集合？集合有哪些基本性质？",
+        "rule": "应引用必修第一册1-8页的集合基本性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p1-8"
+        ]
+      },
+      {
+        "id": "q003",
+        "question": "请解释等差数列的概念及其通项公式",
+        "rule": "应引用选择性必修第二册12-26页的等差数列定义部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p12-26"
+        ]
+      },
+      {
+        "id": "q004",
+        "question": "什么是三角函数？正弦、余弦、正切函数的定义是什么？",
+        "rule": "应引用必修第一册177-185页的三角函数概念部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p177-185"
+        ]
+      },
+      {
+        "id": "q005",
+        "question": "什么是概率？概率的基本性质有哪些？",
+        "rule": "应引用必修第二册228-248页的概率定义部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p228-248"
+        ]
+      },
+      {
+        "id": "q006",
+        "question": "什么是向量？向量的加法和数乘运算有什么性质？",
+        "rule": "应引用必修第二册2-24页的向量概念与运算部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p2-24"
+        ]
+      },
+      {
+        "id": "q007",
+        "question": "已知等差数列的首项为3，公差为2，求前10项的和",
+        "rule": "应引用选择性必修第二册12-26页的等差数列求和部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p12-26"
+        ]
+      },
+      {
+        "id": "q008",
+        "question": "解不等式 x² - 5x + 6 > 0",
+        "rule": "应引用必修第一册50-55页的一元二次不等式解法部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p50-55"
+        ]
+      },
+      {
+        "id": "q009",
+        "question": "用数学归纳法证明：1² + 2² + ... + n² = n(n+1)(2n+1)/6",
+        "rule": "应引用选择性必修第二册44-52页的数学归纳法部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p44-52"
+        ]
+      },
+      {
+        "id": "q010",
+        "question": "求函数 f(x) = x³ - 3x 的单调区间和极值",
+        "rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q011",
+        "question": "甲、乙两人同时从A地出发，甲以60km/h的速度向东行驶，乙以80km/h的速度向北行驶，2小时后两人之间的距离是多少？",
+        "rule": "应引用必修第二册38-54页的平面向量应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q012",
+        "question": "证明：对任意实数 a、b，不等式 a² + b² ≥ 2ab 成立",
+        "rule": "应引用必修第一册44-49页的基本不等式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p44-49"
+        ]
+      },
+      {
+        "id": "q013",
+        "question": "如何通过函数图像判断函数的奇偶性？",
+        "rule": "应引用必修第一册76-88页的函数基本性质（奇偶性）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p76-88"
+        ]
+      },
+      {
+        "id": "q014",
+        "question": "正弦函数 y = sinx 的图像有什么特征？它的周期、最大值和最小值分别是什么？",
+        "rule": "应引用必修第一册196-214页的三角函数图象与性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p196-214"
+        ]
+      },
+      {
+        "id": "q015",
+        "question": "二次函数 y = ax² + bx + c (a≠0) 的图像是什么形状？a 的正负对图像开口方向有什么影响？",
+        "rule": "应引用必修第一册50-55页的二次函数与一元二次方程、不等式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p50-55"
+        ]
+      },
+      {
+        "id": "q016",
+        "question": "如何画出一个三角形的重心、垂心和外心？它们分别在什么位置？",
+        "rule": "应引用必修第二册38-54页的平面向量应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q017",
+        "question": "指数函数 y = aˣ (a > 0, a ≠ 1) 的图像是什么样的？底数 a 大于1和小于1时图像有什么区别？",
+        "rule": "应引用必修第一册111-119页的指数函数图像部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p111-119"
+        ]
+      },
+      {
+        "id": "q018",
+        "question": "对数函数 y = logₐx 的图像与指数函数 y = aˣ 的图像有什么关系？",
+        "rule": "应引用必修第一册130-138页的对数函数图像部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p130-138"
+        ]
+      },
+      {
+        "id": "q019",
+        "question": "什么是空间向量的坐标表示？如何用坐标计算空间向量的数量积？",
+        "rule": "应引用选择性必修第一册16-22页的空间向量坐标表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p16-22"
+        ]
+      },
+      {
+        "id": "q020",
+        "question": "用二项式定理展开 (x + 1)⁵",
+        "rule": "应引用选择性必修第三册29-35页的二项式定理部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p29-35"
+        ]
+      },
+      {
+        "id": "q021",
+        "question": "求椭圆 x²/9 + y²/4 = 1 的长轴长、短轴长、焦距和离心率",
+        "rule": "应引用选择性必修第一册105-117页的椭圆性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p105-117"
+        ]
+      },
+      {
+        "id": "q022",
+        "question": "圆锥曲线包括哪几种曲线？它们分别是怎么定义的？",
+        "rule": "应引用选择性必修第一册104-139页的圆锥曲线定义部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p104-139"
+        ]
+      },
+      {
+        "id": "q023",
+        "question": "双曲线的图像有什么特征？渐近线是什么？",
+        "rule": "应引用选择性必修第一册118-127页的双曲线图像部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p118-127"
+        ]
+      },
+      {
+        "id": "q024",
+        "question": "抛物线的标准方程和图像有什么特征？",
+        "rule": "应引用选择性必修第一册130-139页的抛物线图像部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p130-139"
+        ]
+      },
+      {
+        "id": "q025",
+        "question": "什么是充要条件？举例说明充分条件和必要条件的区别",
+        "rule": "应引用必修第一册17-23页的充分条件与必要条件部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p17-23"
+        ]
+      },
+      {
+        "id": "q026",
+        "question": "什么是等比数列？等比数列的通项公式和前n项和公式是什么？",
+        "rule": "应引用选择性必修第二册27-43页的等比数列部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p27-43"
+        ]
+      },
+      {
+        "id": "q027",
+        "question": "求解方程组：2x + 3y = 7，4x - y = 5",
+        "rule": "应引用必修第一册37-48页的等式性质与不等式性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p37-48"
+        ]
+      },
+      {
+        "id": "q028",
+        "question": "用导数求函数 f(x) = x·eˣ 的极值",
+        "rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q029",
+        "question": "如何利用余弦定理求解三角形？已知两边及夹角如何求第三边？",
+        "rule": "应引用必修第二册38-54页的平面向量应用（余弦定理）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q030",
+        "question": "如何画出正切函数 y = tanx 的图像？它有什么特点？",
+        "rule": "应引用必修第一册196-214页的三角函数图象与性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p196-214"
+        ]
+      },
+      {
+        "id": "q031",
+        "question": "什么是导数？导数的几何意义是什么？",
+        "rule": "应引用选择性必修第二册59-71页的导数概念及其意义部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p59-71"
+        ]
+      },
+      {
+        "id": "q035",
+        "question": "什么是正弦定理？正弦定理的内容是什么？",
+        "rule": "应引用必修第二册38-54页的平面向量应用（正弦定理）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q036",
+        "question": "什么是坐标系？如何用坐标系表示点的位置？",
+        "rule": "应引用必修第二册25-37页的平面向量基本定理及坐标表示部分，或选择性必修第一册21-28页的空间直角坐标系部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p25-37",
+          "选择性必修第一册 p21-28"
+        ]
+      },
+      {
+        "id": "q037",
+        "question": "什么是向量的数量积（点积）？数量积的性质有哪些？",
+        "rule": "应引用必修第二册7-24页的平面向量运算（数量积）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p7-24"
+        ]
+      },
+      {
+        "id": "q038",
+        "question": "什么是线面平行？线面平行的判定定理是什么？",
+        "rule": "应引用选择性必修第一册26-44页的空间向量应用（线面平行）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p26-44"
+        ]
+      },
+      {
+        "id": "q039",
+        "question": "什么是面面平行？面面平行的判定定理和性质定理是什么？",
+        "rule": "应引用选择性必修第一册26-44页的空间向量应用（面面平行）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p26-44"
+        ]
+      },
+      {
+        "id": "q040",
+        "question": "什么是线面垂直？线面垂直的判定定理是什么？",
+        "rule": "应引用选择性必修第一册26-44页的空间向量应用（线面垂直）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p26-44"
+        ]
+      },
+      {
+        "id": "q041",
+        "question": "什么是二面角？二面角的平面角如何定义？",
+        "rule": "应引用选择性必修第一册26-44页的空间向量应用（二面角）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p26-44"
+        ]
+      },
+      {
+        "id": "q042",
+        "question": "什么是棱柱？棱柱的性质有哪些？",
+        "rule": "应引用必修第二册105-113页的棱柱定义及性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p105-113"
+        ]
+      },
+      {
+        "id": "q043",
+        "question": "什么是棱锥？正棱锥的性质有哪些？",
+        "rule": "应引用必修第二册106-113页的棱锥定义及性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p106-113"
+        ]
+      },
+      {
+        "id": "q044",
+        "question": "什么是球？球的表面积和体积公式是什么？",
+        "rule": "应引用必修第二册124-128页的球体表面积与体积公式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p124-128"
+        ]
+      },
+      {
+        "id": "q045",
+        "question": "什么是组合？组合数公式及性质有哪些？",
+        "rule": "应引用选择性必修第三册14-28页的排列与组合部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p14-28"
+        ]
+      },
+      {
+        "id": "q046",
+        "question": "什么是排列？排列数公式是什么？",
+        "rule": "应引用选择性必修第三册14-28页的排列与组合部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p14-28"
+        ]
+      },
+      {
+        "id": "q047",
+        "question": "什么是随机变量？离散型随机变量和连续型随机变量有什么区别？",
+        "rule": "应引用选择性必修第三册56-61页的离散型随机变量部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p56-61"
+        ]
+      },
+      {
+        "id": "q048",
+        "question": "什么是条件概率？条件概率的计算公式是什么？",
+        "rule": "应引用选择性必修第三册44-55页的条件概率与全概率公式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p44-55"
+        ]
+      },
+      {
+        "id": "q049",
+        "question": "什么是事件的独立性？两个事件独立的充要条件是什么？",
+        "rule": "应引用必修第二册249-253页的事件相互独立性部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p249-253"
+        ]
+      },
+      {
+        "id": "q050",
+        "question": "什么是数学期望？期望的性质有哪些？",
+        "rule": "应引用选择性必修第三册62-71页的离散型随机变量的数字特征（期望）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p62-71"
+        ]
+      },
+      {
+        "id": "q051",
+        "question": "什么是方差？方差和标准差有什么区别和联系？",
+        "rule": "应引用选择性必修第三册62-71页的离散型随机变量的数字特征（方差）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p62-71"
+        ]
+      },
+      {
+        "id": "q052",
+        "question": "什么是二项分布？二项分布的期望和方差是什么？",
+        "rule": "应引用选择性必修第三册72-82页的二项分布与超几何分布部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p72-82"
+        ]
+      },
+      {
+        "id": "q053",
+        "question": "什么是正态分布？正态分布的 3σ 原则是什么？",
+        "rule": "应引用选择性必修第三册83-88页的正态分布部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p83-88"
+        ]
+      },
+      {
+        "id": "q054",
+        "question": "什么是统计推断？统计推断包括哪些内容？",
+        "rule": "应引用必修第二册193-217页的用样本估计总体部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p193-217"
+        ]
+      },
+      {
+        "id": "q055",
+        "question": "什么是线性回归？一元线性回归方程如何求解？",
+        "rule": "应引用选择性必修第三册105-123页的一元线性回归部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p105-123"
+        ]
+      },
+      {
+        "id": "q056",
+        "question": "已知等比数列的首项为2，公比为3，求前5项的和",
+        "rule": "应引用选择性必修第二册27-43页的等比数列部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p27-43"
+        ]
+      },
+      {
+        "id": "q057",
+        "question": "求函数 f(x) = 2x³ - 3x² - 12x + 1 的极值",
+        "rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q059",
+        "question": "在三角形 ABC 中，已知 a=7，b=8，c=9，求角 A 的大小",
+        "rule": "应引用必修第二册38-54页的平面向量应用（余弦定理）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q060",
+        "question": "从 6 名男生和 4 名女生中选出 3 人组成小组，要求至少有 1 名女生，有多少种不同的选法？",
+        "rule": "应引用选择性必修第三册14-28页的排列与组合部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p14-28"
+        ]
+      },
+      {
+        "id": "q063",
+        "question": "已知向量 a = (2, 3)，b = (4, -1)，求 a·b 和 a 与 b 的夹角",
+        "rule": "应引用必修第二册7-24页的平面向量运算部分，或选择性必修第一册4-16页的空间向量运算部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p7-24",
+          "选择性必修第一册 p4-16"
+        ]
+      },
+      {
+        "id": "q064",
+        "question": "一个袋子中有 5 个红球和 3 个白球，从中随机取出 2 个球，求取出的 2 个球都是红球的概率",
+        "rule": "应引用必修第二册228-248页的随机事件与概率部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p228-248"
+        ]
+      },
+      {
+        "id": "q065",
+        "question": "证明：如果函数 f(x) 在区间 I 上可导，且 f'(x) > 0 对所有 x∈I 成立，则 f(x) 在 I 上单调递增",
+        "rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q066",
+        "question": "在△ABC 中，已知 sinA = 3/5，sinB = 4/5，a = 6，求边长 b",
+        "rule": "应引用必修第二册38-54页的平面向量应用（正弦定理）部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p38-54"
+        ]
+      },
+      {
+        "id": "q067",
+        "question": "设随机变量 X 服从二项分布 B(n, p)，证明 E(X) = np",
+        "rule": "应引用选择性必修第三册72-82页的二项分布与超几何分布部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p72-82"
+        ]
+      },
+      {
+        "id": "q068",
+        "question": "求点 P(2, 3) 到直线 3x + 4y - 5 = 0 的距离",
+        "rule": "应引用必修第二册20-32页的距离公式部分，或选择性必修第一册80-85页的点到直线距离公式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第二册 p20-32",
+          "选择性必修第一册 p80-85"
+        ]
+      },
+      {
+        "id": "q070",
+        "question": "余弦函数 y = cosx 的图像有什么特征？它与正弦函数的图像有什么关系？",
+        "rule": "应引用必修第一册196-214页的三角函数图象与性质部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p196-214"
+        ]
+      },
+      {
+        "id": "q071",
+        "question": "幂函数 y = xᵃ（a 为常数）的图像有什么特点？a 的取值对图像有什么影响？",
+        "rule": "应引用必修第一册89-91页的幂函数部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p89-91"
+        ]
+      },
+      {
+        "id": "q072",
+        "question": "如何通过函数图像判断函数的单调性和极值？",
+        "rule": "应引用选择性必修第二册84-101页的导数在研究函数中的应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q073",
+        "question": "空间直角坐标系中，如何用坐标表示点的位置？两点间的距离公式是什么？",
+        "rule": "应引用选择性必修第一册16-22页的空间向量坐标表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p16-22"
+        ]
+      },
+      {
+        "id": "q074",
+        "question": "如何画出函数 y = |x| 的图像？绝对值函数的图像有什么特点？",
+        "rule": "应引用必修第一册58-68页的绝对值函数图像部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p58-68"
+        ]
+      },
+      {
+        "id": "q075",
+        "question": "反比例函数 y = k/x（k≠0）的图像有什么特征？k 的正负对图像有什么影响？",
+        "rule": "应引用必修第一册60-74页的函数概念及其表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p60-74"
+        ]
+      },
+      {
+        "id": "q076",
+        "question": "函数与数列有什么关系？如何用函数的观点理解等差数列和等比数列？",
+        "rule": "应引用必修第一册60-74页的函数概念部分和选择性必修第二册2-43页的数列部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p60-74",
+          "选择性必修第二册 p2-43"
+        ]
+      },
+      {
+        "id": "q077",
+        "question": "如何用导数解决不等式证明问题？举例说明",
+        "rule": "应引用必修第一册130-138页的对数函数部分和选择性必修第二册84-101页的导数应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p130-138",
+          "选择性必修第二册 p84-101"
+        ]
+      },
+      {
+        "id": "q078",
+        "question": "三角函数与向量有什么联系？如何用向量证明余弦定理？",
+        "rule": "应引用必修第一册177-185页的三角函数概念部分和必修第二册7-24页的向量运算部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p177-185",
+          "必修第二册 p7-24"
+        ]
+      },
+      {
+        "id": "q079",
+        "question": "如何用微积分的方法求平面图形的面积？举例说明",
+        "rule": "应引用必修第一册50-55页的二次函数部分（定积分不在高中人教A版教材中）",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p50-55"
+        ]
+      },
+      {
+        "id": "q080",
+        "question": "概率论中的期望与微积分有什么联系？如何用积分计算连续型随机变量的期望？",
+        "rule": "应引用选择性必修第三册62-71页的数字特征和83-88页的正态分布，以及选择性必修第二册59-83页的导数概念与运算",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p62-71",
+          "选择性必修第三册 p83-88",
+          "选择性必修第二册 p59-83"
+        ]
+      },
+      {
+        "id": "q081",
+        "question": "如何用向量和坐标结合的方法解决立体几何问题？以线面距离为例说明",
+        "rule": "应引用选择性必修第一册26-44页的空间向量应用（线面垂直）部分和16-22页的空间向量坐标表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p26-44",
+          "选择性必修第一册 p16-22"
+        ]
+      },
+      {
+        "id": "q082",
+        "question": "如何用参数方程和极坐标解决圆锥曲线问题？举例说明",
+        "rule": "应引用选择性必修第一册68页的直线参数方程和105-139页的圆锥曲线标准方程，以及必修第二册25-37页的平面向量坐标表示部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第一册 p68-68",
+          "选择性必修第一册 p105-139",
+          "必修第二册 p25-37"
+        ]
+      },
+      {
+        "id": "q083",
+        "question": "如何用排列组合和概率结合的方法解决计数问题？举例说明",
+        "rule": "应引用选择性必修第三册14-28页的排列与组合部分和必修第二册228-248页的随机事件与概率部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第三册 p14-28",
+          "必修第二册 p228-248"
+        ]
+      },
+      {
+        "id": "q084",
+        "question": "如何用导数和不等式结合的方法求最值？举例说明",
+        "rule": "应引用选择性必修第二册84-101页的导数应用部分和必修第一册44-49页的基本不等式部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "选择性必修第二册 p84-101",
+          "必修第一册 p44-49"
+        ]
+      },
+      {
+        "id": "q085",
+        "question": "如何用函数的单调性和奇偶性解决方程的根的问题？举例说明",
+        "rule": "应引用必修第一册76-88页的函数基本性质部分和选择性必修第二册84-101页的导数应用部分",
+        "status": "missing",
+        "reason": "系统返回空 citations",
+        "matched_rules": [],
+        "unmatched_rules": [
+          "必修第一册 p76-88",
+          "选择性必修第二册 p84-101"
+        ]
+      }
+    ]
+  },
+  "metadata": {
+    "dataset": "evals/golden_dataset.json",
+    "rag_endpoint": "http://localhost:8000",
+    "evaluated_at": "2026-05-14T19:11:56.879823"
+  }
+}
