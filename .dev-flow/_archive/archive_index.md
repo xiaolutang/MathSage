@@ -11,4 +11,4 @@
 | R007 | l5-citation-evaluation | completed | 3 | _archive/R007_l5-citation-evaluation |
 | R008 | evidence-pack-builder | abandoned | 4 | _archive/R008_evidence-pack-builder |
 | R010 | ui-refactor-modern-academic | completed | 7 | _archive/R010_ui-refactor |
-| R011 | manim-teaching-video | active | 12 | (active) |
+| R011 | manim-teaching-video | completed | 12 | _archive/R011_manim-teaching-video |
