@@ -191,7 +191,7 @@
       "description": "重写 system prompt，将'AI 助教'定位升级为有性格的'数学学习伙伴'。核心改造：1) 加入类比规则（用生活场景解释数学概念）；2) 鼓励性反馈（肯定用户提问、给出学习建议）；3) 步骤化叙事（复杂问题分步骤引导）；4) 保留数学严谨性约束（不引入外部知识、引用格式不变）。",
       "verification": "新 prompt 生成的回答包含类比、鼓励反馈，同时数学内容正确且引用完整",
       "depends_on": [],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为高中生，我希望 AI 用贴近生活的类比来解释抽象数学概念，以便更容易理解",
@@ -199,7 +199,13 @@
       ],
       "success_picture": "问'什么是导数'时，AI 用'就像山坡的陡峭程度'类比解释，回答中有鼓励性话语如'这个问题问得很好'，同时数学定义和引用准确",
       "dependencies": [],
-      "risk_tags": []
+      "risk_tags": [],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 8,
+      "evidence_file": ".dev-flow/evidence/B02.md",
+      "summary": "system prompt 学生友好化改造完成，chitchat 称谓同步修复，evaluate grade A",
+      "execution_notes": "修复 chitchat.py 三个预设回复角色称谓未同步问题"
     },
     {
       "id": "B03",
@@ -542,7 +548,7 @@
   ],
   "summary": {
     "total_tasks": 19,
-    "completed": 2,
+    "completed": 3,
     "phases": [
       {
         "name": "phase-1-ui-polish",
