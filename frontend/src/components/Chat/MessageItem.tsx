@@ -6,6 +6,8 @@ import { CitationList } from './CitationCard'
 import MathRenderer from '../Math/MathRenderer'
 import { VideoPlayer } from '../Video'
 
+const BASE_URL = import.meta.env.BASE_URL.replace(/\/$/, '')
+
 /**
  * Props for the MessageItem component.
  *
@@ -121,7 +123,7 @@ export function MessageItem({ message, onViewImage, conversationId }: MessageIte
         {!isUser && message.video_url && (
           <div className="mt-4">
             <VideoPlayer
-              videoUrl={message.video_url}
+              videoUrl={BASE_URL + message.video_url}
               title={message.video_title}
               duration={message.video_duration}
             />

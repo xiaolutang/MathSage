@@ -305,6 +305,7 @@ async def _persist_assistant_message(
     assistant_message_id: Optional[int],
     answer: str,
     serialized_citations: list[dict],
+    video_event: Optional[dict] = None,
 ) -> None:
     """异步持久化 assistant 消息（严格模式）。
 
@@ -318,6 +319,7 @@ async def _persist_assistant_message(
             assistant_message_id,
             answer,
             citations=serialized_citations,
+            video=video_event,
         )
     else:
         await asyncio.to_thread(
@@ -326,6 +328,7 @@ async def _persist_assistant_message(
             "assistant",
             answer,
             citations=serialized_citations,
+            video=video_event,
         )
 
 
@@ -464,10 +467,16 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
 
                         # 持久化 assistant 消息（在 done 之前，确保 done = 已持久化）
                         serialized_citations = _serialize_citations(output["citations"])
+                        # 视频匹配提前：持久化需要 video_event
+                        video_event = build_video_event(
+                            output["rewritten_query"] or message,
+                            serialized_citations,
+                        )
                         try:
                             await _persist_assistant_message(
                                 conversation_id, assistant_message_id,
                                 output["answer"], serialized_citations,
+                                video_event=video_event,
                             )
                             persisted = True
                         except Exception as persist_err:
@@ -498,11 +507,7 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
                                 "citations": serialized_citations,
                             }), consumer_alive)
 
-                            # 视频匹配：citation 后、done 前
-                            video_event = build_video_event(
-                                output["rewritten_query"] or message,
-                                serialized_citations,
-                            )
+                            # 视频事件已在持久化前计算，此处直接复用
                             if video_event is not None:
                                 await _safe_put_event(event_queue, ("video", video_event), consumer_alive)
 
