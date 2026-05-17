@@ -573,11 +573,76 @@
         "回归：harness 注入攻击仍被拦截",
         "回归：chitchat 快速路径不受影响"
       ]
+    },
+    {
+      "id": "B13",
+      "phase": "phase-5-test-hardening",
+      "module": "backend",
+      "name": "视频渲染真实单元测试",
+      "description": "Dockerfile 新增 test-runtime 阶段安装 manim（不影响生产镜像），编写不 mock subprocess 的真实渲染单元测试，验证三种模板（generic/function_graph/limit）渲染出合法 MP4 文件，以及 render_video_cached 缓存流程。",
+      "verification": "docker exec ragdemo python -m pytest tests/test_renderer_real.py -v 全部通过，生产镜像无 manim",
+      "depends_on": [],
+      "status": "completed",
+      "priority": "high",
+      "user_stories": [
+        "作为开发者，我希望视频渲染测试不 mock subprocess，真实验证 manim 能渲染出 MP4"
+      ],
+      "success_picture": "test_renderer_real.py 全绿：三模板真实渲染 + 缓存命中 + 不同描述生成不同文件。生产镜像构建不受影响（无 manim）",
+      "dependencies": [],
+      "risk_tags": [
+        "config"
+      ],
+      "test_tasks": [
+        "正常：generic 模板渲染出 MP4，文件含 ftyp 魔数",
+        "正常：function_graph 模板渲染出 MP4",
+        "正常：limit 模板渲染出 MP4",
+        "正常：相同描述第二次调用走文件缓存（mtime 不变）",
+        "正常：不同描述生成不同文件",
+        "正常：render_video_cached miss→渲染→写缓存→第二次 hit",
+        "边界：manim 不可用时全部 skip",
+        "边界：缓存元数据条目含必要字段"
+      ],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 15,
+      "execution_notes": "Grade A (96/100)。新增 backend/Dockerfile test-runtime 阶段、test_renderer_real.py 7 个测试、deploy/build-test.sh",
+      "evidence_file": "evidence/B13.md",
+      "commit": "f0131b3",
+      "summary": "真实 manim 渲染单元测试 + test-runtime Docker 阶段"
+    },
+    {
+      "id": "B14",
+      "phase": "phase-5-test-hardening",
+      "module": "backend",
+      "name": "视频集成测试",
+      "description": "ChatRequest 新增 force_video 参数（测试注入用），提取 e2e 测试公共工具到 helpers.py，编写 Docker 内 SSE 端到端测试覆盖预制视频匹配、按需渲染和静默跳过三条路径。",
+      "verification": "docker exec ragdemo python -m pytest tests/test_video_e2e.py -v 全部通过",
+      "depends_on": ["B13"],
+      "status": "pending",
+      "priority": "high",
+      "user_stories": [
+        "作为开发者，我希望在 Docker 内验证 SSE 视频事件的完整链路，不依赖 mock"
+      ],
+      "success_picture": "test_video_e2e.py 全绿：预制视频匹配返回正确 video 事件 + 按需渲染触发 video_render step + 渲染失败静默跳过不阻塞 done",
+      "dependencies": [],
+      "risk_tags": [
+        "network"
+      ],
+      "test_tasks": [
+        "正常：极限查询 SSE 返回 video 事件含 limit.mp4",
+        "正常：导数查询 SSE 返回 video 事件含 derivative.mp4",
+        "正常：预制匹配不触发 video_render step",
+        "正常：force_video + 非预制查询触发 video_render step + video 事件",
+        "正常：按需渲染 video_url 可 HTTP GET 下载",
+        "正常：预制和按需 video 事件字段集一致",
+        "边界：渲染失败时 done 事件正常发出、无 error",
+        "边界：渲染失败时不推送 video 事件"
+      ]
     }
   ],
   "summary": {
-    "total_tasks": 19,
-    "completed": 19,
+    "total_tasks": 21,
+    "completed": 20,
     "phases": [
       {
         "name": "phase-1-ui-polish",
@@ -623,6 +688,15 @@
           "B11",
           "B12",
           "S04"
+        ],
+        "priority": "high"
+      },
+      {
+        "name": "phase-5-test-hardening",
+        "description": "视频渲染测试补全：真实 manim 单元测试 + SSE 集成测试",
+        "tasks": [
+          "B13",
+          "B14"
         ],
         "priority": "high"
       }

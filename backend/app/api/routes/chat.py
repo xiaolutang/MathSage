@@ -165,10 +165,12 @@ class ChatRequest(BaseModel):
     Attributes:
         message: 用户消息文本，不能为空。
         conversation_id: 会话 ID。为空时服务端自动生成 UUID。
+        force_video: 测试注入参数，强制触发按需视频渲染。
     """
 
     message: str = Field(..., min_length=1, description="用户消息文本")
     conversation_id: Optional[str] = Field(default=None, description="会话 ID，为空时自动生成")
+    force_video: bool = Field(default=False, description="测试注入：强制触发按需视频渲染")
 
 
 # ---------------------------------------------------------------------------
@@ -350,7 +352,7 @@ async def _persist_assistant_message(
         )
 
 
-async def _sse_event_generator(message: str, conversation_id: str, app_state: object):
+async def _sse_event_generator(message: str, conversation_id: str, app_state: object, force_video: bool = False):
     """生成 SSE 事件的异步生成器（B040: 真流式 + 断连安全）。
 
     架构：asyncio.create_task + asyncio.Queue
@@ -385,6 +387,8 @@ async def _sse_event_generator(message: str, conversation_id: str, app_state: ob
 
     try:
         state = default_agent_state(query=message)
+        if force_video:
+            state["force_video"] = True
 
         # 加载对话历史（流式图无 checkpointer，需手动注入历史消息）
         # 必须在 save_message 之前加载，避免历史包含当前消息导致重复
@@ -723,5 +727,10 @@ async def chat(chat_request: ChatRequest, request: Request):
 
     # SSE 流式响应
     return EventSourceResponse(
-        _sse_event_generator(chat_request.message, conversation_id, request.app.state)
+        _sse_event_generator(
+            chat_request.message,
+            conversation_id,
+            request.app.state,
+            force_video=chat_request.force_video,
+        )
     )

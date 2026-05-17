@@ -19,129 +19,15 @@ Agent 端到端集成测试模块。
 
 from __future__ import annotations
 
-import json
 import time
-from typing import Any
 
-import httpx
 import pytest
 
-# ---------------------------------------------------------------------------
-# 配置
-# ---------------------------------------------------------------------------
-
-BASE_URL = "http://localhost:8000"
-CHAT_URL = f"{BASE_URL}/api/chat"
-HEALTH_URL = f"{BASE_URL}/api/health"
-REQUEST_TIMEOUT = 120.0  # LLM 调用可能较慢
-
-
-# ---------------------------------------------------------------------------
-# 辅助函数
-# ---------------------------------------------------------------------------
-
-
-def _skip_if_service_unavailable():
-    """如果服务不可用则跳过整个测试模块。"""
-    try:
-        resp = httpx.get(HEALTH_URL, timeout=5.0)
-        if resp.status_code != 200:
-            pytest.skip("Backend service not healthy")
-    except (httpx.ConnectError, httpx.TimeoutException):
-        pytest.skip("Backend service not running on localhost:8000")
-
-
-def call_chat_api(
-    message: str,
-    conversation_id: str | None = None,
-    timeout: float = REQUEST_TIMEOUT,
-) -> dict[str, Any]:
-    """调用 Chat SSE API，收集所有事件并返回结构化结果。
-
-    Returns:
-        {
-            "events": [(event_type, data_dict), ...],
-            "answer": str,            # 完整回答（来自 token 拼接或 done 事件）
-            "citations": list,         # 引用列表
-            "steps": list[str],        # 步骤名称列表
-            "done_data": dict | None,  # done 事件数据
-            "error_data": dict | None, # error 事件数据（如果有）
-        }
-    """
-    if conversation_id is None:
-        conversation_id = f"e2e-test-{int(time.time() * 1000)}"
-
-    events = []
-    token_parts = []
-    citations = []
-    steps = []
-    done_data = None
-    error_data = None
-
-    with httpx.stream(
-        "POST",
-        CHAT_URL,
-        json={"message": message, "conversation_id": conversation_id},
-        timeout=timeout,
-    ) as response:
-        response.raise_for_status()
-        for line in response.iter_lines():
-            if not line.startswith("data: "):
-                continue
-            try:
-                data = json.loads(line[6:])
-            except json.JSONDecodeError:
-                continue
-
-            event_type = data.get("type", "unknown")
-            events.append((event_type, data))
-
-            if event_type == "token":
-                token_parts.append(data.get("content", ""))
-            elif event_type == "citation":
-                citations = data.get("citations", [])
-            elif event_type == "step":
-                steps.append(data.get("step_name", ""))
-            elif event_type == "done":
-                done_data = data
-            elif event_type == "error":
-                error_data = data
-
-    # 完整回答：优先用 done 事件中的 answer，否则拼接 tokens
-    answer = ""
-    if done_data and done_data.get("answer"):
-        answer = done_data["answer"]
-    elif token_parts:
-        answer = "".join(token_parts)
-
-    return {
-        "events": events,
-        "answer": answer,
-        "citations": citations,
-        "steps": steps,
-        "done_data": done_data,
-        "error_data": error_data,
-        "conversation_id": conversation_id,
-    }
-
-
-# ---------------------------------------------------------------------------
-# 模块级服务可用性检查
-# ---------------------------------------------------------------------------
-
-
-def _service_available() -> bool:
-    """检查服务是否可用。"""
-    try:
-        resp = httpx.get(HEALTH_URL, timeout=5.0)
-        return resp.status_code == 200
-    except (httpx.ConnectError, httpx.TimeoutException):
-        return False
-
+from tests.helpers_e2e import REQUEST_TIMEOUT, call_chat_api, service_available
 
 # 如果服务不可用，跳过本模块所有测试
 pytestmark = pytest.mark.skipif(
-    not _service_available(),
+    not service_available(),
     reason="Backend service not running on localhost:8000 — start with `bash deploy/deploy.sh`",
 )
 
