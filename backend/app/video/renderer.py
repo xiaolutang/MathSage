@@ -400,16 +400,21 @@ def get_cached_video(description: str) -> str | None:
     return None
 
 
+def _remove_entry_file(entry: dict) -> None:
+    """删除条目对应的磁盘文件。"""
+    file_path = _CACHE_DIR / entry.get("filename", "")
+    if file_path.exists():
+        try:
+            file_path.unlink()
+        except OSError:
+            pass
+
+
 def _remove_entry(meta: dict, key: str) -> None:
-    """从元数据中移除条目并删除对应文件。"""
+    """从元数据中移除条目并删除对应文件，持久化保存。"""
     entry = meta.pop(key, None)
     if entry:
-        file_path = _CACHE_DIR / entry.get("filename", "")
-        if file_path.exists():
-            try:
-                file_path.unlink()
-            except OSError:
-                pass
+        _remove_entry_file(entry)
     _save_cache_meta(meta)
 
 
@@ -467,13 +472,8 @@ def cleanup_expired_cache() -> int:
     for key in expired_keys:
         entry = meta.pop(key, None)
         if entry:
-            file_path = _CACHE_DIR / entry.get("filename", "")
-            if file_path.exists():
-                try:
-                    file_path.unlink()
-                    logger.info("Cleaned expired cache: %s", entry.get("filename"))
-                except OSError:
-                    pass
+            _remove_entry_file(entry)
+            logger.info("Cleaned expired cache: %s", entry.get("filename"))
 
     if expired_keys:
         _save_cache_meta(meta)
