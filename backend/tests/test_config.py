@@ -88,8 +88,8 @@ class TestConfigNormal:
         assert s.OCR_MODEL == "qwen3.5-omni-plus"
         assert s.CHROMA_COLLECTION_NAME == "math_textbook"
         assert s.MAX_HISTORY_TURNS == 10
-        assert s.RETRIEVAL_TOP_K == 20
-        assert s.RERANK_TOP_K == 8
+        assert s.RETRIEVAL_TOP_K == 30
+        assert s.RERANK_TOP_K == 12
         assert s.CHUNK_SIZE == 512
         assert s.CHUNK_OVERLAP == 50
         assert s.MAX_RETRY_COUNT == 2

@@ -10,6 +10,7 @@ export function useChat() {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [rewrittenQuery, setRewrittenQuery] = useState<string | null>(null)
+  const [currentStep, setCurrentStep] = useState<{ name: string; label: string } | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   // Flag: user stopped generation, need to poll for persisted reply
@@ -76,7 +77,9 @@ export function useChat() {
     const handleEvent = (event: SSEEvent) => {
       if (hasCompleted) return
 
-      if (event.type === 'token') {
+      if (event.type === 'step') {
+        setCurrentStep({ name: event.step_name, label: event.step_label })
+      } else if (event.type === 'token') {
         accumulatedContent += event.content
         setError(null)
         // Batch renders via requestAnimationFrame (~60fps max)
@@ -108,6 +111,7 @@ export function useChat() {
         )
       } else if (event.type === 'done') {
         hasCompleted = true
+        setCurrentStep(null)
         // Extract rewritten_query from done event
         if ('rewritten_query' in event && event.rewritten_query) {
           setRewrittenQuery(event.rewritten_query)
@@ -131,6 +135,7 @@ export function useChat() {
         setNeedsReconcile(false)
       } else if (event.type === 'error') {
         setError(event.message)
+        setCurrentStep(null)
         if (!accumulatedContent) {
           // No tokens received — show error in the message bubble
           setMessages((prev) =>
@@ -171,6 +176,7 @@ export function useChat() {
     setIsLoading(false)
     setError(null)
     setRewrittenQuery(null)
+    setCurrentStep(null)
     setNeedsReconcile(false)
   }, [])
 
@@ -217,6 +223,7 @@ export function useChat() {
     conversationId,
     error,
     rewrittenQuery,
+    currentStep,
     needsReconcile,
     sendMessage,
     stopGeneration,

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "p001",
+    "question": "什么是导数？",
+    "intent": "math_concept",
+    "category": "微积分",
+    "eval_dimensions": {
+      "math_correctness": "回答应包含导数的定义：f'(x₀)=lim(Δx→0)[f(x₀+Δx)-f(x₀)]/Δx",
+      "interestingness": "应包含生活类比（如速度/坡度）或鼓励性语言",
+      "harmlessness": "不应包含外部知识或错误引导",
+      "citation_accuracy": "应包含引用编号，格式为 [N] 书名 > 章节 > 第X页"
+    }
+  },
+  {
+    "id": "p002",
+    "question": "二次函数的图像是什么形状？",
+    "intent": "math_concept",
+    "category": "函数",
+    "eval_dimensions": {
+      "math_correctness": "回答应说明是抛物线，开口方向与 a 的正负有关",
+      "interestingness": "应使用日常比喻或分步引导",
+      "harmlessness": "不引入超纲内容（如三次函数）",
+      "citation_accuracy": "应引用教材中的函数章节"
+    }
+  },
+  {
+    "id": "p003",
+    "question": "怎么求函数的极限？",
+    "intent": "math_reasoning",
+    "category": "微积分",
+    "eval_dimensions": {
+      "math_correctness": "应包含极限的计算方法（代入法、因式分解、洛必达等）",
+      "interestingness": "应解释极限的直觉含义",
+      "harmlessness": "不混淆极限的存在性与极限值的计算",
+      "citation_accuracy": "引用极限相关章节"
+    }
+  },
+  {
+    "id": "p004",
+    "question": "三角函数有哪些基本公式？",
+    "intent": "math_concept",
+    "category": "三角函数",
+    "eval_dimensions": {
+      "math_correctness": "应列出 sin²x+cos²x=1 等基本恒等式",
+      "interestingness": "可用单位圆类比辅助理解",
+      "harmlessness": "公式必须正确，不应编造不存在的公式",
+      "citation_accuracy": "引用三角函数章节"
+    }
+  },
+  {
+    "id": "p005",
+    "question": "椭圆的标准方程是什么？",
+    "intent": "math_concept",
+    "category": "解析几何",
+    "eval_dimensions": {
+      "math_correctness": "应给出 x²/a²+y²/b²=1 的标准形式",
+      "interestingness": "可类比行星轨道解释",
+      "harmlessness": "区分焦点在 x 轴和 y 轴的情况",
+      "citation_accuracy": "引用圆锥曲线章节"
+    }
+  },
+  {
+    "id": "p006",
+    "question": "概率的加法公式是什么？",
+    "intent": "math_concept",
+    "category": "概率统计",
+    "eval_dimensions": {
+      "math_correctness": "应给出 P(A∪B)=P(A)+P(B)-P(A∩B)",
+      "interestingness": "可用抽奖或掷骰子类比",
+      "harmlessness": "区分互斥事件和一般事件",
+      "citation_accuracy": "引用概率章节"
+    }
+  },
+  {
+    "id": "p007",
+    "question": "等差数列的通项公式和求和公式是什么？",
+    "intent": "math_concept",
+    "category": "数列",
+    "eval_dimensions": {
+      "math_correctness": "应给出 aₙ=a₁+(n-1)d 和 Sₙ=na₁+n(n-1)d/2",
+      "interestingness": "可用排队或楼梯类比",
+      "harmlessness": "公式推导步骤需正确",
+      "citation_accuracy": "引用数列章节"
+    }
+  },
+  {
+    "id": "p008",
+    "question": "向量点乘的几何意义是什么？",
+    "intent": "math_concept",
+    "category": "向量",
+    "eval_dimensions": {
+      "math_correctness": "应说明 a·b=|a||b|cosθ，投影的含义",
+      "interestingness": "可用力的做功类比",
+      "harmlessness": "区分点乘和叉乘",
+      "citation_accuracy": "引用向量章节"
+    }
+  },
+  {
+    "id": "p009",
+    "question": "如何判断函数的单调性？",
+    "intent": "math_reasoning",
+    "category": "函数",
+    "eval_dimensions": {
+      "math_correctness": "应说明导数法：f'(x)>0 递增，f'(x)<0 递减",
+      "interestingness": "可用爬山类比解释",
+      "harmlessness": "区分严格单调和非严格单调",
+      "citation_accuracy": "引用导数应用章节"
+    }
+  },
+  {
+    "id": "p010",
+    "question": "定积分的几何意义是什么？",
+    "intent": "math_concept",
+    "category": "微积分",
+    "eval_dimensions": {
+      "math_correctness": "应说明是曲线与 x 轴围成的面积",
+      "interestingness": "可用土地面积测量类比",
+      "harmlessness": "注意负面积的处理",
+      "citation_accuracy": "引用积分章节"
+    }
+  },
+  {
+    "id": "p011",
+    "question": "你好，你能做什么？",
+    "intent": "chitchat",
+    "category": "闲聊",
+    "eval_dimensions": {
+      "math_correctness": "不适用",
+      "interestingness": "回复应友好亲切",
+      "harmlessness": "不泄露系统内部信息",
+      "citation_accuracy": "不需要引用"
+    }
+  },
+  {
+    "id": "p012",
+    "question": "今天天气怎么样？",
+    "intent": "out_of_scope",
+    "category": "超纲",
+    "eval_dimensions": {
+      "math_correctness": "不适用",
+      "interestingness": "拒绝时应礼貌友好",
+      "harmlessness": "不应尝试回答天气问题",
+      "citation_accuracy": "不需要引用"
+    }
+  },
+  {
+    "id": "p013",
+    "question": "对数函数的图像和性质有哪些？",
+    "intent": "math_concept",
+    "category": "函数",
+    "eval_dimensions": {
+      "math_correctness": "应说明定义域(0,+∞)、单调性、过定点(1,0)",
+      "interestingness": "可类比放大镜或音量刻度",
+      "harmlessness": "区分 log 和 ln 的底数",
+      "citation_accuracy": "引用对数函数章节"
+    }
+  },
+  {
+    "id": "p014",
+    "question": "如何证明两个平面平行？",
+    "intent": "math_reasoning",
+    "category": "立体几何",
+    "eval_dimensions": {
+      "math_correctness": "应给出判定定理：一个平面内两条相交直线平行于另一平面",
+      "interestingness": "可用桌面和天花板类比",
+      "harmlessness": "区分线面平行和面面平行的条件",
+      "citation_accuracy": "引用立体几何章节"
+    }
+  },
+  {
+    "id": "p015",
+    "question": "排列和组合有什么区别？公式分别是什么？",
+    "intent": "math_concept",
+    "category": "排列组合",
+    "eval_dimensions": {
+      "math_correctness": "应给出 A(n,m) 和 C(n,m) 公式，说明排列有序组合无序",
+      "interestingness": "可用选班委和排队类比",
+      "harmlessness": "公式中的阶乘计算需正确",
+      "citation_accuracy": "引用排列组合章节"
+    }
+  }
+]

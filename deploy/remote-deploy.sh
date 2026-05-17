@@ -60,6 +60,7 @@ if [[ "${1:-}" != "--skip-build" ]]; then
 
     docker buildx build --platform "$REMOTE_PLATFORM" \
         -f deploy/Dockerfile \
+        --target runtime \
         -t "$IMAGE" \
         --load \
         .

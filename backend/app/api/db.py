@@ -417,12 +417,13 @@ def finalize_assistant_message_strict(
 # ---------------------------------------------------------------------------
 
 
-def list_conversations() -> list[dict]:
-    """获取所有会话，按 updated_at 降序排列。"""
+def list_conversations(limit: int = 50) -> list[dict]:
+    """获取最近会话，按 updated_at 降序排列。"""
     with get_connection() as conn:
         cursor = conn.execute(
             "SELECT id, title, created_at, updated_at, message_count "
-            "FROM conversations ORDER BY updated_at DESC"
+            "FROM conversations ORDER BY updated_at DESC LIMIT ?",
+            (limit,),
         )
         rows = cursor.fetchall()
 

@@ -211,7 +211,7 @@ class TestChitchatNode:
         result = chitchat_node(state)
 
         assert result["answer"]
-        assert "数学教材" in result["answer"] or "助教" in result["answer"]
+        assert "小数" in result["answer"]
         assert result["citations"] == []
         assert len(result["messages"]) == 1
 
@@ -223,7 +223,7 @@ class TestChitchatNode:
         result = chitchat_node(state)
 
         assert result["answer"]
-        assert "助教" in result["answer"] or "数学" in result["answer"]
+        assert "小数" in result["answer"]
         assert result["citations"] == []
 
     def test_combined_returns_capability_response(self):
@@ -234,5 +234,5 @@ class TestChitchatNode:
         result = chitchat_node(state)
 
         assert result["answer"]
-        assert "助教" in result["answer"] or "数学" in result["answer"]
+        assert "小数" in result["answer"]
         assert result["citations"] == []

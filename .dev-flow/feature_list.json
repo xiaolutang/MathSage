@@ -1,5 +1,13 @@
 {
   "version": "1.4",
+  "workflow": {
+    "name": "XLFoundry",
+    "mode": "A",
+    "runtime": "skill_orchestrated",
+    "evaluate_provider": "local",
+    "risk_provider": "local"
+  },
+  "active_requirement_cycle": null,
   "archived_requirement_cycles": [
     {
       "id": "R002",
@@ -72,9 +80,23 @@
       "archive_dir": "_archive/R011_manim-teaching-video",
       "total_tasks": 12,
       "completed_at": "2026-05-17"
+    },
+    {
+      "id": "R012",
+      "name": "agent-ux-upgrade",
+      "status": "completed",
+      "archive_dir": "_archive/R012_agent-ux-upgrade",
+      "total_tasks": 21,
+      "completed_at": "2026-05-17"
     }
   ],
   "archived_phases": [],
   "features": [],
+  "summary": {
+    "total": 0,
+    "completed": 0,
+    "in_progress": 0,
+    "pending": 0
+  },
   "updated_at": "2026-05-17"
 }

@@ -41,6 +41,15 @@ REJECT_MESSAGE = (
     "如果您有数学方面的问题，欢迎随时提问！"
 )
 
+# 检索失败提示（assess-fail 路径，供 reject_node 使用）
+RETRIEVE_FAILED_MESSAGE = (
+    "抱歉，我没能找到相关的教材内容，请尝试换个方式提问。\n\n"
+    "您可以：\n"
+    "1. 换一种说法描述问题\n"
+    "2. 将问题拆分为更小的部分\n"
+    "3. 指定具体的章节或知识点"
+)
+
 
 class Citation(BaseModel):
     """引用信息数据模型。
@@ -91,6 +100,9 @@ class AgentState(TypedDict):
     retry_count: int
     answer: str
     citations: List[Citation]
+    force_video: Annotated[bool, "transient"]
+    needs_video: Annotated[bool, "transient"]
+    video_description: Annotated[str, "transient"]
 
 
 class AgentOutput(TypedDict):
@@ -106,6 +118,8 @@ class AgentOutput(TypedDict):
     is_retrieve_failed: bool
     retrieved_contexts: List[str]
     intent: Optional[str]
+    needs_video: bool
+    video_description: str
 
 
 def default_agent_state(query: str = "") -> dict[str, Any]:
@@ -135,6 +149,9 @@ def default_agent_state(query: str = "") -> dict[str, Any]:
         "retry_count": 0,
         "answer": "",
         "citations": [],
+        "force_video": False,
+        "needs_video": False,
+        "video_description": "",
     }
 
 
@@ -170,6 +187,8 @@ def extract_agent_output(state: dict[str, Any]) -> AgentOutput:
         "is_retrieve_failed": state.get("is_retrieve_failed", False),
         "retrieved_contexts": retrieved_contexts,
         "intent": intent_str,
+        "needs_video": state.get("needs_video", False),
+        "video_description": state.get("video_description", ""),
     }
 
 

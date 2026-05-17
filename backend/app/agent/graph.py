@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import sqlite3
 import atexit
 from typing import Optional
@@ -39,12 +40,29 @@ from langgraph.graph import END, START, StateGraph
 from app.agent.nodes.assess import assess_node, route_after_assess
 from app.agent.nodes.chitchat import chitchat_node, is_chitchat
 from app.agent.nodes.generate import generate_node, generate_node_stream, reject_node
+from app.agent.nodes.harness import harness_node
 from app.agent.nodes.intent import intent_node, is_follow_up, route_after_intent
 from app.agent.nodes.retrieve import retrieve_node
 from app.agent.nodes.rewrite import rewrite_node
 from app.agent.state import AgentState, extract_query
 
 logger = logging.getLogger(__name__)
+
+# ---------------------------------------------------------------------------
+# 视频请求检测
+# ---------------------------------------------------------------------------
+
+_VIDEO_REQUEST_RE = re.compile(
+    r"做.*?视频|生成.*?视频|视频.*?讲解|视频.*?演示|动画.*?演示|"
+    r"动画.*?解释|用.*?视频|视频.*?说明|来个.*?视频|给我.*?视频|"
+    r"看.*?视频|能.*?视频|可以.*?视频",
+    re.IGNORECASE,
+)
+
+
+def is_video_request(query: str) -> bool:
+    """判断 query 是否为视频生成请求。"""
+    return bool(_VIDEO_REQUEST_RE.search(query))
 
 
 def cleanup_checkpoints(conversation_id: str, checkpoint_db: str) -> None:
@@ -92,21 +110,28 @@ def cleanup_checkpoints(conversation_id: str, checkpoint_db: str) -> None:
 def route_after_start(state: dict) -> str:
     """START 节点后的路由函数。
 
-    三路分流：
+    四路分流：
     1. chitchat 查询 → chitchat 节点（跳过检索管道）
-    2. 追问查询 → rewrite 节点（走跳过 assess 的路径）
-    3. 其他查询 → rewrite 节点（走正常 assess 路径）
+    2. 视频请求 → rewrite 节点（标记 force_video，走正常检索管道）
+    3. 追问查询 → rewrite 节点（走跳过 assess 的路径）
+    4. 其他查询 → rewrite 节点（走正常 assess 路径）
 
     Args:
         state: AgentState 字典。
 
     Returns:
-        路由字符串：'chitchat' | 'rewrite_followup' | 'rewrite'
+        路由字符串：'chitchat' | 'video_request' | 'rewrite_followup' | 'rewrite'
     """
     query = extract_query(state)
     if is_chitchat(query):
         logger.info("入口预检命中 chitchat，跳过检索管道: query='%s'", query[:50])
         return "chitchat"
+
+    if is_video_request(query):
+        logger.info("入口预检命中视频请求，标记 force_video: query='%s'", query[:50])
+        # 直接修改 state（路由函数在图执行线程内，修改安全）
+        state["force_video"] = True
+        return "video_request"
 
     messages = state.get("messages", [])
     if is_follow_up(query, messages):
@@ -159,15 +184,17 @@ def build_graph(
     graph.add_node("assess", assess_node)
     graph.add_node("intent", intent_node)
     graph.add_node("generate", generate_node_stream if streaming else generate_node)
+    graph.add_node("harness", harness_node)
     graph.add_node("chitchat", chitchat_node)
     graph.add_node("reject", reject_node)
 
-    # START 后三路分流
+    # START 后四路分流
     graph.add_conditional_edges(
         START,
         route_after_start,
         {
             "chitchat": "chitchat",
+            "video_request": "rewrite",
             "rewrite_followup": "rewrite",
             "rewrite": "rewrite",
         },
@@ -208,8 +235,9 @@ def build_graph(
         },
     )
 
-    # generate、chitchat 和 reject 指向 END
-    graph.add_edge("generate", END)
+    # generate → harness → END（harness 校验通过后直接结束）
+    graph.add_edge("generate", "harness")
+    graph.add_edge("harness", END)
     graph.add_edge("chitchat", END)
     graph.add_edge("reject", END)
 

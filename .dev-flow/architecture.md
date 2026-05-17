@@ -12,7 +12,8 @@ React+Vite+MathJax (前端)
     ├── glm-5.1 via newapi (LLM: 推理/生成/rewrite/intent)
     ├── glm-4v via newapi (多模态: 公式页解析)
     ├── Langfuse (可观测性: trace/cost/feedback)
-    └── Video Matcher (预制教学视频匹配: keyword + chapter)
+    ├── Video Matcher (预制教学视频匹配: keyword + chapter)
+    └── Harness (运行时防护: 输入拦截 + 输出校验)
        │
   Chroma (向量) + SQLite (对话/checkpoint/反馈) + 文件系统 (PDF/图片/视频)
 ```
@@ -27,7 +28,8 @@ React+Vite+MathJax (前端)
 - **LangGraph** 拥有对话状态和决策流的唯一职责，API 层不管理状态。流式路径（`streaming=True`）因 SqliteSaver 不支持 async 方法而禁用 checkpointer，对话历史由 API 层从 conversations DB 手动注入 AgentState.messages，此为已知架构偏差，非流式路径仍使用 SqliteSaver
 - **FastAPI** 拥有请求路由和 SSE 流管理的唯一职责，不包含业务逻辑。流式场景下，API 层通过 `graph.astream_events()` 消费 LangGraph 事件流，将 `on_chat_model_stream` 映射为 SSE token 事件、`on_chain_end` 映射为 citation/done 事件；非流式终止节点（chitchat/reject）通过 `on_chain_end` 一次性返回完整消息 + done 事件。SSE 协议封装（event/data framing、断连清理）由 API 层负责。评估专用 `/api/retrieve` 路由可直连 `rag/retrievers/`，绕过 Agent 层，此为例外路径
 - **config.py** 拥有所有外部配置（API key、模型名、路径）的唯一职责，其他模块通过它读取
-- **Video Matcher** 拥有视频匹配的唯一职责，基于关键词+章节匹配预制视频元数据，不调 LLM，匹配失败不影响主流程
+- **Video Matcher** 拥有视频匹配的唯一职责，基于关键词+章节匹配预制视频元数据，不调 LLM，匹配失败不影响主流程。Video Renderer 负责按需模板化视频渲染和缓存，独立于匹配逻辑
+- **Harness** 拥有运行时安全防护的唯一职责，作为 generate 之后的独立节点，检测输入注入和输出幻觉，防护失败路由到安全回复，不影响正常流程延迟
 
 ## 不变量
 
@@ -61,8 +63,11 @@ React+Vite+MathJax (前端)
 | Langfuse 可观测性 | 成本监控内置，@observe 装饰器覆盖图节点和 LLM 调用 |
 | Evidence Pack 分组覆盖 | rerank 后按 book|chapter 分组、覆盖优先选择，替代纯 score topN |
 | format_chunks 元数据输出 | 参考资料携带来源信息，修复 LLM 引用断裂 |
-| 预制 Manim 教学视频 | 视频手工制作、预渲染，运行时只做匹配和分发，不在容器中渲染 |
+| 预制+按需混合视频 | 预制视频用于常见概念（关键词匹配），按需模板渲染覆盖长尾知识点（缓存去重） |
 | Video Matcher 纯规则匹配 | 关键词+章节匹配，不调 LLM，匹配失败不影响主流程 |
+| Harness 运行时防护 | generate 后独立节点，输入注入检测+输出幻觉校验，失败走安全回复 |
+| 按需视频模板渲染 | 参数化 Manim 模板+缓存，首次渲染后秒级返回 |
+| SSE step 事件 | astream_events 映射 on_chain_start 为步骤进度，不增加 LLM 调用 |
 
 ## 模块职责
 
@@ -74,6 +79,6 @@ React+Vite+MathJax (前端)
 | `rag/retrievers/` | 混合检索、RRF 融合、Reranker、Evidence Pack（分组覆盖优先选择） |
 | `agent/` | LangGraph 状态图、节点、Prompt |
 | `api/` | FastAPI 路由、SSE、依赖注入 |
-| `video/` | 视频元数据定义、关键词匹配、静态文件服务 |
+| `video/` | 视频元数据定义、关键词匹配、静态文件服务、模板化渲染、缓存管理 |
 | `ingestion/` | 入库流水线编排 |
 | `evals/` | Golden Dataset、Ragas 评估、报告 |

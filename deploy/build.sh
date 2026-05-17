@@ -10,9 +10,10 @@ fi
 
 cd "$(dirname "$0")/.."
 
-echo "==> 构建 ragdemo:latest ..."
+echo "==> 构建 ragdemo:latest (runtime) ..."
 docker buildx build \
   -f deploy/Dockerfile \
+  --target runtime \
   -t ragdemo:latest \
   $CACHE_FLAG \
   --load \
