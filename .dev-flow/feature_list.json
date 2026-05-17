@@ -618,7 +618,7 @@
       "description": "ChatRequest 新增 force_video 参数（测试注入用），提取 e2e 测试公共工具到 helpers.py，编写 Docker 内 SSE 端到端测试覆盖预制视频匹配、按需渲染和静默跳过三条路径。",
       "verification": "docker exec ragdemo python -m pytest tests/test_video_e2e.py -v 全部通过",
       "depends_on": ["B13"],
-      "status": "pending",
+      "status": "completed",
       "priority": "high",
       "user_stories": [
         "作为开发者，我希望在 Docker 内验证 SSE 视频事件的完整链路，不依赖 mock"
@@ -637,12 +637,19 @@
         "正常：预制和按需 video 事件字段集一致",
         "边界：渲染失败时 done 事件正常发出、无 error",
         "边界：渲染失败时不推送 video 事件"
-      ]
+      ],
+      "started_at": "2026-05-17",
+      "completed_at": "2026-05-17",
+      "actual_minutes": 20,
+      "execution_notes": "evaluate 首轮发现 REQUEST_TIMEOUT import 回归 bug，已修复。ChatRequest force_video 注入 + helpers_e2e 提取 + 8 个视频 SSE 测试用例",
+      "evidence_file": "evidence/B14.md",
+      "commit": "413b7fa",
+      "summary": "视频 SSE 端到端集成测试 + force_video 测试注入"
     }
   ],
   "summary": {
     "total_tasks": 21,
-    "completed": 20,
+    "completed": 21,
     "phases": [
       {
         "name": "phase-1-ui-polish",
