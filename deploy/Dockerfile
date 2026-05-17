@@ -34,8 +34,8 @@ RUN uv sync --frozen --no-install-project --no-dev && \
 
 COPY backend/app /app/app
 
-# Stage 3: Runtime
-FROM python:3.13-slim
+# Stage 3: Runtime (production)
+FROM python:3.13-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -51,6 +51,24 @@ COPY deploy/static_app.py /app/static_app.py
 
 RUN mkdir -p data/chroma_db data/raw data/parsed data/images static/videos
 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential g++ \
+    libcairo2-dev libpango1.0-dev ffmpeg \
+    texlive-latex-base texlive-latex-extra texlive-fonts-recommended \
+    dvisvgm \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+RUN uv pip install --python /app/.venv/bin/python manim
+
 EXPOSE 8000
 
 CMD ["python", "-m", "uvicorn", "static_app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# Stage 4: Test runtime (继承 runtime，仅追加测试依赖)
+# 使用: bash deploy/build-test.sh
+FROM runtime AS test-runtime
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+RUN uv pip install --python /app/.venv/bin/python pytest httpx

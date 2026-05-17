@@ -10,7 +10,7 @@ export function useChat() {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [rewrittenQuery, setRewrittenQuery] = useState<string | null>(null)
-  const [currentStep, setCurrentStep] = useState<string | null>(null)
+  const [currentStep, setCurrentStep] = useState<{ name: string; label: string } | null>(null)
   const abortControllerRef = useRef<AbortController | null>(null)
 
   // Flag: user stopped generation, need to poll for persisted reply
@@ -78,7 +78,7 @@ export function useChat() {
       if (hasCompleted) return
 
       if (event.type === 'step') {
-        setCurrentStep(event.step_label)
+        setCurrentStep({ name: event.step_name, label: event.step_label })
       } else if (event.type === 'token') {
         accumulatedContent += event.content
         setError(null)

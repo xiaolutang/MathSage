@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { BookOpen, FileText, Image as ImageIcon, ChevronDown, Hash } from 'lucide-react'
 import type { Citation } from '../../types'
 
@@ -124,9 +125,9 @@ export function CitationList({ citations, onViewImage }: CitationListProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="w-full flex items-center gap-1.5 cursor-pointer group"
+        className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-pointer group hover:bg-slate-50 transition-all"
       >
-        <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+        <span className="text-sm">📚</span>
         <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider group-hover:text-slate-700 transition-colors">
           参考资料 ({citations.length})
         </span>
@@ -134,18 +135,29 @@ export function CitationList({ citations, onViewImage }: CitationListProps) {
           className={`w-3.5 h-3.5 text-slate-400 ml-auto transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
-      {open && (
-        <div className="flex flex-col gap-2 mt-2">
-          {citations.map((citation, index) => (
-            <CitationCard
-              key={index}
-              citation={citation}
-              index={index + 1}
-              onViewImage={onViewImage}
-            />
-          ))}
-        </div>
-      )}
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-col gap-2 mt-2 pb-1">
+              {citations.map((citation, index) => (
+                <CitationCard
+                  key={index}
+                  citation={citation}
+                  index={index + 1}
+                  onViewImage={onViewImage}
+                />
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
